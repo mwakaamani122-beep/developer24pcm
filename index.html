@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer 24PCM | Building Ideas Into Digital Solutions</title>
+<meta name="description" content="Developer 24PCM is a Kenyan technology and digital innovation brand building apps, business management systems, educational platforms and digital solutions for businesses and communities across Africa.">
+<meta name="theme-color" content="#0b1f4b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Developer 24PCM | Building Ideas Into Digital Solutions">
+<meta property="og:description" content="Technology, education and digital solutions: Elimu24 Academy, 24PCM Market, 24PCM Tasks and 24PCM Digital Solutions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4b'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='800' font-size='24' text-anchor='middle' fill='%23e3b94a'%3E24%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Developer 24PCM","slogan":"Building Ideas Into Digital Solutions","founder":{"@type":"Person","name":"Amani Mwaka"},"areaServed":"Africa","description":"Technology and digital innovation brand: applications, business management systems, educational platforms and digital solutions."}</script>
+<style>
+:root{
+  --navy:#0b1f4b; --navy2:#10306b; --blue:#1d4ed8; --blue-soft:#e8efff;
+  --gold:#c9a227; --gold2:#e3b94a; --gold-soft:#fbf3d9;
+  --ink:#0f1b33; --mut:#51607d; --line:#dde4f0; --bg:#f5f7fb; --white:#fff;
+  --r:18px; --shadow:0 10px 30px rgba(11,31,75,.10);
+  --head:'Sora',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:var(--body);color:var(--ink);background:var(--white);line-height:1.6;font-size:16px;-webkit-text-size-adjust:100%}
+img{max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--gold2);color:var(--navy);padding:10px 14px;border-radius:10px;z-index:100;font-weight:600}
+.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px;border-radius:6px}
+
+/* nav */
+header.nav{position:sticky;top:0;z-index:50;background:rgba(11,31,75,.96);backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:700;font-size:17px;white-space:nowrap}
+.mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:14px;overflow:hidden;flex:none}
+.mark img{width:100%;height:100%;object-fit:cover;display:block}
+.menu{display:none;gap:4px;align-items:center}
+.menu a{text-decoration:none;font-size:14px;padding:8px 12px;border-radius:10px;color:#dbe5ff;font-weight:500}
+.menu a:hover{background:rgba(255,255,255,.08);color:#fff}
+.menu a.cta{background:var(--gold2);color:var(--navy);font-weight:600;margin-left:6px}
+.burger{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;width:42px;height:38px;display:grid;place-items:center;cursor:pointer}
+.mobile{display:none;background:var(--navy);padding:8px 20px 18px;border-top:1px solid rgba(255,255,255,.08)}
+.mobile.open{display:block}
+.mobile a{display:block;padding:12px 4px;color:#e6edff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.07);font-weight:500}
+@media(min-width:900px){.menu{display:flex}.burger{display:none}.mobile,.mobile.open{display:none}}
+
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(29,78,216,.55),transparent 60%),radial-gradient(700px 400px at 0% 100%,rgba(201,162,39,.22),transparent 60%),linear-gradient(180deg,#0b1f4b,#0a1a3f);color:#fff;padding:64px 0 72px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,#000,transparent 85%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.hero .wrap{position:relative}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);border:1px solid rgba(227,185,74,.4);padding:7px 14px;border-radius:999px;font-weight:600}
+.hero h1{font-size:clamp(34px,8vw,64px);font-weight:800;margin:20px 0 16px;max-width:15ch}
+.hero h1 span{background:linear-gradient(90deg,var(--gold2),#f6dc8d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:clamp(16px,2.4vw,19px);color:#cfdcff;max-width:60ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;font-size:15px;padding:14px 22px;border-radius:14px;border:1.5px solid transparent;cursor:pointer;font-family:inherit;transition:transform .15s,box-shadow .15s,background .15s;min-height:48px}
+.btn:hover{transform:translateY(-1px)}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);box-shadow:0 8px 22px rgba(201,162,39,.35)}
+.btn.ghost{border-color:rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.04)}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.line{border-color:var(--line);color:var(--navy);background:#fff}
+.tag{margin-top:44px;display:flex;flex-wrap:wrap;gap:10px 22px;color:#9fb4e8;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.tag i{font-style:normal;color:var(--gold2)}
+
+/* sections */
+section{padding:72px 0}
+.alt{background:var(--bg)}
+.dark{background:linear-gradient(180deg,#0b1f4b,#0a1a3f);color:#fff}
+.eyebrow{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:700}
+.dark .eyebrow{color:var(--gold2)}
+.sec-h{font-size:clamp(26px,5vw,40px);font-weight:700;margin:10px 0 12px}
+.sec-p{color:var(--mut);max-width:62ch;font-size:17px}
+.dark .sec-p{color:#cbd8f8}
+.head{margin-bottom:34px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr}
+@media(min-width:560px){.g4{grid-template-columns:1fr 1fr}}
+@media(min-width:700px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:0 1px 0 rgba(11,31,75,.02);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#c9d6f2}
+.ico{width:46px;height:46px;border-radius:13px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;margin-bottom:14px}
+.ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{color:var(--mut);font-size:15px}
+
+/* about */
+.about{display:grid;gap:30px}
+@media(min-width:900px){.about{grid-template-columns:1.15fr .85fr;gap:48px;align-items:start}}
+.about p+p{margin-top:14px}
+.about .sec-p{max-width:none}
+.founder{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;border-radius:22px;padding:26px;position:relative;overflow:hidden}
+.founder:after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(227,185,74,.35),transparent 70%)}
+.avatar{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:24px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.founder h3{font-size:22px;margin:14px 0 2px}
+.founder .role{color:var(--gold2);font-weight:600;font-size:14px}
+.founder p{color:#cfdcff;font-size:15px;margin-top:12px}
+.meaning{display:grid;gap:10px;margin-top:18px}
+.meaning div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;font-size:14px;color:#e6edff}
+.meaning b{color:var(--gold2);font-family:var(--head)}
+.mv{display:grid;gap:16px;margin-top:34px}
+@media(min-width:760px){.mv{grid-template-columns:1fr 1fr}}
+.mv .card{border-top:4px solid var(--gold)}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:34px}
+@media(min-width:760px){.vals{grid-template-columns:repeat(4,1fr)}}
+.val{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:600;font-size:14.5px;display:flex;gap:10px;align-items:center}
+.val:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
+
+/* ecosystem */
+.eco{display:grid;gap:16px}
+@media(min-width:760px){.eco{grid-template-columns:1fr 1fr}}
+.div{border-radius:var(--r);padding:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:10px}
+.div .num{font-family:var(--head);font-weight:800;color:var(--gold2);font-size:13px;letter-spacing:.12em}
+.div h3{font-size:22px}
+.div p{color:#cbd8f8;font-size:15px}
+.div ul{margin:4px 0 6px;padding-left:18px;color:#e2eaff;font-size:14.5px}
+.div .btn{margin-top:auto;align-self:flex-start}
+.parent{text-align:center;margin:0 auto 18px;max-width:520px;padding:16px 20px;border-radius:16px;background:linear-gradient(135deg,rgba(227,185,74,.18),rgba(227,185,74,.05));border:1px solid rgba(227,185,74,.45)}
+.parent b{font-family:var(--head);font-size:18px;color:var(--gold2)}
+.parent span{display:block;color:#cbd8f8;font-size:13.5px;margin-top:2px}
+
+/* solutions */
+.steps{counter-reset:s;display:grid;gap:14px;margin-top:30px}
+@media(min-width:760px){.steps{grid-template-columns:repeat(4,1fr)}}
+.step{position:relative;padding:18px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--navy);color:var(--gold2);font-family:var(--head);font-weight:700;margin-bottom:10px}
+.step b{display:block;font-family:var(--head);margin-bottom:4px}
+.step span{font-size:14px;color:var(--mut)}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.chk li{display:flex;gap:10px;font-size:15.5px}
+.chk li:before{content:"✓";color:#fff;background:var(--blue);width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none;margin-top:1px}
+
+/* portfolio */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font:600 14px var(--body);color:var(--navy);cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pf{display:flex;flex-direction:column;gap:10px;text-decoration:none}
+.pf .tile{height:96px;border-radius:14px;display:grid;place-items:center;font-size:38px;position:relative}
+.pf .cat{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.pf h3{font-size:17px}
+.pf .go{margin-top:auto;font-weight:600;font-size:14px;color:var(--blue)}
+
+/* quote */
+.formcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.two{display:grid;gap:30px}
+@media(min-width:900px){.two{grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:var(--navy)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.15)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.err{color:#b42318;font-size:13px;margin-top:6px;min-height:18px}
+
+/* join + contact */
+.join .card{display:flex;flex-direction:column;gap:10px}
+.join .card .btn{margin-top:auto;align-self:flex-start}
+.contacts{display:grid;gap:12px;margin-top:22px}
+.crow{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none}
+.crow .ico{margin:0;flex:none}
+.crow b{display:block;font-size:15px}
+.crow span{color:var(--mut);font-size:14px;word-break:break-all}
+
+/* footer */
+footer{background:#071433;color:#b9c8ee;padding:52px 0 28px}
+.fgrid{display:grid;gap:30px}
+@media(min-width:800px){.fgrid{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+footer h4{color:#fff;font-family:var(--head);font-size:14px;margin:0 0 12px;letter-spacing:.06em;text-transform:uppercase}
+footer a{display:block;color:#b9c8ee;text-decoration:none;padding:5px 0;font-size:14.5px}
+footer a:hover{color:var(--gold2)}
+footer .brand{color:#fff;margin-bottom:12px}
+.fine{border-top:1px solid rgba(255,255,255,.1);margin-top:34px;padding-top:20px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.wa{position:fixed;right:16px;bottom:16px;z-index:40;background:#25d366;color:#fff;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.3);text-decoration:none}
+.wa svg{width:30px;height:30px;fill:#fff}
+
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}.btn,.card{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-sys" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Developer 24PCM home">
+      <span class="mark"><img src="logo.png" alt="" onerror="this.parentNode.textContent='24'"></span>
+      <span>Developer 24PCM</span>
+    </a>
+    <nav class="menu" aria-label="Main">
+      <a href="#about">About</a><a href="#services">Services</a><a href="#ecosystem">Products</a><a href="#solutions">Digital Solutions</a><a href="#portfolio">Portfolio</a><a href="#contact">Contact</a>
+      <a class="cta" href="#quote">Get a Quote</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <div class="mobile" id="mobile">
+    <a href="#about">About Us</a><a href="#services">Our Services</a><a href="#ecosystem">Our Products</a><a href="#solutions">24PCM Digital Solutions</a><a href="#portfolio">Portfolio</a><a href="#contact">Contact Us</a><a href="#quote" style="color:var(--gold2);font-weight:600">Get a Quote</a>
+  </div>
+</header>
+
+<main id="main">
+<div id="top"></div>
+<section class="hero">
+  <div class="wrap">
+    <span class="pill">Technology · Education · Digital Solutions</span>
+    <h1>Building Ideas Into <span>Digital Solutions.</span></h1>
+    <p class="lead">From innovative applications and smart business management systems to educational platforms and creative digital experiences, Developer 24PCM transforms ideas into technology that makes a difference.</p>
+    <div class="btns">
+      <a class="btn gold" href="#solutions">Explore Our Solutions</a>
+      <a class="btn ghost" href="#ecosystem">View Our Products</a>
+      <a class="btn ghost" href="#quote">Get a Custom System</a>
+      <a class="btn ghost" href="#contact">Contact Us</a>
+    </div>
+    <div class="tag"><span>Technology</span><i>•</i><span>Education</span><i>•</i><span>Digital Solutions</span><i>•</i><span>Innovation</span></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="about">
+      <div class="rv">
+        <div class="eyebrow">About Us</div>
+        <h2 class="sec-h">A growing technology brand with a big vision for Africa.</h2>
+        <div class="sec-p">
+          <p>Developer 24PCM is a technology and digital innovation brand founded by Amani Mwaka, also known as Peace. We turn ideas into practical digital solutions through technology, education, creativity and innovation.</p>
+          <p>Our work includes applications, business management systems, educational platforms, digital products, graphics, animation and technology-based services for individuals, businesses and communities.</p>
+          <p>Without following a traditional college path, our founder built his skills through personal learning, online resources, experimentation and real projects. That curiosity grew into a vision: creating useful digital solutions that people can actually use. Today, Developer 24PCM is a digital technology ecosystem with several platforms and services under one parent brand.</p>
+        </div>
+      </div>
+      <aside class="founder rv" aria-label="Founder">
+        <div class="avatar"><img src="founder.jpg" alt="Amani Mwaka" onerror="this.parentNode.textContent='AM'"></div>
+        <h3>Amani Mwaka</h3>
+        <div class="role">Founder &amp; CEO · “Peace”</div>
+        <p>Self-taught developer, creator and founder, building technology that is powerful, practical and accessible.</p>
+        <div class="meaning">
+          <div><b>PCM</b> stands for Peace and Mwaka.</div>
+          <div><b>24</b> honors AppCreator24, where the journey began, and the founder’s birthday, June 24.</div>
+        </div>
+      </aside>
+    </div>
+    <div class="mv">
+      <div class="card rv"><h3>Our Vision</h3><p>To become a recognized African technology and digital innovation brand, building accessible and practical digital solutions that empower individuals, businesses and communities.</p></div>
+      <div class="card rv"><h3>Our Mission</h3><p>To use technology, creativity and innovation to solve real-world problems, simplify business operations, improve education and create digital opportunities.</p></div>
+    </div>
+    <div class="vals rv" aria-label="Our values">
+      <div class="val">Innovation</div><div class="val">Creativity</div><div class="val">Integrity</div><div class="val">Continuous learning</div>
+      <div class="val">Accessibility</div><div class="val">Problem-solving</div><div class="val">Customer satisfaction</div><div class="val">Growth &amp; excellence</div>
+    </div>
+  </div>
+</section>
+
+<section id="services" class="alt">
+  <div class="wrap">
+    <div class="head rv"><div class="eyebrow">Our Services</div><h2 class="sec-h">Technology and creative services, under one roof.</h2><p class="sec-p">Whether you need a full business system or a single great design, our team builds it with care and keeps it practical.</p></div>
+    <div class="grid g4" id="svc"></div>
+  </div>
+</section>
+
+<section id="ecosystem" class="dark">
+  <div class="wrap">
+    <div class="head rv"><div class="eyebrow">Our Products</div><h2 class="sec-h">One parent brand. Four connected divisions.</h2><p class="sec-p">Elimu24 Academy, 24PCM Market, 24PCM Tasks and 24PCM Digital Solutions grow together inside the Developer 24PCM ecosystem.</p></div>
+    <div class="parent rv"><b>Developer 24PCM</b><span>Parent brand · Technology • Education • Digital Solutions • Innovation</span></div>
+    <div class="eco">
+      <article class="div rv"><span class="num">DIVISION 01</span><h3>Elimu24 Academy</h3><p>An educational platform supporting learners across primary and secondary education with digital lessons, questions, assessments and learning materials.</p><a class="btn gold" href="https://mwakaamani122-beep.github.io/elimu24-academy/" target="_blank" rel="noopener">Open Elimu24 Academy</a></article>
+      <article class="div rv"><span class="num">DIVISION 02</span><h3>24PCM Market</h3><p>A digital marketplace of ready-made business management systems and apps. Try a demo, then buy or rent.</p><ul><li>Duka, shop and stock management</li><li>Phone shop, barbershop, salon</li><li>Chemist, laundry, bakery, water refilling</li></ul><a class="btn gold" href="https://mwakaamani122-beep.github.io/24pcm-market/" target="_blank" rel="noopener">Visit 24PCM Market</a></article>
+      <article class="div rv"><span class="num">DIVISION 03</span><h3>24PCM Tasks</h3><p>A digital task marketplace connecting people who want tasks completed with people who want to earn by completing them. It supports task ordering, participation and digital earning.</p><a class="btn gold" href="https://mwakaamani122-beep.github.io/24pcm-tasks/" target="_blank" rel="noopener">Open 24PCM Tasks</a></article>
+      <article class="div rv"><span class="num">DIVISION 04</span><h3>24PCM Digital Solutions</h3><p>Our service division for custom technology: tailor-made applications, business software, websites and automation for individuals, entrepreneurs and organizations.</p><a class="btn gold" href="#solutions">See what we build</a></article>
+    </div>
+  </div>
+</section>
+
+<section id="solutions">
+  <div class="wrap">
+    <div class="two">
+      <div class="rv">
+        <div class="eyebrow">24PCM Digital Solutions</div>
+        <h2 class="sec-h">Custom systems built around how your business really works.</h2>
+        <p class="sec-p">We help small and medium businesses, schools, entrepreneurs and organizations replace paper, guesswork and scattered tools with simple digital systems.</p>
+        <div class="btns"><a class="btn blue" href="#quote">Get a Custom System</a><a class="btn line" href="#portfolio">See our work</a></div>
+      </div>
+      <ul class="chk rv">
+        <li>Custom application development</li>
+        <li>Business management software</li>
+        <li>Web development</li>
+        <li>Digital solutions and automation</li>
+        <li>Software customization</li>
+        <li>Technology consultation</li>
+      </ul>
+    </div>
+    <div class="steps rv" aria-label="How we work">
+      <div class="step"><b>Talk</b><span>You explain the problem or idea. We listen and ask the right questions.</span></div>
+      <div class="step"><b>Plan</b><span>We agree on features, timeline and price before any work begins.</span></div>
+      <div class="step"><b>Build</b><span>We build, you test, and we refine until it fits your business.</span></div>
+      <div class="step"><b>Support</b><span>We train you to use it and stay available as your needs grow.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="portfolio" class="alt">
+  <div class="wrap">
+    <div class="head rv"><div class="eyebrow">Portfolio</div><h2 class="sec-h">Systems and platforms we have built.</h2><p class="sec-p">Real products, live today. Tap any one to open it.</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter portfolio"></div>
+    <div class="grid g3" id="pf"></div>
+  </div>
+</section>
+
+<section id="quote">
+  <div class="wrap">
+    <div class="two">
+      <div class="rv">
+        <div class="eyebrow">Get a Quote</div>
+        <h2 class="sec-h">Tell us what you need. We will reply on WhatsApp.</h2>
+        <p class="sec-p">Share a few details about your business or idea. Your message opens in WhatsApp, ready to send, so you get a personal answer fast.</p>
+        <ul class="chk" style="margin-top:22px"><li>Free consultation</li><li>Clear price before we start</li><li>Systems that work on your phone</li></ul>
+      </div>
+      <form class="formcard rv" id="qf" novalidate>
+        <label for="qn">Your name</label><input id="qn" autocomplete="name" placeholder="e.g. Jane Wanjiru">
+        <label for="qp">Phone or WhatsApp</label><input id="qp" type="tel" autocomplete="tel" placeholder="e.g. 07xx xxx xxx">
+        <label for="qt">What do you need?</label>
+        <select id="qt"><option>A business management system</option><option>A custom mobile app</option><option>A website</option><option>Graphics or branding</option><option>Animation or cartoon</option><option>An educational platform</option><option>Technology consultation</option><option>Something else</option></select>
+        <label for="qb">Your business or organization (optional)</label><input id="qb" placeholder="e.g. Laundry shop in Nairobi">
+        <label for="qm">Tell us more</label><textarea id="qm" placeholder="Describe your idea or the problem you want to solve"></textarea>
+        <div class="err" id="qe" role="alert"></div>
+        <button class="btn gold" type="submit" style="width:100%">Send on WhatsApp</button>
+        <p class="note">We only use your details to reply to this request.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="join" class="alt join">
+  <div class="wrap">
+    <div class="head rv"><div class="eyebrow">Join Us</div><h2 class="sec-h">Grow with Developer 24PCM.</h2><p class="sec-p">We are building a team and a network. If you believe in what we are doing, we would like to hear from you.</p></div>
+    <div class="grid g3">
+      <div class="card rv"><h3>Team members</h3><p>Developers, designers, support and assistants who want to build with us.</p><a class="btn line" href="#" data-join="join our team as a team member">Apply to join</a></div>
+      <div class="card rv"><h3>Partners</h3><p>Businesses and organizations who want to work with us on shared goals.</p><a class="btn line" href="#" data-join="become a partner of Developer 24PCM">Partner with us</a></div>
+      <div class="card rv"><h3>Marketers</h3><p>Help people discover our apps and systems and get rewarded for your reach.</p><a class="btn line" href="#" data-join="become a 24PCM marketer">Become a marketer</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="two">
+      <div class="rv">
+        <div class="eyebrow">Contact Us</div>
+        <h2 class="sec-h">Let us build something together.</h2>
+        <p class="sec-p">Reach us directly. WhatsApp is the fastest way to get a reply.</p>
+      </div>
+      <div class="contacts rv" id="contacts"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="#top"><span class="mark"><img src="logo.png" alt="" onerror="this.parentNode.textContent='24'"></span><span>Developer 24PCM</span></a>
+        <p style="font-size:14.5px;max-width:34ch">Technology • Education • Digital Solutions • Innovation.<br><b style="color:#fff">Building Ideas Into Digital Solutions.</b></p>
+      </div>
+      <div><h4>Company</h4><a href="#about">About Us</a><a href="#services">Our Services</a><a href="#portfolio">Portfolio</a><a href="#contact">Contact</a></div>
+      <div><h4>Platforms</h4><a href="https://mwakaamani122-beep.github.io/elimu24-academy/" target="_blank" rel="noopener">Elimu24 Academy</a><a href="https://mwakaamani122-beep.github.io/24pcm-market/" target="_blank" rel="noopener">24PCM Market</a><a href="https://mwakaamani122-beep.github.io/24pcm-tasks/" target="_blank" rel="noopener">24PCM Tasks</a><a href="#solutions">24PCM Digital Solutions</a></div>
+      <div><h4>Work with us</h4><a href="#quote">Get a Quote</a><a href="#join">Join Us</a></div>
+    </div>
+    <div class="fine"><span>© <span id="yr">2026</span> Developer 24PCM. All rights reserved.</span><span>Founded by Amani Mwaka</span></div>
+  </div>
+</footer>
+
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg></a>
+
+<script>
+document.documentElement.classList.add('js');
+/* ===== EDIT THESE: your public details. Leave a value empty ("") to hide it. ===== */
+var CFG = {
+  whatsapp: "254740185347",           // number for WhatsApp, no + sign
+  email: "",                          // e.g. "hello@yourdomain.com"
+  facebook: "", tiktok: "", youtube: "", instagram: ""
+};
+/* ========================================================================== */
+var $ = function(s,r){return (r||document).querySelector(s)}, $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ico(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#'+id+'"/></svg>'}
+function waUrl(text){return 'https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent(text)}
+
+var SERVICES = [
+  ['i-phone','Mobile app development','Android-friendly apps that work smoothly on the phones your customers already use.'],
+  ['i-sys','Business management systems','Sales, stock, customers and reports in one simple system for your shop or service.'],
+  ['i-globe','Website development','Professional, fast websites that build trust and bring in customers.'],
+  ['i-pen','Graphics design and branding','Logos, posters and brand looks that make your business easy to remember.'],
+  ['i-film','Cartoon creation and animation','Characters and short animations that tell your story in a way people enjoy.'],
+  ['i-box','Digital product development','Digital products from idea to launch, designed to be used and sold.'],
+  ['i-cap','Educational technology','Learning platforms and tools that make studying clearer and more engaging.'],
+  ['i-sliders','Customized software solutions','Software adjusted to your exact workflow, not a one-size-fits-all tool.']
+];
+$('#svc').innerHTML = SERVICES.map(function(s){return '<div class="card rv"><div class="ico">'+ico(s[0])+'</div><h3>'+esc(s[1])+'</h3><p>'+esc(s[2])+'</p></div>'}).join('');
+
+var MK='https://mwakaamani122-beep.github.io/24pcm-market/';
+var PF = [
+  ['Business systems','Water Refilling Station System','Sales, refills, customers on credit, deliveries and staff.','💧',MK,'#dff1ff'],
+  ['Business systems','Barbershop System','Bookings, barbers, services and daily takings.','✂️',MK,'#1b1b1b;color:#fff'],
+  ['Business systems','Salon System','Clients, stylists, appointments and payments.','💇',MK,'#ffe3ec'],
+  ['Business systems','Chemist System','Stock, expiry dates and sales for small chemists.','💊',MK,'#dcf6e6'],
+  ['Business systems','Mama Mboga System','Simple daily sales and stock for fresh produce sellers, in Swahili.','🥬',MK,'#fff0d6'],
+  ['Business systems','Laundry System','Order tickets, pickup alerts and payments.','🧺',MK,'#e5e8ff'],
+  ['Business systems','Duka System','Point of sale, stock, credit customers and receipts.','🛒',MK,'#e2ecff'],
+  ['Business systems','Phone Shop System','Repair jobs, spares, phone sales and technician commission.','📱',MK,'#dcf3f7'],
+  ['Education','Elimu24 Academy','Lessons, questions and assessments for learners.','🎓','https://mwakaamani122-beep.github.io/elimu24-academy/','#fbf3d9'],
+  ['Platforms','24PCM Tasks','A task marketplace for ordering tasks and earning online.','✅','https://mwakaamani122-beep.github.io/24pcm-tasks/','#e8efff'],
+  ['Platforms','24PCM Market','Our app marketplace: try, buy or rent business systems.','🏪',MK,'#fbf3d9'],
+  ['Free tools','Free apps collection','Network checker, calculators, receipt maker, QR maker and study tools.','🧰',MK,'#eef2f7']
+];
+var CATS = ['All'].concat(PF.map(function(p){return p[0]}).filter(function(c,i,a){return a.indexOf(c)===i}));
+var cur='All';
+function drawPF(){
+  $('#chips').innerHTML = CATS.map(function(c){return '<button class="chip" type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===cur)+'">'+esc(c)+'</button>'}).join('');
+  $('#pf').innerHTML = PF.filter(function(p){return cur==='All'||p[0]===cur}).map(function(p){
+    return '<a class="card pf" href="'+esc(p[4])+'" target="_blank" rel="noopener"><div class="tile" style="background:'+p[5]+'" aria-hidden="true">'+p[3]+'</div><span class="cat">'+esc(p[0])+'</span><h3>'+esc(p[1])+'</h3><p>'+esc(p[2])+'</p><span class="go">Open →</span></a>';
+  }).join('');
+  $$('#chips .chip').forEach(function(b){b.onclick=function(){cur=b.dataset.c;drawPF()}});
+}
+drawPF();
+
+/* quote form -> WhatsApp */
+$('#qf').addEventListener('submit',function(e){
+  e.preventDefault();
+  var n=$('#qn').value.trim(), p=$('#qp').value.trim(), m=$('#qm').value.trim();
+  if(!n||!p||!m){$('#qe').textContent='Please fill in your name, phone and a short message.';return}
+  $('#qe').textContent='';
+  var b=$('#qb').value.trim();
+  var t='Hello Developer 24PCM, I would like a quote.\n\nName: '+n+'\nPhone: '+p+'\nNeed: '+$('#qt').value+(b?'\nBusiness: '+b:'')+'\n\nDetails: '+m;
+  window.open(waUrl(t),'_blank','noopener');
+});
+/* join buttons */
+$$('[data-join]').forEach(function(a){a.href=waUrl('Hello Developer 24PCM, I would like to '+a.dataset.join+'.');a.target='_blank';a.rel='noopener'});
+$('#wa').href=waUrl('Hello Developer 24PCM, I have a question.');
+
+/* contacts */
+(function(){
+  var rows=[['i-chat','WhatsApp','+'+CFG.whatsapp.replace(/(\d{3})(\d{3})(\d{3})(\d{3})/,'$1 $2 $3 $4'),waUrl('Hello Developer 24PCM')]];
+  if(CFG.email) rows.push(['i-mail','Email',CFG.email,'mailto:'+CFG.email]);
+  [['facebook','Facebook'],['tiktok','TikTok'],['youtube','YouTube'],['instagram','Instagram']].forEach(function(k){if(CFG[k[0]])rows.push(['i-link',k[1],CFG[k[0]].replace(/^https?:\/\//,''),CFG[k[0]]])});
+  $('#contacts').innerHTML=rows.map(function(r){return '<a class="crow" href="'+esc(r[3])+'" target="_blank" rel="noopener"><div class="ico">'+ico(r[0])+'</div><div><b>'+esc(r[1])+'</b><span>'+esc(r[2])+'</span></div></a>'}).join('');
+})();
+
+/* mobile menu */
+(function(){
+  var b=$('#burger'), m=$('#mobile');
+  b.onclick=function(){var o=m.classList.toggle('open');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu')};
+  $$('#mobile a').forEach(function(a){a.onclick=function(){m.classList.remove('open');b.setAttribute('aria-expanded','false')}});
+})();
+
+/* reveal on scroll */
+(function(){
+  var els=$$('.rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08});
+  els.forEach(function(e){io.observe(e)});
+  setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},4000);
+})();
+$('#yr').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
