@@ -352,11 +352,11 @@ footer .brand{color:#fff;margin-bottom:12px}
 
 <section id="join" class="alt join">
   <div class="wrap">
-    <div class="head rv"><div class="eyebrow">Join Us</div><h2 class="sec-h">Grow with Developer 24PCM.</h2><p class="sec-p">We are building a team and a network. If you believe in what we are doing, we would like to hear from you.</p></div>
+    <div class="head rv"><div class="eyebrow">Join Us</div><h2 class="sec-h">Grow with Developer 24PCM.</h2><p class="sec-p">We are building a team and a network. Read what each role involves, sign in with Google and send your request. We review every one.</p></div>
     <div class="grid g3">
-      <div class="card rv"><h3>Team members</h3><p>Developers, designers, support and assistants who want to build with us.</p><a class="btn line" href="#" data-join="join our team as a team member">Apply to join</a></div>
-      <div class="card rv"><h3>Partners</h3><p>Businesses and organizations who want to work with us on shared goals.</p><a class="btn line" href="#" data-join="become a partner of Developer 24PCM">Partner with us</a></div>
-      <div class="card rv"><h3>Marketers</h3><p>Help people discover our apps and systems and get rewarded for your reach.</p><a class="btn line" href="#" data-join="become a 24PCM marketer">Become a marketer</a></div>
+      <div class="card rv"><h3>Team members</h3><p>Developers, designers, support and assistants who want to build with us.</p><a class="btn line" href="join.html?role=team">Read more and apply</a></div>
+      <div class="card rv"><h3>Partners</h3><p>Businesses and organizations who want to work with us on shared goals.</p><a class="btn line" href="join.html?role=partner">Read more and apply</a></div>
+      <div class="card rv"><h3>Marketers</h3><p>Help people discover our apps and systems and get rewarded for your reach.</p><a class="btn line" href="join.html?role=marketer">Read more and apply</a></div>
     </div>
   </div>
 </section>
@@ -384,7 +384,7 @@ footer .brand{color:#fff;margin-bottom:12px}
       </div>
       <div><h4>Company</h4><a href="#about">About Us</a><a href="#services">Our Services</a><a href="#portfolio">Portfolio</a><a href="#contact">Contact</a></div>
       <div><h4>Platforms</h4><a href="https://mwakaamani122-beep.github.io/elimu24-academy/" target="_blank" rel="noopener">Elimu24 Academy</a><a href="https://mwakaamani122-beep.github.io/24pcm-market/" target="_blank" rel="noopener">24PCM Market</a><a href="https://mwakaamani122-beep.github.io/24pcm-tasks/" target="_blank" rel="noopener">24PCM Tasks</a><a href="#solutions">24PCM Digital Solutions</a></div>
-      <div><h4>Work with us</h4><a href="#quote">Get a Quote</a><a href="#join">Join Us</a></div>
+      <div><h4>Work with us</h4><a href="#quote">Get a Quote</a><a href="#join">Join Us</a><a href="join.html?role=marketer">Become a marketer</a></div>
     </div>
     <div class="fine"><span>© <span id="yr">2026</span> Developer 24PCM. All rights reserved.</span><span>Founded by Amani Mwaka</span></div>
   </div>
@@ -398,7 +398,10 @@ document.documentElement.classList.add('js');
 var CFG = {
   whatsapp: "254740185347",           // number for WhatsApp, no + sign
   email: "",                          // e.g. "hello@yourdomain.com"
-  facebook: "", tiktok: "", youtube: "", instagram: ""
+  facebook: "https://www.facebook.com/profile.php?id=61581482996104",
+  tiktok: "https://www.tiktok.com/@developer24pcm.brand",
+  youtube: "https://youtube.com/@develoer24pcm.technology",
+  instagram: ""
 };
 /* ========================================================================== */
 var $ = function(s,r){return (r||document).querySelector(s)}, $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -455,7 +458,6 @@ $('#qf').addEventListener('submit',function(e){
   window.open(waUrl(t),'_blank','noopener');
 });
 /* join buttons */
-$$('[data-join]').forEach(function(a){a.href=waUrl('Hello Developer 24PCM, I would like to '+a.dataset.join+'.');a.target='_blank';a.rel='noopener'});
 $('#wa').href=waUrl('Hello Developer 24PCM, I have a question.');
 
 /* contacts */
