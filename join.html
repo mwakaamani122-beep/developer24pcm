@@ -62,6 +62,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .nav button{flex:1;border:0;background:none;padding:10px 2px 12px;font:600 12px inherit;font-family:inherit;color:var(--mut);cursor:pointer}
 .nav button.on{color:var(--blue)}
 .nav button span{display:block;font-size:19px}
+.nav{overflow-x:auto}.nav button{flex:1 0 auto;min-width:64px}
+.msgs{height:48vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;background:#fff}
+.msg{max-width:86%;padding:8px 12px;border-radius:14px;background:var(--bg);font-size:14.5px;word-break:break-word;align-self:flex-start}
+.msg b{display:block;font-size:12px;color:var(--mut)}.msg i{font-style:normal;font-size:11px;color:var(--mut);display:block;margin-top:2px}
+.msg.me{align-self:flex-end;background:var(--blue-soft)}.msg.adm{background:#fff3cf}
+.cform{display:flex;gap:8px;margin-top:10px}.cform input{flex:1}
+.tk{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.tk .st{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.tk .st button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer}.tk .st button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:60;max-width:90%}
 :focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 </style>
@@ -76,7 +84,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
@@ -97,16 +105,17 @@ const DAY = 864e5;
 
 const DEF = {
   waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka",
-  freePerWeek: 3, ratePer1000: 10, capPerPost: 200, minPayout: 100,
+  freePerWeek: 3, minPayout: 100,
+  tiers: { whatsapp: [{ v: 30, p: 10 }, { v: 60, p: 25 }, { v: 100, p: 50 }, { v: 200, p: 100 }], facebook: [{ v: 100, p: 10 }, { v: 300, p: 30 }, { v: 500, p: 60 }, { v: 1000, p: 120 }], tiktok: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 3000, p: 120 }, { v: 5000, p: 200 }], youtube: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 5000, p: 250 }, { v: 10000, p: 500 }] },
   plans: [{ id: "wk", name: "Weekly", days: 7, perWeek: 7, price: 50 }, { id: "mo", name: "Monthly", days: 30, perWeek: 14, price: 150 }],
   rules: {
     marketer: [
       "Post our apps and systems on your own status, TikTok, Facebook, Instagram or YouTube using the material we share or your own honest words.",
       "Never use fake views, bots, bought views or misleading claims. Cheating means rejected posts and removal.",
       "Keep each post live for at least 7 days.",
-      "After posting, send proof here: the post link, the view count and a screenshot.",
+      "After posting, send proof here: the view count with a screenshot that shows the views (for WhatsApp, the status views list), and the post link if it has one.",
       "Free marketers can send up to {free} posts per week. A subscription allows more.",
-      "You earn {rate} per 1,000 verified views, up to {cap} per post. Payouts start from {min} and are paid by M-Pesa.",
+      "You are paid by views. WhatsApp, Facebook, TikTok and YouTube each have their own pay table (see Earnings). Payouts start from {min} and are paid by M-Pesa.",
       "We check every post. Only approved views are paid."
     ],
     team: ["Be honest, reliable and respectful when representing Developer 24PCM.", "Keep company and customer information private.", "Work only on tasks agreed with the founder.", "You will be contacted on WhatsApp after your request is approved."],
@@ -122,13 +131,20 @@ const ROLES = {
 };
 const ORDER = ["marketer", "team", "partner", "member"];
 
-let S = { user: null, me: null, set: DEF, role: (new URLSearchParams(location.search).get("role") || "marketer"), tab: "camp", camps: [], posts: [], pays: [], subs: [], busy: false, msg: "", loaded: false, form: null, prefill: null };
+let S = { user: null, me: null, set: DEF, role: (new URLSearchParams(location.search).get("role") || "marketer"), tab: "camp", camps: [], posts: [], pays: [], subs: [], busy: false, msg: "", loaded: false, form: null, prefill: null, tasks: [], chat: { room: null, msgs: [], unsub: null, listen: null } };
 if (!ROLES[S.role]) S.role = "marketer";
 
 function weekKey(ms) { const d = new Date((ms || Date.now()) + 3 * 3600e3), dow = (d.getUTCDay() + 6) % 7; const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow)); return m.toISOString().slice(0, 10); }
 function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
-function fill(txt) { const s = S.set; return String(txt).replace("{free}", s.freePerWeek).replace("{rate}", fmt(s.ratePer1000)).replace("{cap}", fmt(s.capPerPost)).replace("{min}", fmt(s.minPayout)); }
-function mergeSet(d) { const o = Object.assign({}, DEF, d || {}); o.rules = Object.assign({}, DEF.rules, (d && d.rules) || {}); if (!Array.isArray(o.plans) || !o.plans.length) o.plans = DEF.plans; return o; }
+function fill(txt) { const s = S.set; return String(txt).replace("{free}", s.freePerWeek).replace("{rate}", "the pay table").replace("{cap}", "the top tier").replace("{min}", fmt(s.minPayout)); }
+const PLATS = [["whatsapp", "WhatsApp (status or groups)"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["youtube", "YouTube"], ["other", "Other (the founder decides)"]];
+const platLabel = k => (PLATS.find(p => p[0] === k) || [k, k])[1];
+function tierPay(plat, views) { const t = ((S.set.tiers || {})[plat] || []).filter(x => views >= x.v); return t.length ? Math.max.apply(null, t.map(x => x.p)) : 0; }
+function tierTable(only) {
+  const T = S.set.tiers || {};
+  return PLATS.filter(p => T[p[0]] && T[p[0]].length && (!only || only === p[0])).map(p => `<div style="margin-bottom:10px"><b>${esc(p[1])}</b><div class="small mut" style="margin-top:3px">${T[p[0]].slice().sort((a, b) => a.v - b.v).map(x => `${Number(x.v).toLocaleString()}+ views = <b style="color:var(--ink)">${fmt(x.p)}</b>`).join(" · ")}</div></div>`).join("");
+}
+function mergeSet(d) { const o = Object.assign({}, DEF, d || {}); o.rules = Object.assign({}, DEF.rules, (d && d.rules) || {}); if (!Array.isArray(o.plans) || !o.plans.length) o.plans = DEF.plans; o.tiers = Object.assign({}, DEF.tiers, (d && d.tiers) || {}); return o; }
 function normPhone(p) { p = String(p || "").replace(/[^\d]/g, ""); if (p.startsWith("0")) p = "254" + p.slice(1); if (p.startsWith("7") || p.startsWith("1")) p = "254" + p; return p; }
 
 async function loadSettings() { try { const d = await getDoc(doc(db, "hqSettings", "main")); S.set = mergeSet(d.exists() ? d.data() : null); } catch (e) { S.set = DEF; } }
@@ -147,6 +163,7 @@ async function loadMarketer() {
     S.pays = mine(y).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     S.subs = mine(s).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   } catch (e) { S.msg = "Could not load your marketing area. Try again."; }
+  try { const t = await getDocs(query(collection(db, "hqTasks"), where("toUid", "==", uid))); S.tasks = t.docs.map(d => Object.assign({ id: d.id }, d.data())); } catch (e) { S.tasks = []; }
 }
 
 /* ---------- limits and money ---------- */
@@ -204,11 +221,15 @@ function statusView() {
   return h;
 }
 function approvedOther() {
-  const m = S.me;
-  return `<div class="card hero"><div class="tag">Welcome</div><h1>You are in, ${esc(m.name.split(" ")[0])}!</h1><p>Your request as ${esc(ROLES[m.role] ? ROLES[m.role].t : m.role)} is approved.</p></div>
+  const m = S.me, tabs = [["home", "🏠", "Home"], CHAT_TAB, TASK_TAB];
+  if (!tabs.find(t => t[0] === S.tab)) S.tab = "home";
+  let body;
+  if (S.tab === "chat") body = chatHtml(); else if (S.tab === "tasks") body = tasksHtml();
+  else body = `<div class="card hero"><div class="tag">Welcome</div><h1>You are in, ${esc(m.name.split(" ")[0])}!</h1><p>Your request as ${esc(ROLES[m.role] ? ROLES[m.role].t : m.role)} is approved.</p></div>
   ${rulesCard(m.role)}
-  <div class="card"><h2>Announcements</h2>${S.camps.length ? S.camps.map(campCard).join("") : `<p class="mut">No announcements yet. Check back soon.</p>`}</div>
+  <div class="card"><h2>Announcements</h2>${S.camps.length ? S.camps.map(c => campCard(c)).join("") : `<p class="mut">No announcements yet. Check back soon.</p>`}</div>
   <div class="card"><a class="btn line full" href="index.html">Back to the website</a></div>`;
+  return { html: body, nav: navHtml(tabs) };
 }
 function campCard(c, forPost) {
   const media = String(c.media || "").split(/\n/).map(safeUrl).filter(Boolean), link = safeUrl(c.link);
@@ -219,38 +240,76 @@ function campCard(c, forPost) {
     ${link ? `<p class="small">App link to share: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>` : ""}
     ${forPost ? `<button class="btn gold" data-use="${esc(c.id)}" type="button">I posted this: send proof</button>` : ""}</div>`;
 }
+const CHAT_TAB = ["chat", "💬", "Chat"], TASK_TAB = ["tasks", "✅", "Tasks"];
+const navHtml = tabs => `<nav class="nav">${tabs.map(t => `<button class="${S.tab === t[0] ? "on" : ""}" data-tab="${t[0]}" type="button"><span>${t[1]}</span>${t[2]}</button>`).join("")}</nav>`;
+function roomList() {
+  const r = S.me.role, l = [["all", "Everyone"]];
+  if (r !== "member") l.push([r, ROLES[r].t + " room"]);
+  l.push(["dm_" + S.user.uid, "Private chat with the Founder"]); return l;
+}
+function chatHtml() {
+  const rooms = roomList(); if (!S.chat.room || !rooms.find(x => x[0] === S.chat.room)) S.chat.room = rooms[0][0];
+  return `<div class="card"><h2>Chat</h2><div class="tabs">${rooms.map(r => `<button class="tab ${r[0] === S.chat.room ? "on" : ""}" data-room="${esc(r[0])}" type="button">${esc(r[1])}</button>`).join("")}</div><div id="msgs" class="msgs" aria-live="polite"></div>
+  <form id="cform" class="cform"><input id="ctext" maxlength="1000" placeholder="Type a message" autocomplete="off"><button class="btn gold" type="submit">Send</button></form><div class="err" id="cer"></div><p class="small mut">Be respectful. The founder can see and remove messages.</p></div>`;
+}
+function paintMsgs() {
+  const e = $("#msgs"); if (!e) return;
+  const mine = S.user.uid;
+  e.innerHTML = S.chat.msgs.length ? S.chat.msgs.slice(-120).map(m => `<div class="msg ${m.uid === mine ? "me" : ""} ${m.role === "admin" ? "adm" : ""}"><b>${esc(m.role === "admin" ? "Founder" : m.name)}</b>${esc(m.text)}<i>${new Date(m.createdAt).toLocaleString("en-KE", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}</i></div>`).join("") : `<p class="mut small" style="margin:auto">No messages yet. Say hello.</p>`;
+  e.scrollTop = e.scrollHeight;
+}
+function chatBind() {
+  const room = S.chat.room; paintMsgs();
+  if (S.chat.listen !== room) {
+    if (S.chat.unsub) S.chat.unsub(); S.chat.msgs = []; S.chat.listen = room; paintMsgs();
+    S.chat.unsub = onSnapshot(query(collection(db, "hqMsgs"), where("room", "==", room)), snap => { S.chat.msgs = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => a.createdAt - b.createdAt); paintMsgs(); }, () => { const x = $("#cer"); if (x) x.textContent = "Could not load messages."; });
+  }
+  $$("[data-room]").forEach(b => b.onclick = () => { S.chat.room = b.dataset.room; render(); });
+  const f = $("#cform"); if (f) f.onsubmit = async e => {
+    e.preventDefault(); const t = $("#ctext").value.trim(); if (!t) return; $("#ctext").value = "";
+    try { await addDoc(collection(db, "hqMsgs"), { room, uid: S.user.uid, name: S.me.name, role: S.me.role, text: t.slice(0, 1000), createdAt: Date.now() }); }
+    catch (er) { $("#cer").textContent = "Could not send. Check your internet."; $("#ctext").value = t; }
+  };
+}
+function tasksHtml() {
+  const ord = { todo: 0, doing: 1, done: 2 }, L = S.tasks.slice().sort((a, b) => (ord[a.status] - ord[b.status]) || ((a.due || 9e15) - (b.due || 9e15)));
+  return `<div class="card"><h2>My tasks</h2>${L.length ? L.map(t => { const late = t.due && t.due < Date.now() && t.status !== "done"; return `<div class="tk"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(t.title)}</b>${t.due ? `<span class="small" style="color:${late ? "var(--bad)" : "var(--mut)"}">${late ? "Overdue · " : "Due "}${new Date(t.due).toLocaleDateString("en-KE")}</span>` : ""}</div>${t.desc ? `<p class="mut small" style="margin:4px 0">${esc(t.desc)}</p>` : ""}
+    <div class="st">${[["todo", "To do"], ["doing", "Doing"], ["done", "Done"]].map(x => `<button class="${t.status === x[0] ? "on" : ""}" data-ts="${esc(t.id)}|${x[0]}" type="button">${x[1]}</button>`).join("")}</div>
+    <textarea id="tn_${esc(t.id)}" placeholder="Add a note for the founder" style="min-height:60px">${esc(t.note || "")}</textarea><button class="btn line" style="margin-top:6px;min-height:38px;padding:6px 14px" data-tn="${esc(t.id)}" type="button">Save note</button></div>`; }).join("") : `<p class="mut">No tasks for you yet.</p>`}</div>`;
+}
 function marketerView() {
   const m = S.me, lim = weekLimit(), used = usedThisWeek(), pl = activePlan(), mo = money();
-  const tabs = [["camp", "📣", "Campaigns"], ["send", "📤", "Send proof"], ["mine", "🧾", "My posts"], ["earn", "💰", "Earnings"], ["plan", "⭐", "Plan"]];
+  const tabs = [["camp", "📣", "Campaigns"], ["send", "📤", "Send proof"], ["mine", "🧾", "My posts"], ["earn", "💰", "Earnings"], ["plan", "⭐", "Plan"], CHAT_TAB, TASK_TAB];
   let body = "";
   const head = `<div class="card hero"><div class="tag">Marketer</div><h1>Hi ${esc(m.name.split(" ")[0])}</h1><p>${pl ? esc(pl.name) + " plan active until " + new Date(m.subUntil).toLocaleDateString("en-KE") : "Free plan"}</p>
     <div class="bar" style="background:rgba(255,255,255,.2)"><i style="width:${Math.min(100, used / Math.max(1, lim) * 100)}%"></i></div><p style="margin:0">${used} of ${lim} posts used this week</p></div>`;
   if (S.tab === "camp") body = `<div class="card"><h2>Campaigns</h2>${S.camps.filter(c => c.kind !== "announcement").length ? S.camps.filter(c => c.kind !== "announcement").map(c => campCard(c, true)).join("") : `<p class="mut">No campaigns yet. New material will appear here.</p>`}</div>
-    ${S.camps.some(c => c.kind === "announcement") ? `<div class="card"><h2>Announcements</h2>${S.camps.filter(c => c.kind === "announcement").map(c => campCard(c)).join("")}</div>` : ""}${rulesCard("marketer")}`;
+    ${S.camps.some(c => c.kind === "announcement") ? `<div class="card"><h2>Announcements</h2>${S.camps.filter(c => c.kind === "announcement").map(c => campCard(c)).join("")}</div>` : ""}<div class="card"><h2>How you are paid</h2>${tierTable()}</div>${rulesCard("marketer")}`;
   if (S.tab === "send") {
     const f = S.form || {}, left = lim - used;
     body = `<form class="card" id="pf" novalidate><h2>Send proof of a post</h2>
       ${left <= 0 ? `<p class="err" style="font-weight:600">You have used all ${lim} posts for this week. Upgrade your plan or wait for next week (Monday).</p>` : `<p class="mut small">${left} post${left === 1 ? "" : "s"} left this week.</p>`}
       <label for="pc">Campaign</label><select id="pc"><option value="">Other / my own post</option>${S.camps.filter(c => c.kind !== "announcement").map(c => `<option value="${esc(c.id)}" ${f.camp === c.id ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select>
-      <label for="pw">Where did you post?</label><select id="pw">${["WhatsApp status", "TikTok", "Facebook", "Instagram", "YouTube", "Other"].map(x => `<option>${x}</option>`).join("")}</select>
+      <label for="pw">Where did you post?</label><select id="pw">${PLATS.map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join("")}</select>
       <label for="pl">Link to the post (if it has one)</label><input id="pl" type="url" placeholder="https://…">
-      <label for="pv">Views so far</label><input id="pv" type="number" min="0" inputmode="numeric">
+      <label for="pv">Views so far</label><input id="pv" type="number" min="0" inputmode="numeric"><div class="small mut" id="est" style="margin-top:6px"></div><details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--blue)">See the pay table</summary><div style="margin-top:8px">${tierTable()}</div></details>
       <label for="ps">Screenshot showing the views</label><input id="ps" type="file" accept="image/*">
       <label for="pn">Note (optional)</label><input id="pn">
       <div class="err" id="er">${esc(S.msg)}</div>
       <button class="btn gold full" type="submit" id="psb" ${left <= 0 ? "disabled" : ""}>Send proof</button></form>`;
   }
-  if (S.tab === "mine") body = `<div class="card"><h2>My posts</h2>${S.posts.length ? S.posts.map(p => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.campTitle || "Own post")}</b><span class="pill p-${p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : "pending"}">${esc(p.status)}</span></div><div class="mut small">${esc(p.platform || "")} · ${Number(p.views || 0).toLocaleString()} views · ${new Date(p.createdAt).toLocaleDateString("en-KE")}</div>${p.status === "approved" ? `<div style="color:var(--ok);font-weight:700">+ ${fmt(p.amount)}</div>` : ""}${p.status === "rejected" && p.reason ? `<div class="small" style="color:var(--bad)">${esc(p.reason)}</div>` : ""}</div>`).join("") : `<p class="mut">No posts yet.</p>`}</div>`;
+  if (S.tab === "mine") body = `<div class="card"><h2>My posts</h2>${S.posts.length ? S.posts.map(p => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.campTitle || "Own post")}</b><span class="pill p-${p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : "pending"}">${esc(p.status)}</span></div><div class="mut small">${esc(p.platformLabel || platLabel(p.platform || ""))} · ${Number(p.views || 0).toLocaleString()} views · ${new Date(p.createdAt).toLocaleDateString("en-KE")}</div>${p.status === "approved" ? `<div style="color:var(--ok);font-weight:700">+ ${fmt(p.amount)}</div>` : ""}${p.status === "rejected" && p.reason ? `<div class="small" style="color:var(--bad)">${esc(p.reason)}</div>` : ""}</div>`).join("") : `<p class="mut">No posts yet.</p>`}</div>`;
   if (S.tab === "earn") body = `<div class="card"><h2>Earnings</h2><div class="grid2"><div class="stat"><b>${fmt(mo.avail)}</b><span>Available</span></div><div class="stat"><b>${fmt(mo.earned)}</b><span>Total earned</span></div><div class="stat"><b>${fmt(mo.asked)}</b><span>Payout requested</span></div><div class="stat"><b>${fmt(mo.paid)}</b><span>Paid to you</span></div></div>
-    <p class="mut small" style="margin-top:12px">Rate: ${fmt(S.set.ratePer1000)} per 1,000 approved views, up to ${fmt(S.set.capPerPost)} per post. Minimum payout ${fmt(S.set.minPayout)}, paid to ${esc(m.phone || "your phone")} by M-Pesa.</p>
+    <p class="mut small" style="margin-top:12px">Minimum payout ${fmt(S.set.minPayout)}, paid to ${esc(m.phone || "your phone")} by M-Pesa. The founder confirms the amount for each post.</p><h3 style="margin-top:14px">Pay table (by views)</h3>${tierTable()}
     <button class="btn gold full" id="po" type="button" ${mo.avail < S.set.minPayout ? "disabled" : ""}>Request payout of ${fmt(mo.avail)}</button><div class="err" id="er">${esc(S.msg)}</div></div>
     <div class="card"><h2>Payouts</h2>${S.pays.length ? S.pays.map(p => `<div class="row"><span>${new Date(p.createdAt).toLocaleDateString("en-KE")} · ${fmt(p.amount)}</span><span class="pill p-${p.status === "paid" ? "approved" : "pending"}">${esc(p.status)}</span></div>`).join("") : `<p class="mut">No payouts yet.</p>`}</div>`;
   if (S.tab === "plan") body = `<div class="card"><h2>Your plan</h2><p>${pl ? `<b>${esc(pl.name)}</b> until ${new Date(m.subUntil).toLocaleDateString("en-KE")}, up to ${pl.perWeek} posts per week.` : `<b>Free</b>: up to ${S.set.freePerWeek} posts per week.`}</p></div>
     <div class="card"><h2>Upgrade to post more</h2>${S.set.plans.map(p => `<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut small">${p.perWeek} posts per week, ${p.days} days</span></span><span style="text-align:right"><b>${fmt(p.price)}</b><br><button class="btn line" style="min-height:38px;padding:6px 12px" data-plan="${esc(p.id)}" type="button">Choose</button></span></div>`).join("")}
     <div id="subbox"></div></div>
     ${S.subs.length ? `<div class="card"><h2>My subscription requests</h2>${S.subs.map(s => `<div class="row"><span>${esc(s.planName || s.plan)} · ${esc(s.code)}</span><span class="pill p-${s.status === "confirmed" ? "approved" : s.status === "rejected" ? "rejected" : "pending"}">${esc(s.status)}</span></div>`).join("")}</div>` : ""}`;
-  const nav = `<nav class="nav">${tabs.map(t => `<button class="${S.tab === t[0] ? "on" : ""}" data-tab="${t[0]}" type="button"><span>${t[1]}</span>${t[2]}</button>`).join("")}</nav>`;
-  return { html: head + body, nav };
+  if (S.tab === "chat") body = chatHtml();
+  if (S.tab === "tasks") body = tasksHtml();
+  return { html: (S.tab === "chat" || S.tab === "tasks" ? "" : head) + body, nav: navHtml(tabs) };
 }
 
 function render() {
@@ -261,7 +320,8 @@ function render() {
   else if (!S.me || S.reapply) app.innerHTML = formView();
   else if (S.me.status !== "approved") app.innerHTML = statusView();
   else if (S.me.role === "marketer") { const v = marketerView(); app.innerHTML = v.html; nav = v.nav; }
-  else app.innerHTML = approvedOther();
+  else { const v = approvedOther(); app.innerHTML = v.html; nav = v.nav; }
+  if (S.tab !== "chat" || !nav) { if (S.chat.unsub) { S.chat.unsub(); S.chat.unsub = null; } S.chat.listen = null; }
   $("#navwrap").innerHTML = nav; bind();
 }
 
@@ -293,10 +353,14 @@ function bind() {
       S.busy = false; render();
     };
   }
+  if (S.tab === "chat" && $("#cform")) chatBind();
+  $$("[data-ts]").forEach(b => b.onclick = async () => { const [id, st] = b.dataset.ts.split("|"); try { await updateDoc(doc(db, "hqTasks", id), { status: st, updatedAt: Date.now() }); const t = S.tasks.find(x => x.id === id); if (t) t.status = st; render(); } catch (e) { toast("Could not update. Try again."); } });
+  $$("[data-tn]").forEach(b => b.onclick = async () => { const id = b.dataset.tn; try { await updateDoc(doc(db, "hqTasks", id), { note: $("#tn_" + id).value.trim(), updatedAt: Date.now() }); toast("Note saved"); const t = S.tasks.find(x => x.id === id); if (t) t.note = $("#tn_" + id).value.trim(); } catch (e) { toast("Could not save. Try again."); } });
   const rea = $("#rea"); if (rea) rea.onclick = () => { S.prefill = Object.assign({}, S.me); S.reapply = true; render(); };
   $$("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.msg = ""; render(); window.scrollTo(0, 0); });
   $$("[data-copy]").forEach(b => b.onclick = async () => { const c = S.camps.find(x => x.id === b.dataset.copy); try { await navigator.clipboard.writeText(c.text || ""); toast("Copied"); } catch (e) { toast("Press and hold the text to copy"); } });
   $$("[data-use]").forEach(b => b.onclick = () => { S.form = { camp: b.dataset.use }; S.tab = "send"; render(); window.scrollTo(0, 0); });
+  const pvv = $("#pv"), pww = $("#pw"); if (pvv && pww) { const est = () => { const v = Number(pvv.value) || 0, pay = tierPay(pww.value, v); $("#est").textContent = pww.value === "other" ? "The founder will decide the amount." : (pvv.value === "" ? "" : pay ? "About " + fmt(pay) + " at this many views (the founder confirms)." : "Not enough views yet for the first pay level."); }; pvv.oninput = est; pww.onchange = est; }
   const pf = $("#pf"); if (pf) pf.onsubmit = async e => {
     e.preventDefault(); if (S.busy) return;
     const views = Number($("#pv").value), file = $("#ps").files[0], link = $("#pl").value.trim();
@@ -307,7 +371,7 @@ function bind() {
     S.busy = true; $("#psb").disabled = true; $("#er").textContent = "Sending…";
     try {
       const shot = file ? await compress(file) : "", cid = $("#pc").value, c = S.camps.find(x => x.id === cid);
-      const rec = { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", campId: cid, campTitle: c ? c.title : "", platform: $("#pw").value, link, views, note: $("#pn").value.trim(), status: "pending", amount: 0, week: weekKey(), createdAt: Date.now() };
+      const rec = { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", campId: cid, campTitle: c ? c.title : "", platform: $("#pw").value, platformLabel: platLabel($("#pw").value), link, views, note: $("#pn").value.trim(), status: "pending", amount: 0, week: weekKey(), createdAt: Date.now() };
       if (shot) rec.shot = shot;
       await addDoc(collection(db, "hqPosts"), rec); S.form = null; S.msg = ""; await loadMarketer(); S.tab = "mine"; toast("Proof sent. We will review it.");
     } catch (er) { S.msg = "Could not send. Try a smaller screenshot or check your internet."; }
@@ -333,7 +397,7 @@ function bind() {
 }
 
 onAuthStateChanged(auth, async u => {
-  S.user = u; S.msg = ""; S.loaded = false; render();
+  S.user = u; S.msg = ""; S.loaded = false; S.tab = "camp"; if (S.chat.unsub) { S.chat.unsub(); S.chat.unsub = null; S.chat.listen = null; } render();
   await loadSettings(); await loadMe(); await loadMarketer(); S.loaded = true; render();
 });
 </script>
