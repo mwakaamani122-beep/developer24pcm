@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mwakaamani122-beep.github.io/developer24pcm/sitemap.xml
