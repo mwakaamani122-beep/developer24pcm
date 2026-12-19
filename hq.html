@@ -52,6 +52,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .kv{font-size:13.5px;color:var(--mut)}.kv b{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:60}
 .center{max-width:420px;margin:60px auto;text-align:center;padding:0 16px}
+.msgsA{height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px 2px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.msgA{max-width:86%;padding:8px 12px;border-radius:14px;background:var(--bg);font-size:14.5px;word-break:break-word;align-self:flex-start}
+.msgA b{display:block;font-size:12px;color:var(--mut)}.msgA i{font-style:normal;font-size:11px;color:var(--mut)}.msgA.me{align-self:flex-end;background:#fff3cf}
+.msgA button{border:0;background:none;color:var(--bad);font-size:11.5px;cursor:pointer;padding:0 0 0 8px}
+.prev{max-width:120px;max-height:120px;border-radius:12px;border:1px solid var(--line);display:block;margin:6px 0;object-fit:cover;background:#fff}
 .rowx{display:flex;gap:8px;align-items:end}.rowx>*{flex:1}
 </style>
 </head>
@@ -62,7 +67,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
@@ -82,18 +87,22 @@ const fmt = n => "KES " + Math.round(n || 0).toLocaleString("en-KE");
 const DAY = 864e5;
 const ROLES = { marketer: "Marketer", team: "Team member", partner: "Partner", member: "Member" }, ORDER = ["marketer", "team", "partner", "member"];
 const DEF = {
-  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka", freePerWeek: 3, ratePer1000: 10, capPerPost: 200, minPayout: 100,
+  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka", freePerWeek: 3, minPayout: 100,
+  tiers: { whatsapp: [{ v: 30, p: 10 }, { v: 60, p: 25 }, { v: 100, p: 50 }, { v: 200, p: 100 }], facebook: [{ v: 100, p: 10 }, { v: 300, p: 30 }, { v: 500, p: 60 }, { v: 1000, p: 120 }], tiktok: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 3000, p: 120 }, { v: 5000, p: 200 }], youtube: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 5000, p: 250 }, { v: 10000, p: 500 }] },
   plans: [{ id: "wk", name: "Weekly", days: 7, perWeek: 7, price: 50 }, { id: "mo", name: "Monthly", days: 30, perWeek: 14, price: 150 }],
   rules: {
-    marketer: ["Post our apps and systems on your own status, TikTok, Facebook, Instagram or YouTube using the material we share or your own honest words.", "Never use fake views, bots, bought views or misleading claims. Cheating means rejected posts and removal.", "Keep each post live for at least 7 days.", "After posting, send proof here: the post link, the view count and a screenshot.", "Free marketers can send up to {free} posts per week. A subscription allows more.", "You earn {rate} per 1,000 verified views, up to {cap} per post. Payouts start from {min} and are paid by M-Pesa.", "We check every post. Only approved views are paid."],
+    marketer: ["Post our apps and systems on your own status, TikTok, Facebook, Instagram or YouTube using the material we share or your own honest words.", "Never use fake views, bots, bought views or misleading claims. Cheating means rejected posts and removal.", "Keep each post live for at least 7 days.", "After posting, send proof here: the view count with a screenshot that shows the views (for WhatsApp, the status views list), and the post link if it has one.", "Free marketers can send up to {free} posts per week. A subscription allows more.", "You are paid by views. WhatsApp, Facebook, TikTok and YouTube each have their own pay table (see Earnings). Payouts start from {min} and are paid by M-Pesa.", "We check every post. Only approved views are paid."],
     team: ["Be honest, reliable and respectful when representing Developer 24PCM.", "Keep company and customer information private.", "Work only on tasks agreed with the founder.", "You will be contacted on WhatsApp after your request is approved."],
     partner: ["Partnerships are agreed in writing with the founder before any shared work.", "Use the Developer 24PCM name and logo only with permission.", "Be honest about your business and what you can offer.", "You will be contacted on WhatsApp to discuss the partnership."],
     member: ["Members support and follow the Developer 24PCM brand and community.", "You will receive updates and announcements here.", "Be respectful and do not misuse the Developer 24PCM name."]
   }
 };
-let H = { user: null, ok: false, tab: "req", set: DEF, mem: [], camps: [], posts: [], subs: [], pays: [], pf: "all", q: "", open: null, edit: null, loaded: false, hist: false };
+const SITE_DEF = {"hero": {"line1": "Building Ideas Into", "gold": "Digital Solutions.", "lead": "From innovative applications and smart business management systems to educational platforms and creative digital experiences, Developer 24PCM transforms ideas into technology that makes a difference."}, "about": {"title": "A growing technology brand with a big vision for Africa.", "paras": ["Developer 24PCM is a technology and digital innovation brand founded by Amani Mwaka, also known as Peace. We turn ideas into practical digital solutions through technology, education, creativity and innovation.", "Our work includes applications, business management systems, educational platforms, digital products, graphics, animation and technology-based services for individuals, businesses and communities.", "Without following a traditional college path, our founder built his skills through personal learning, online resources, experimentation and real projects. That curiosity grew into a vision: creating useful digital solutions that people can actually use. Today, Developer 24PCM is a digital technology ecosystem with several platforms and services under one parent brand."]}, "founder": {"name": "Amani Mwaka", "role": "Founder & CEO · “Peace”", "blurb": "Self-taught developer, creator and founder, building technology that is powerful, practical and accessible.", "k1": "PCM", "t1": "stands for Peace and Mwaka.", "k2": "24", "t2": "honors AppCreator24, where the journey began, and the founder’s birthday, June 24."}, "vision": "To become a recognized African technology and digital innovation brand, building accessible and practical digital solutions that empower individuals, businesses and communities.", "mission": "To use technology, creativity and innovation to solve real-world problems, simplify business operations, improve education and create digital opportunities.", "values": ["Innovation", "Creativity", "Integrity", "Continuous learning", "Accessibility", "Problem-solving", "Customer satisfaction", "Growth & excellence"], "services": [{"t": "Mobile app development", "d": "Android-friendly apps that work smoothly on the phones your customers already use."}, {"t": "Business management systems", "d": "Sales, stock, customers and reports in one simple system for your shop or service."}, {"t": "Website development", "d": "Professional, fast websites that build trust and bring in customers."}, {"t": "Graphics design and branding", "d": "Logos, posters and brand looks that make your business easy to remember."}, {"t": "Cartoon creation and animation", "d": "Characters and short animations that tell your story in a way people enjoy."}, {"t": "Digital product development", "d": "Digital products from idea to launch, designed to be used and sold."}, {"t": "Educational technology", "d": "Learning platforms and tools that make studying clearer and more engaging."}, {"t": "Customized software solutions", "d": "Software adjusted to your exact workflow, not a one-size-fits-all tool."}], "divisions": [{"t": "Elimu24 Academy", "d": "An educational platform supporting learners across primary and secondary education with digital lessons, questions, assessments and learning materials."}, {"t": "24PCM Market", "d": "A digital marketplace of ready-made business management systems and apps. Try a demo, then buy or rent."}, {"t": "24PCM Tasks", "d": "A digital task marketplace connecting people who want tasks completed with people who want to earn by completing them. It supports task ordering, participation and digital earning."}, {"t": "24PCM Digital Solutions", "d": "Our service division for custom technology: tailor-made applications, business software, websites and automation for individuals, entrepreneurs and organizations."}], "portfolio": [{"cat": "Business systems", "name": "Water Refilling Station System", "desc": "Sales, refills, customers on credit, deliveries and staff.", "emoji": "💧", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#dff1ff"}, {"cat": "Business systems", "name": "Barbershop System", "desc": "Bookings, barbers, services and daily takings.", "emoji": "✂️", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#1b1b1b;color:#fff"}, {"cat": "Business systems", "name": "Salon System", "desc": "Clients, stylists, appointments and payments.", "emoji": "💇", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#ffe3ec"}, {"cat": "Business systems", "name": "Chemist System", "desc": "Stock, expiry dates and sales for small chemists.", "emoji": "💊", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#dcf6e6"}, {"cat": "Business systems", "name": "Mama Mboga System", "desc": "Simple daily sales and stock for fresh produce sellers, in Swahili.", "emoji": "🥬", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#fff0d6"}, {"cat": "Business systems", "name": "Laundry System", "desc": "Order tickets, pickup alerts and payments.", "emoji": "🧺", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#e5e8ff"}, {"cat": "Business systems", "name": "Duka System", "desc": "Point of sale, stock, credit customers and receipts.", "emoji": "🛒", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#e2ecff"}, {"cat": "Business systems", "name": "Phone Shop System", "desc": "Repair jobs, spares, phone sales and technician commission.", "emoji": "📱", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#dcf3f7"}, {"cat": "Education", "name": "Elimu24 Academy", "desc": "Lessons, questions and assessments for learners.", "emoji": "🎓", "link": "https://mwakaamani122-beep.github.io/elimu24-academy/", "bg": "#fbf3d9"}, {"cat": "Platforms", "name": "24PCM Tasks", "desc": "A task marketplace for ordering tasks and earning online.", "emoji": "✅", "link": "https://mwakaamani122-beep.github.io/24pcm-tasks/", "bg": "#e8efff"}, {"cat": "Platforms", "name": "24PCM Market", "desc": "Our app marketplace: try, buy or rent business systems.", "emoji": "🏪", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#fbf3d9"}, {"cat": "Free tools", "name": "Free apps collection", "desc": "Network checker, calculators, receipt maker, QR maker and study tools.", "emoji": "🧰", "link": "https://mwakaamani122-beep.github.io/24pcm-market/", "bg": "#eef2f7"}], "contacts": {"whatsapp": "254740185347", "email": "", "facebook": "https://www.facebook.com/profile.php?id=61581482996104", "tiktok": "https://www.tiktok.com/@developer24pcm.brand", "youtube": "https://youtube.com/@develoer24pcm.technology", "instagram": ""}, "images": {}};
+const PLATS = [["whatsapp", "WhatsApp (status or groups)"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["youtube", "YouTube"], ["other", "Other (the founder decides)"]];
+const platLabel = k => (PLATS.find(p => p[0] === k) || [k, k])[1];
+let H = { tasks: [], site: null, siteDocs: {}, chat: { room: "all", msgs: [], unsub: null, listen: null }, tf: "all", user: null, ok: false, tab: "req", set: DEF, mem: [], camps: [], posts: [], subs: [], pays: [], pf: "all", q: "", open: null, edit: null, loaded: false, hist: false };
 
-function mergeSet(d) { const o = Object.assign({}, DEF, d || {}); o.rules = Object.assign({}, DEF.rules, (d && d.rules) || {}); if (!Array.isArray(o.plans) || !o.plans.length) o.plans = DEF.plans; return o; }
+function mergeSet(d) { const o = Object.assign({}, DEF, d || {}); o.rules = Object.assign({}, DEF.rules, (d && d.rules) || {}); if (!Array.isArray(o.plans) || !o.plans.length) o.plans = DEF.plans; o.tiers = Object.assign({}, DEF.tiers, (d && d.tiers) || {}); return o; }
 function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2400); }
 function weekKey(ms) { const d = new Date((ms || Date.now()) + 3 * 3600e3), dow = (d.getUTCDay() + 6) % 7; return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow)).toISOString().slice(0, 10); }
 function normPhone(p) { p = String(p || "").replace(/[^\d]/g, ""); if (p.startsWith("0")) p = "254" + p.slice(1); if ((p.startsWith("7") || p.startsWith("1")) && p.length === 9) p = "254" + p; return p; }
@@ -106,7 +115,9 @@ const memOf = uid => H.mem.find(m => m.uid === uid || m.id === uid);
 async function load() {
   const g = async n => (await getDocs(collection(db, n))).docs.map(d => Object.assign({ id: d.id }, d.data()));
   try {
-    const [mem, camps, posts, subs, pays, st] = await Promise.all([g("hqMembers"), g("hqCampaigns"), g("hqPosts"), g("hqSubs"), g("hqPayouts"), g("hqSettings")]);
+    const [mem, camps, posts, subs, pays, st, tasks, sites] = await Promise.all([g("hqMembers"), g("hqCampaigns"), g("hqPosts"), g("hqSubs"), g("hqPayouts"), g("hqSettings"), g("hqTasks"), g("hqSite")]);
+    H.tasks = tasks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.siteDocs = {}; sites.forEach(x => { H.siteDocs[x.id] = x; });
+    if (!H.site) { let j = null; try { j = H.siteDocs.main && JSON.parse(H.siteDocs.main.json); } catch (e) { j = null; } H.site = Object.assign(JSON.parse(JSON.stringify(SITE_DEF)), j || {}); H.site.images = Object.assign({}, (j && j.images) || {}); }
     H.mem = mem.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.camps = camps.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     H.posts = posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.subs = subs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.pays = pays.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const m = st.find(x => x.id === "main"); H.set = mergeSet(m); H.loaded = true;
@@ -118,9 +129,9 @@ function chrome() {
   $("#who").innerHTML = H.user ? `<button id="so" type="button">Sign out</button>` : "";
   const so = $("#so"); if (so) so.onclick = () => signOut(auth);
   if (!H.user || !H.ok) { $("#tabs").innerHTML = ""; return; }
-  const c = cnt(), T = [["req", "Requests", c.req], ["ppl", "People", 0], ["mkt", "Marketing", 0], ["proof", "Proofs", c.proof], ["money", "Money", c.money], ["share", "Share links", 0], ["set", "Settings", 0]];
+  const c = cnt(), T = [["req", "Requests", c.req], ["ppl", "People", 0], ["mkt", "Marketing", 0], ["proof", "Proofs", c.proof], ["money", "Money", c.money], ["chat", "Chat", 0], ["tasks", "Tasks", 0], ["web", "Website", 0], ["share", "Share links", 0], ["set", "Settings", 0]];
   $("#tabs").innerHTML = `<div class="tabs"><div class="in">${T.map(t => `<button data-t="${t[0]}" class="${H.tab === t[0] ? "on" : ""}" type="button">${t[1]}${t[2] ? `<span class="bdg">${t[2]}</span>` : ""}</button>`).join("")}</div></div>`;
-  $$("#tabs [data-t]").forEach(b => b.onclick = () => { H.tab = b.dataset.t; H.open = null; H.edit = null; render(); });
+  $$("#tabs [data-t]").forEach(b => b.onclick = () => { if (H.tab === "web") collectSite(); H.tab = b.dataset.t; H.open = null; H.edit = null; render(); });
 }
 
 /* ---------- views ---------- */
@@ -167,14 +178,14 @@ function vMkt() {
   <div class="btns"><button class="btn line sm" data-ec="${esc(c.id)}" type="button">Edit</button><button class="btn line sm" data-tc="${esc(c.id)}" type="button">${c.active === false ? "Show" : "Hide"}</button><button class="btn bad sm" data-dc="${esc(c.id)}" type="button">Delete</button></div></div>`).join("") : `<div class="card mut">Nothing posted yet.</div>`;
   return h;
 }
-function suggest(p) { const s = H.set; return Math.min(s.capPerPost, Math.round((Number(p.views) || 0) / 1000 * s.ratePer1000)); }
+function suggest(p) { const t = ((H.set.tiers || {})[p.platform] || []).filter(x => (Number(p.views) || 0) >= x.v); return t.length ? Math.max.apply(null, t.map(x => x.p)) : 0; }
 function vProof() {
   const pend = H.posts.filter(p => p.status === "pending"), done = H.posts.filter(p => p.status !== "pending").slice(0, 25);
   let h = `<h2>Proofs to check</h2>`;
   h += pend.length ? pend.map(p => { const wk = H.posts.filter(x => x.uid === p.uid && x.week === p.week && x.status !== "rejected").length, shot = /^data:image\/jpeg;base64,/.test(p.shot || "") ? p.shot : "", lk = safeUrl(p.link);
-    return `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><span class="mut small">${esc(p.campTitle || "Own post")} · ${esc(p.platform)}</span></div><span class="mut small">${new Date(p.createdAt).toLocaleString("en-KE")}</span></div>
+    return `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><span class="mut small">${esc(p.campTitle || "Own post")} · ${esc(p.platformLabel || platLabel(p.platform))}</span></div><span class="mut small">${new Date(p.createdAt).toLocaleString("en-KE")}</span></div>
     <p><b>${Number(p.views || 0).toLocaleString()}</b> views claimed · week ${esc(p.week)} (${wk} post${wk === 1 ? "" : "s"} this week)</p>${lk ? `<p class="small"><a href="${esc(lk)}" target="_blank" rel="noopener">Open the post</a></p>` : ""}${p.note ? `<p class="small mut">Note: ${esc(p.note)}</p>` : ""}${shot ? `<img class="shot" src="${shot}" alt="Screenshot">` : `<p class="small mut">No screenshot</p>`}
-    <label>Pay amount (KES)</label><input type="number" min="0" id="am_${esc(p.id)}" value="${suggest(p)}"><p class="small mut">Suggested: ${fmt(H.set.ratePer1000)} per 1,000 views, up to ${fmt(H.set.capPerPost)}.</p>
+    <label>Pay amount (KES)</label><input type="number" min="0" id="am_${esc(p.id)}" value="${suggest(p)}"><p class="small mut">Suggested from the pay table for ${esc(p.platformLabel || platLabel(p.platform))}. You can change it.</p>
     <div class="btns"><button class="btn ok" data-pa="${esc(p.id)}" type="button">Approve</button><button class="btn bad" data-pr="${esc(p.id)}" type="button">Reject</button></div></div>`; }).join("") : `<div class="card mut">Nothing waiting.</div>`;
   h += `<div class="btns" style="margin:0 0 10px"><button class="btn line sm" id="hs" type="button">${H.hist ? "Hide" : "Show"} recent decisions</button></div>`;
   if (H.hist) h += done.map(p => `<div class="card"><div class="head"><b>${esc(p.name)} · ${esc(p.campTitle || "Own post")}</b><span class="pill p-${p.status === "approved" ? "approved" : "rejected"}">${esc(p.status)}</span></div><div class="kv">${Number(p.views || 0).toLocaleString()} views${p.status === "approved" ? " · paid value " + fmt(p.amount) : ""}${p.reason ? " · " + esc(p.reason) : ""}</div></div>`).join("");
@@ -191,7 +202,7 @@ function vMoney() {
 function shareMsg(r) {
   const s = H.set, l = joinLink(r);
   const t = {
-    marketer: `📣 *Earn with Developer 24PCM*\nShare our apps and systems on your status, TikTok or Facebook and get paid for the views your posts bring.\n✅ Free to join\n✅ Up to ${s.freePerWeek} posts a week free\n✅ ${fmt(s.ratePer1000)} per 1,000 views\nJoin here: ${l}`,
+    marketer: `📣 *Earn with Developer 24PCM*\nShare our apps and systems on your WhatsApp status, groups, Facebook or TikTok and get paid for the views your posts bring.\n✅ Free to join\n✅ Up to ${s.freePerWeek} posts a week free\n✅ Paid by views on WhatsApp, Facebook, TikTok and YouTube\nJoin here: ${l}`,
     team: `💼 *Join the Developer 24PCM team*\nWe are building technology, education and digital solutions for Africa. Developers, designers, assistants and support are welcome.\nApply here: ${l}`,
     partner: `🤝 *Partner with Developer 24PCM*\nWork with a growing Kenyan technology brand on shared projects and goals.\nStart here: ${l}`,
     member: `🌍 *Join the Developer 24PCM community*\nGet updates, news and new apps first.\nJoin here: ${l}`
@@ -204,8 +215,8 @@ function vShare() {
 function vSet() {
   const s = H.set;
   return `<form id="sf" novalidate><div class="card"><h2>Money and limits</h2>
-  <div class="grid two"><div><label>Free posts per week</label><input type="number" min="0" id="s_free" value="${s.freePerWeek}"></div><div><label>Pay per 1,000 views (KES)</label><input type="number" min="0" id="s_rate" value="${s.ratePer1000}"></div>
-  <div><label>Maximum pay per post (KES)</label><input type="number" min="0" id="s_cap" value="${s.capPerPost}"></div><div><label>Minimum payout (KES)</label><input type="number" min="0" id="s_min" value="${s.minPayout}"></div></div>
+  <div class="grid two"><div><label>Free posts per week</label><input type="number" min="0" id="s_free" value="${s.freePerWeek}"></div><div><label>Minimum payout (KES)</label><input type="number" min="0" id="s_min" value="${s.minPayout}"></div></div></div>
+  <div class="card"><h2>Pay by views, for each platform</h2><p class="small mut">One level per line as: views, pay. A marketer earns the highest level their views reach. Leave a platform empty to set no pay table for it.</p>${PLATS.filter(p => p[0] !== "other").map(p => `<label>${esc(p[1])}</label><textarea id="t_${p[0]}" style="min-height:110px">${esc(((s.tiers || {})[p[0]] || []).slice().sort((a, b) => a.v - b.v).map(x => x.v + ", " + x.p).join("\n"))}</textarea>`).join("")}
   <p class="small mut">These are starting numbers. Change them any time. New values apply to future approvals.</p></div>
   <div class="card"><h2>Payments and alerts</h2><label>Number people pay subscriptions to</label><input id="s_pay" value="${esc(s.payTo)}"><label>Name shown on that number</label><input id="s_name" value="${esc(s.payName)}"><label>Your WhatsApp for alerts (254…)</label><input id="s_wa" value="${esc(s.waAlert)}"></div>
   <div class="card"><h2>Subscription plans for marketers</h2><div id="plans">${s.plans.map((p, i) => planRow(p, i)).join("")}</div><div class="btns"><button class="btn line sm" id="addp" type="button">+ Add plan</button></div><p class="small mut">Posts per week is the limit while the plan is active. Days is how long one payment lasts.</p></div>
@@ -214,14 +225,128 @@ function vSet() {
 }
 function planRow(p, i) { return `<div class="card" style="background:var(--bg)" data-prow><div class="grid two"><div><label>Name</label><input class="pn" value="${esc(p.name)}"></div><div><label>Price (KES)</label><input class="pp" type="number" min="0" value="${p.price}"></div><div><label>Days it lasts</label><input class="pd" type="number" min="1" value="${p.days}"></div><div><label>Posts per week</label><input class="pw" type="number" min="1" value="${p.perWeek}"></div></div><input type="hidden" class="pi" value="${esc(p.id)}"><div class="btns"><button class="btn bad sm" data-rp="${i}" type="button">Remove</button></div></div>`; }
 
+
+/* ---------- chat ---------- */
+const ROOMS = [["all", "Everyone"], ["team", "Team"], ["partner", "Partners"], ["marketer", "Marketers"]];
+function vChat() {
+  const r = H.chat.room, ap = H.mem.filter(m => m.status === "approved");
+  return `<div class="card"><h2>Chat</h2><div class="chips">${ROOMS.map(x => `<button class="chip ${r === x[0] ? "on" : ""}" data-croom="${x[0]}" type="button">${x[1]}</button>`).join("")}</div>
+  <label>Or a private chat with one person</label><select id="cdm"><option value="">Choose a person…</option>${ap.map(m => `<option value="dm_${esc(m.uid)}" ${r === "dm_" + m.uid ? "selected" : ""}>${esc(m.name)} (${esc(ROLES[m.role] || m.role)})</option>`).join("")}</select>
+  <div id="msgs" class="msgsA"></div>
+  <form id="cform" style="display:flex;gap:8px;margin-top:10px"><input id="ctext" maxlength="1000" placeholder="Message as the Founder" autocomplete="off"><button class="btn gold" type="submit">Send</button></form>
+  <div class="btns"><button class="btn bad sm" id="cclear" type="button">Clear this room</button></div><div class="small" id="cer" style="color:var(--bad);margin-top:6px"></div></div>`;
+}
+function paintMsgs() {
+  const e = $("#msgs"); if (!e) return;
+  e.innerHTML = H.chat.msgs.length ? H.chat.msgs.slice(-150).map(m => `<div class="msgA ${m.role === "admin" ? "me" : ""}"><b>${esc(m.role === "admin" ? "Founder" : m.name + " · " + (ROLES[m.role] || m.role))}</b>${esc(m.text)}<br><i>${new Date(m.createdAt).toLocaleString("en-KE", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}</i><button data-dmsg="${esc(m.id)}" type="button">delete</button></div>`).join("") : `<p class="mut small" style="margin:auto">No messages in this room yet.</p>`;
+  e.scrollTop = e.scrollHeight;
+  $$("[data-dmsg]").forEach(b => b.onclick = async () => { try { await deleteDoc(doc(db, "hqMsgs", b.dataset.dmsg)); } catch (er) { toast("Could not delete"); } });
+}
+function chatBind() {
+  const room = H.chat.room; paintMsgs();
+  if (H.chat.listen !== room) {
+    if (H.chat.unsub) H.chat.unsub(); H.chat.msgs = []; H.chat.listen = room; paintMsgs();
+    H.chat.unsub = onSnapshot(query(collection(db, "hqMsgs"), where("room", "==", room)), snap => { H.chat.msgs = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => a.createdAt - b.createdAt); paintMsgs(); }, () => { const x = $("#cer"); if (x) x.textContent = "Could not load messages. Check the rules are published."; });
+  }
+  $$("[data-croom]").forEach(b => b.onclick = () => { H.chat.room = b.dataset.croom; render(); });
+  $("#cdm").onchange = e => { if (e.target.value) { H.chat.room = e.target.value; render(); } };
+  $("#cform").onsubmit = async e => { e.preventDefault(); const t = $("#ctext").value.trim(); if (!t) return; $("#ctext").value = ""; try { await addDoc(collection(db, "hqMsgs"), { room, uid: H.user.uid, name: "Founder", role: "admin", text: t.slice(0, 1000), createdAt: Date.now() }); } catch (er) { $("#cer").textContent = "Could not send."; $("#ctext").value = t; } };
+  $("#cclear").onclick = async () => { if (!confirm("Delete ALL messages in this room?")) return; try { for (const m of H.chat.msgs) await deleteDoc(doc(db, "hqMsgs", m.id)); toast("Cleared"); } catch (er) { toast("Could not clear"); } };
+}
+
+/* ---------- tasks ---------- */
+function vTasks() {
+  const ap = H.mem.filter(m => m.status === "approved"), L = H.tasks.filter(t => H.tf === "all" || t.status === H.tf);
+  return `<form class="card" id="tf" novalidate><h2>New task</h2>
+  <label>Task</label><input id="tt" placeholder="What should be done?">
+  <label>Details (optional)</label><textarea id="td"></textarea>
+  <div class="grid two"><div><label>Assign to</label><select id="tw"><optgroup label="Everyone in a role">${ORDER.map(r => `<option value="role:${r}">All ${esc(ROLES[r])}s (${ap.filter(m => m.role === r).length})</option>`).join("")}</optgroup><optgroup label="One person">${ap.map(m => `<option value="uid:${esc(m.uid)}">${esc(m.name)} (${esc(ROLES[m.role] || m.role)})</option>`).join("")}</optgroup></select></div><div><label>Deadline (optional)</label><input type="date" id="tdue"></div></div>
+  <div class="btns"><button class="btn gold" type="submit">Create task</button></div></form>
+  <div class="chips">${[["all", "All"], ["todo", "To do"], ["doing", "Doing"], ["done", "Done"]].map(c => `<button class="chip ${H.tf === c[0] ? "on" : ""}" data-tfl="${c[0]}" type="button">${c[1]}</button>`).join("")}</div>
+  ${L.length ? L.map(t => { const late = t.due && t.due < Date.now() && t.status !== "done"; return `<div class="card"><div class="head"><div><h3>${esc(t.title)}</h3><span class="kv">For <b>${esc(t.toName)}</b>${t.due ? ` · due ${new Date(t.due).toLocaleDateString("en-KE")}${late ? " (overdue)" : ""}` : ""}</span></div><span class="pill p-${t.status === "done" ? "approved" : "pending"}">${esc(t.status)}</span></div>${t.desc ? `<p class="small mut" style="margin-top:6px">${esc(t.desc)}</p>` : ""}${t.note ? `<p class="small" style="margin-top:6px"><b>Their note:</b> ${esc(t.note)}</p>` : ""}<div class="btns">${["todo", "doing", "done"].filter(x => x !== t.status).map(x => `<button class="btn line sm" data-tst="${esc(t.id)}|${x}" type="button">Mark ${x}</button>`).join("")}<button class="btn bad sm" data-tdel="${esc(t.id)}" type="button">Delete</button></div></div>`; }).join("") : `<div class="card mut">No tasks here.</div>`}`;
+}
+function tasksBind() {
+  $$("[data-tfl]").forEach(b => b.onclick = () => { H.tf = b.dataset.tfl; render(); });
+  $$("[data-tst]").forEach(b => b.onclick = () => { const [id, st] = b.dataset.tst.split("|"); act(() => upd("hqTasks", id, { status: st, updatedAt: Date.now() }), "Updated"); });
+  $$("[data-tdel]").forEach(b => b.onclick = () => { if (confirm("Delete this task?")) act(() => deleteDoc(doc(db, "hqTasks", b.dataset.tdel)), "Deleted"); });
+  const tf = $("#tf"); if (tf) tf.onsubmit = e => {
+    e.preventDefault(); const title = $("#tt").value.trim(); if (!title) { toast("Write the task first"); return; }
+    const w = $("#tw").value, ap = H.mem.filter(m => m.status === "approved"), people = w.startsWith("role:") ? ap.filter(m => m.role === w.slice(5)) : ap.filter(m => m.uid === w.slice(4));
+    if (!people.length) { toast("No approved people there yet"); return; }
+    const due = $("#tdue").value ? new Date($("#tdue").value + "T23:59:00+03:00").getTime() : 0, desc = $("#td").value.trim(), now = Date.now();
+    act(async () => { for (const m of people) await addDoc(collection(db, "hqTasks"), { title, desc, due, toUid: m.uid, toName: m.name, status: "todo", note: "", createdAt: now, updatedAt: now }); }, people.length + " task" + (people.length > 1 ? "s" : "") + " created");
+  };
+}
+
+/* ---------- website editor ---------- */
+const MKURL = "https://mwakaamani122-beep.github.io/24pcm-market/";
+function imgSrc(key) { const d = H.siteDocs["img_" + key]; return d && /^data:image\/(jpeg|png|webp);base64,/.test(d.data || "") ? d.data : ""; }
+function vWeb() {
+  const S = H.site, f = S.founder || {}, h = S.hero || {}, a = S.about || {}, c = S.contacts || {}, I = S.images || {};
+  const inp = (id, label, val, ph) => `<label for="${id}">${label}</label><input id="${id}" value="${esc(val || "")}" ${ph ? `placeholder="${esc(ph)}"` : ""}>`;
+  const ta = (id, label, val, h2) => `<label for="${id}">${label}</label><textarea id="${id}" ${h2 ? `style="min-height:${h2}px"` : ""}>${esc(val || "")}</textarea>`;
+  const imgBox = (key, label, has) => `<div><b>${label}</b>${has && imgSrc(key) ? `<img class="prev" src="${imgSrc(key)}" alt="">` : `<p class="small mut">None yet</p>`}<input type="file" accept="image/*" data-img="${key}"> ${has ? `<button class="btn bad sm" data-imgrm="${key}" type="button" style="margin-top:6px">Remove</button>` : ""}</div>`;
+  return `<div id="wf"><div class="card" style="background:var(--blue-soft)"><b>Website editor.</b> Everything here updates your public website when you tap <b>Save website</b>. Pictures save at once. <a href="index.html" target="_blank" rel="noopener">Open the website</a></div>
+  <div class="card"><h2>Pictures</h2><div class="grid two">${imgBox("logo", "Logo (square works best)", I.logo)}${imgBox("founder", "Founder photo", I.founder)}</div></div>
+  <div class="card"><h2>Home headline</h2>${inp("w_h1", "First line", h.line1)}${inp("w_h2", "Gold line", h.gold)}${ta("w_hl", "Text under the headline", h.lead, 90)}</div>
+  <div class="card"><h2>About us</h2>${inp("w_at", "Title", a.title)}${[0, 1, 2, 3].map(i => ta("w_ap" + i, "Paragraph " + (i + 1), (a.paras || [])[i], 90)).join("")}</div>
+  <div class="card"><h2>Founder card</h2>${inp("w_fn", "Name", f.name)}${inp("w_fr", "Title", f.role)}${ta("w_fb", "Short text", f.blurb, 70)}<div class="grid two"><div>${inp("w_fk1", "Point 1 label", f.k1)}${ta("w_ft1", "Point 1 text", f.t1, 60)}</div><div>${inp("w_fk2", "Point 2 label", f.k2)}${ta("w_ft2", "Point 2 text", f.t2, 60)}</div></div></div>
+  <div class="card"><h2>Vision, mission and values</h2>${ta("w_vis", "Vision", S.vision, 80)}${ta("w_mis", "Mission", S.mission, 80)}${ta("w_vals", "Values (one per line)", (S.values || []).join("\n"), 150)}</div>
+  <div class="card"><h2>Services</h2>${(S.services || []).map((x, i) => `<div class="card" style="background:var(--bg)">${inp("w_st" + i, "Title", x.t)}${ta("w_sd" + i, "Description", x.d, 60)}<button class="btn bad sm" data-rs="${i}" type="button" style="margin-top:6px">Remove</button></div>`).join("")}<button class="btn line sm" id="addsv" type="button">+ Add service</button></div>
+  <div class="card"><h2>The four divisions</h2>${(S.divisions || []).map((x, i) => `<div class="card" style="background:var(--bg)">${inp("w_dt" + i, "Name", x.t)}${ta("w_dd" + i, "Description", x.d, 70)}</div>`).join("")}</div>
+  <div class="card"><h2>Portfolio</h2>${(S.portfolio || []).map((x, i) => `<div class="card" style="background:var(--bg)"><div class="grid two"><div>${inp("w_pc" + i, "Category", x.cat)}</div><div>${inp("w_pe" + i, "Emoji", x.emoji)}</div></div>${inp("w_pn" + i, "Name", x.name)}${ta("w_pd" + i, "Description", x.desc, 60)}${inp("w_pl" + i, "Link", x.link, "https://…")}${x.img && imgSrc(x.img) ? `<img class="prev" src="${imgSrc(x.img)}" alt="">` : ""}<label>Picture (optional)</label><input type="file" accept="image/*" data-pimg="${i}"><div class="btns"><button class="btn bad sm" data-rp2="${i}" type="button">Remove item</button></div></div>`).join("")}<button class="btn line sm" id="addpf" type="button">+ Add portfolio item</button></div>
+  <div class="card"><h2>Contacts and social links</h2>${inp("w_c_whatsapp", "WhatsApp number (254…)", c.whatsapp)}${inp("w_c_email", "Email", c.email)}${inp("w_c_facebook", "Facebook link", c.facebook)}${inp("w_c_tiktok", "TikTok link", c.tiktok)}${inp("w_c_youtube", "YouTube link", c.youtube)}${inp("w_c_instagram", "Instagram link", c.instagram)}</div>
+  <button class="btn gold" id="savew" type="button" style="width:100%">Save website</button></div>`;
+}
+function collectSite() {
+  if (!$("#wf")) return; const S = H.site, v = id => { const e = $("#" + id); return e ? e.value : ""; };
+  S.hero = { line1: v("w_h1"), gold: v("w_h2"), lead: v("w_hl") };
+  S.about = { title: v("w_at"), paras: [0, 1, 2, 3].map(i => v("w_ap" + i)).filter(x => x.trim()) };
+  S.founder = { name: v("w_fn"), role: v("w_fr"), blurb: v("w_fb"), k1: v("w_fk1"), t1: v("w_ft1"), k2: v("w_fk2"), t2: v("w_ft2") };
+  S.vision = v("w_vis"); S.mission = v("w_mis"); S.values = v("w_vals").split("\n").map(x => x.trim()).filter(Boolean);
+  S.services = (S.services || []).map((x, i) => ({ t: v("w_st" + i), d: v("w_sd" + i) }));
+  S.divisions = (S.divisions || []).map((x, i) => ({ t: v("w_dt" + i), d: v("w_dd" + i) }));
+  S.portfolio = (S.portfolio || []).map((x, i) => Object.assign({}, x, { cat: v("w_pc" + i), name: v("w_pn" + i), desc: v("w_pd" + i), emoji: v("w_pe" + i), link: v("w_pl" + i) }));
+  S.contacts = {}; ["whatsapp", "email", "facebook", "tiktok", "youtube", "instagram"].forEach(k => { S.contacts[k] = v("w_c_" + k).trim().replace(k === "whatsapp" ? /[^\d]/g : /$^/, ""); });
+}
+async function saveSite(msg) { collectSite(); await setDoc(doc(db, "hqSite", "main"), { json: JSON.stringify(H.site), updatedAt: Date.now() }); H.siteDocs.main = { id: "main", json: JSON.stringify(H.site) }; if (msg) toast(msg); }
+function compressImg(file, max, png, limit) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let d = png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", .75), q = .75;
+      if (d.length > limit) { q = .7; d = c.toDataURL("image/jpeg", q); while (d.length > limit && q > .3) { q -= .08; d = c.toDataURL("image/jpeg", q); } }
+      d.length > limit ? rej(new Error("big")) : res(d);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); }; img.src = url;
+  });
+}
+async function putImage(key, file, max, png, limit) {
+  const data = await compressImg(file, max, png, limit);
+  await setDoc(doc(db, "hqSite", "img_" + key), { data, updatedAt: Date.now() }); H.siteDocs["img_" + key] = { id: "img_" + key, data };
+}
+function webBind() {
+  $$("[data-img]").forEach(i => i.onchange = async () => { const k = i.dataset.img, f = i.files[0]; if (!f) return; collectSite(); try { await putImage(k, f, k === "logo" ? 300 : 700, k === "logo", k === "logo" ? 150000 : 260000); H.site.images = H.site.images || {}; H.site.images[k] = true; await saveSite("Picture saved. Website updated."); render(); } catch (e) { toast("Could not use that picture. Try a smaller one."); } });
+  $$("[data-imgrm]").forEach(b => b.onclick = async () => { collectSite(); H.site.images[b.dataset.imgrm] = false; try { await saveSite("Removed"); render(); } catch (e) { toast("Failed"); } });
+  $$("[data-pimg]").forEach(i => i.onchange = async () => { const idx = +i.dataset.pimg, f = i.files[0]; if (!f) return; collectSite(); const id = "pf_" + Date.now().toString(36); try { await putImage(id, f, 520, false, 90000); H.site.portfolio[idx].img = id; await saveSite("Picture saved. Website updated."); render(); } catch (e) { toast("Could not use that picture. Try a smaller one."); } });
+  $$("[data-rs]").forEach(b => b.onclick = () => { collectSite(); H.site.services.splice(+b.dataset.rs, 1); render(); });
+  $$("[data-rp2]").forEach(b => b.onclick = () => { collectSite(); H.site.portfolio.splice(+b.dataset.rp2, 1); render(); });
+  const as = $("#addsv"); if (as) as.onclick = () => { collectSite(); H.site.services.push({ t: "New service", d: "" }); render(); };
+  const ap = $("#addpf"); if (ap) ap.onclick = () => { collectSite(); H.site.portfolio.push({ cat: "Business systems", name: "New item", desc: "", emoji: "⭐", link: MKURL, bg: "#e8efff" }); render(); };
+  const sv = $("#savew"); if (sv) sv.onclick = async () => { sv.disabled = true; try { await saveSite("Website updated"); } catch (e) { toast("Could not save. Check the rules are published."); } sv.disabled = false; };
+}
+
 function render() {
   chrome();
   const a = $("#app");
   if (!H.user) { a.innerHTML = `<div class="center"><h2>24PCM HQ</h2><p class="mut">Owner sign-in</p><button class="btn gold" id="gi" type="button" style="width:100%">Sign in with Google</button><div class="small" style="color:var(--bad);margin-top:10px">${esc(H.msg || "")}</div></div>`; const g = $("#gi"); if (g) g.onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { H.msg = "Sign-in did not finish."; render(); } }; return; }
   if (!H.ok) { a.innerHTML = `<div class="center"><h2>Not allowed</h2><p class="mut">This page is only for the owner of Developer 24PCM.</p></div>`; return; }
   if (!H.loaded) { a.innerHTML = `<p class="mut" style="text-align:center;padding:30px 0">Loading…</p>`; return; }
-  const V = { req: vReq, ppl: vPpl, mkt: vMkt, proof: vProof, money: vMoney, share: vShare, set: vSet };
+  const V = { chat: vChat, tasks: vTasks, web: vWeb, req: vReq, ppl: vPpl, mkt: vMkt, proof: vProof, money: vMoney, share: vShare, set: vSet };
+  if (H.tab !== "chat" && H.chat.unsub) { H.chat.unsub(); H.chat.unsub = null; H.chat.listen = null; }
   a.innerHTML = (H.err ? `<div class="card" style="border-color:var(--bad);color:var(--bad)">${esc(H.err)}</div>` : "") + V[H.tab](); bind();
+  if (H.tab === "chat") chatBind(); if (H.tab === "tasks") tasksBind(); if (H.tab === "web") webBind();
 }
 
 /* ---------- actions ---------- */
@@ -264,7 +389,8 @@ function bind() {
     e.preventDefault();
     const plans = $$("[data-prow]").map(r => ({ id: $(".pi", r).value, name: $(".pn", r).value.trim() || "Plan", price: Number($(".pp", r).value) || 0, days: Math.max(1, Number($(".pd", r).value) || 1), perWeek: Math.max(1, Number($(".pw", r).value) || 1) }));
     const rules = {}; ORDER.forEach(r => { rules[r] = $("#r_" + r).value.split("\n").map(x => x.trim()).filter(Boolean); });
-    const d = { freePerWeek: Number($("#s_free").value) || 0, ratePer1000: Number($("#s_rate").value) || 0, capPerPost: Number($("#s_cap").value) || 0, minPayout: Number($("#s_min").value) || 0, payTo: $("#s_pay").value.trim(), payName: $("#s_name").value.trim(), waAlert: $("#s_wa").value.trim().replace(/[^\d]/g, ""), plans, rules };
+    const tiers = {}; PLATS.filter(p => p[0] !== "other").forEach(p => { tiers[p[0]] = $("#t_" + p[0]).value.split("\n").map(l => l.split(/[ ,;:]+/).map(Number)).filter(a => a.length >= 2 && a[0] > 0 && a[1] >= 0).map(a => ({ v: a[0], p: a[1] })); });
+    const d = { freePerWeek: Number($("#s_free").value) || 0, tiers, minPayout: Number($("#s_min").value) || 0, payTo: $("#s_pay").value.trim(), payName: $("#s_name").value.trim(), waAlert: $("#s_wa").value.trim().replace(/[^\d]/g, ""), plans, rules };
     act(() => setDoc(doc(db, "hqSettings", "main"), d), "Settings saved");
   };
 }
