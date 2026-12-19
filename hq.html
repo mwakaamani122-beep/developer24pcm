@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>24PCM HQ</title>
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4b'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='800' font-size='24' text-anchor='middle' fill='%23e3b94a'%3E24%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#0b1f4b;--navy2:#10306b;--blue:#1d4ed8;--blue-soft:#e8efff;--gold:#c9a227;--gold2:#e3b94a;--ink:#0f1b33;--mut:#51607d;--line:#dde4f0;--bg:#f5f7fb;--ok:#0a7d4b;--bad:#b42318;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;-webkit-text-size-adjust:100%}
+a{color:var(--blue)}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:30}
+header .in{max-width:900px;margin:0 auto;padding:0 14px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.mk{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:12px}
+header button{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;padding:6px 11px;font-size:12.5px;cursor:pointer}
+.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:56px;z-index:25}
+.tabs .in{max-width:900px;margin:0 auto;display:flex;overflow-x:auto;padding:0 8px}
+.tabs button{flex:none;border:0;background:none;padding:13px 12px;font:600 14px inherit;font-family:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--navy);border-color:var(--gold)}
+.bdg{display:inline-block;min-width:19px;height:19px;border-radius:99px;background:var(--bad);color:#fff;font-size:11.5px;line-height:19px;text-align:center;margin-left:5px;padding:0 5px}
+main{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:15.5px;margin:0 0 4px}
+p{margin:0 0 8px}.mut{color:var(--mut)}.small{font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+@media(min-width:700px){.grid4{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:1fr 1fr}}
+.stat{background:var(--blue-soft);border-radius:14px;padding:12px}.stat b{display:block;font-size:22px;color:var(--navy)}.stat span{font-size:12.5px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;padding:10px 15px;font:600 14px inherit;font-family:inherit;cursor:pointer;min-height:42px;text-decoration:none}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:#fde2e0;color:var(--bad)}
+.btn.line{background:#fff;border:1.5px solid var(--line);color:var(--navy)}
+.btn.wa{background:#25d366;color:#fff}
+.btn.sm{min-height:36px;padding:6px 11px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+label{display:block;font-weight:600;font-size:13.5px;margin:12px 0 5px;color:var(--navy)}
+input,select,textarea{width:100%;font:inherit;font-size:15.5px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);min-height:44px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.p-pending,.p-requested{background:#fff3cf;color:#8a6500}.p-approved,.p-paid,.p-confirmed{background:#d9f5e7;color:var(--ok)}.p-rejected,.p-suspended{background:#fde2e0;color:var(--bad)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font:600 13px inherit;font-family:inherit;cursor:pointer;color:var(--navy)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.copy{background:var(--bg);border:1px dashed #b7c4de;border-radius:11px;padding:10px;font-size:14px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.shot{max-width:100%;max-height:420px;border-radius:11px;border:1px solid var(--line);margin-top:8px}
+.head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.kv{font-size:13.5px;color:var(--mut)}.kv b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:60}
+.center{max-width:420px;margin:60px auto;text-align:center;padding:0 16px}
+.rowx{display:flex;gap:8px;align-items:end}.rowx>*{flex:1}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="brand"><span class="mk">24</span><span>24PCM HQ</span></div><div id="who"></div></div></header>
+<div id="tabs"></div>
+<main id="app"><p class="mut" style="text-align:center;padding:30px 0">Loading…</p></main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBRIl7bHMTLbjMkKJvVuvuU8E0YCE6Aa2Y",
+  authDomain: "pcm-control-panel.firebaseapp.com",
+  projectId: "pcm-control-panel",
+  storageBucket: "pcm-control-panel.firebasestorage.app",
+  messagingSenderId: "770132424364",
+  appId: "1:770132424364:web:ea7f471a4eddc672cb5109"
+};
+const ADMIN = "mwakaamani122@gmail.com";
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+const fmt = n => "KES " + Math.round(n || 0).toLocaleString("en-KE");
+const DAY = 864e5;
+const ROLES = { marketer: "Marketer", team: "Team member", partner: "Partner", member: "Member" }, ORDER = ["marketer", "team", "partner", "member"];
+const DEF = {
+  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka", freePerWeek: 3, ratePer1000: 10, capPerPost: 200, minPayout: 100,
+  plans: [{ id: "wk", name: "Weekly", days: 7, perWeek: 7, price: 50 }, { id: "mo", name: "Monthly", days: 30, perWeek: 14, price: 150 }],
+  rules: {
+    marketer: ["Post our apps and systems on your own status, TikTok, Facebook, Instagram or YouTube using the material we share or your own honest words.", "Never use fake views, bots, bought views or misleading claims. Cheating means rejected posts and removal.", "Keep each post live for at least 7 days.", "After posting, send proof here: the post link, the view count and a screenshot.", "Free marketers can send up to {free} posts per week. A subscription allows more.", "You earn {rate} per 1,000 verified views, up to {cap} per post. Payouts start from {min} and are paid by M-Pesa.", "We check every post. Only approved views are paid."],
+    team: ["Be honest, reliable and respectful when representing Developer 24PCM.", "Keep company and customer information private.", "Work only on tasks agreed with the founder.", "You will be contacted on WhatsApp after your request is approved."],
+    partner: ["Partnerships are agreed in writing with the founder before any shared work.", "Use the Developer 24PCM name and logo only with permission.", "Be honest about your business and what you can offer.", "You will be contacted on WhatsApp to discuss the partnership."],
+    member: ["Members support and follow the Developer 24PCM brand and community.", "You will receive updates and announcements here.", "Be respectful and do not misuse the Developer 24PCM name."]
+  }
+};
+let H = { user: null, ok: false, tab: "req", set: DEF, mem: [], camps: [], posts: [], subs: [], pays: [], pf: "all", q: "", open: null, edit: null, loaded: false, hist: false };
+
+function mergeSet(d) { const o = Object.assign({}, DEF, d || {}); o.rules = Object.assign({}, DEF.rules, (d && d.rules) || {}); if (!Array.isArray(o.plans) || !o.plans.length) o.plans = DEF.plans; return o; }
+function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2400); }
+function weekKey(ms) { const d = new Date((ms || Date.now()) + 3 * 3600e3), dow = (d.getUTCDay() + 6) % 7; return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow)).toISOString().slice(0, 10); }
+function normPhone(p) { p = String(p || "").replace(/[^\d]/g, ""); if (p.startsWith("0")) p = "254" + p.slice(1); if ((p.startsWith("7") || p.startsWith("1")) && p.length === 9) p = "254" + p; return p; }
+const joinBase = () => new URL("join.html", location.href).href;
+const joinLink = r => joinBase() + "?role=" + r;
+const waTo = (phone, text) => "https://wa.me/" + normPhone(phone) + "?text=" + encodeURIComponent(text);
+const byId = (arr, id) => arr.find(x => x.id === id);
+const memOf = uid => H.mem.find(m => m.uid === uid || m.id === uid);
+
+async function load() {
+  const g = async n => (await getDocs(collection(db, n))).docs.map(d => Object.assign({ id: d.id }, d.data()));
+  try {
+    const [mem, camps, posts, subs, pays, st] = await Promise.all([g("hqMembers"), g("hqCampaigns"), g("hqPosts"), g("hqSubs"), g("hqPayouts"), g("hqSettings")]);
+    H.mem = mem.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.camps = camps.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    H.posts = posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.subs = subs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.pays = pays.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const m = st.find(x => x.id === "main"); H.set = mergeSet(m); H.loaded = true;
+  } catch (e) { H.err = "Could not load data. Check that the new rules are published, then reload."; H.loaded = true; }
+}
+const cnt = () => ({ req: H.mem.filter(m => m.status === "pending").length, proof: H.posts.filter(p => p.status === "pending").length, money: H.pays.filter(p => p.status === "requested").length + H.subs.filter(s => s.status === "pending").length });
+
+function chrome() {
+  $("#who").innerHTML = H.user ? `<button id="so" type="button">Sign out</button>` : "";
+  const so = $("#so"); if (so) so.onclick = () => signOut(auth);
+  if (!H.user || !H.ok) { $("#tabs").innerHTML = ""; return; }
+  const c = cnt(), T = [["req", "Requests", c.req], ["ppl", "People", 0], ["mkt", "Marketing", 0], ["proof", "Proofs", c.proof], ["money", "Money", c.money], ["share", "Share links", 0], ["set", "Settings", 0]];
+  $("#tabs").innerHTML = `<div class="tabs"><div class="in">${T.map(t => `<button data-t="${t[0]}" class="${H.tab === t[0] ? "on" : ""}" type="button">${t[1]}${t[2] ? `<span class="bdg">${t[2]}</span>` : ""}</button>`).join("")}</div></div>`;
+  $$("#tabs [data-t]").forEach(b => b.onclick = () => { H.tab = b.dataset.t; H.open = null; H.edit = null; render(); });
+}
+
+/* ---------- views ---------- */
+function vReq() {
+  const c = cnt(), pend = H.mem.filter(m => m.status === "pending"), earned = H.posts.filter(p => p.status === "approved").reduce((a, p) => a + (p.amount || 0), 0), paid = H.pays.filter(p => p.status === "paid").reduce((a, p) => a + (p.amount || 0), 0);
+  let h = `<div class="grid grid4" style="margin-bottom:12px"><div class="stat"><b>${H.mem.filter(m => m.status === "approved").length}</b><span>Approved people</span></div><div class="stat"><b>${c.req}</b><span>Join requests waiting</span></div><div class="stat"><b>${c.proof}</b><span>Proofs to check</span></div><div class="stat"><b>${fmt(earned - paid)}</b><span>Owed to marketers</span></div></div>`;
+  h += `<h2>Join requests</h2>`;
+  h += pend.length ? pend.map(m => `<div class="card"><div class="head"><div><h3>${esc(m.name)}</h3><span class="pill p-pending">${esc(ROLES[m.role] || m.role)}</span></div><span class="mut small">${new Date(m.createdAt).toLocaleDateString("en-KE")}</span></div>
+    <div class="kv" style="margin-top:6px"><b>Phone:</b> ${esc(m.phone)} · <b>Town:</b> ${esc(m.town || "-")}<br><b>Email:</b> ${esc(m.email)}<br><b>Socials:</b> ${esc(m.socials || "-")}</div><p style="margin-top:8px">${esc(m.reason)}</p>
+    <div class="rowx"><div><label>Approve as</label><select data-ar="${esc(m.id)}">${ORDER.map(r => `<option value="${r}" ${r === m.role ? "selected" : ""}>${ROLES[r]}</option>`).join("")}</select></div></div>
+    <div class="btns"><button class="btn ok" data-approve="${esc(m.id)}" type="button">Approve</button><button class="btn bad" data-reject="${esc(m.id)}" type="button">Reject</button><a class="btn wa" href="${esc(waTo(m.phone, "Hello " + m.name + ", this is Developer 24PCM about your request to join."))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`).join("") : `<div class="card mut">No waiting requests.</div>`;
+  return h;
+}
+function vPpl() {
+  const q = H.q.toLowerCase(), list = H.mem.filter(m => m.status !== "pending" && (H.pf === "all" || m.role === H.pf || m.status === H.pf) && (!q || (m.name + " " + m.email + " " + m.phone).toLowerCase().includes(q)));
+  let h = `<div class="chips">${[["all", "All"], ...ORDER.map(r => [r, ROLES[r]]), ["suspended", "Suspended"], ["rejected", "Rejected"]].map(c => `<button class="chip ${H.pf === c[0] ? "on" : ""}" data-pf="${c[0]}" type="button">${c[1]}</button>`).join("")}</div><input id="q" placeholder="Search name, email or phone" value="${esc(H.q)}" style="margin-bottom:12px">`;
+  h += list.length ? list.map(m => {
+    const open = H.open === m.id, sub = m.subUntil > Date.now(), mine = H.posts.filter(p => p.uid === m.uid);
+    return `<div class="card"><div class="head"><div><h3>${esc(m.name)}</h3><span class="pill p-${m.status === "approved" ? "approved" : m.status === "rejected" || m.status === "suspended" ? "rejected" : "pending"}">${esc(m.status)}</span> <span class="pill p-pending">${esc(ROLES[m.role] || m.role)}</span></div><button class="btn line sm" data-open="${esc(m.id)}" type="button">${open ? "Close" : "Open"}</button></div>
+    <div class="kv">${esc(m.phone)} · ${esc(m.email)}${m.role === "marketer" ? ` · ${mine.filter(p => p.status === "approved").length} approved posts${sub ? " · plan " + esc(m.plan) : ""}` : ""}</div>
+    ${open ? `<label>Role</label><select id="er_${esc(m.id)}">${ORDER.map(r => `<option value="${r}" ${r === m.role ? "selected" : ""}>${ROLES[r]}</option>`).join("")}</select>
+      <label>Status</label><select id="es_${esc(m.id)}">${["approved", "suspended", "rejected"].map(s => `<option ${s === m.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+      <label>Private note (the person can see it if rejected or suspended)</label><textarea id="en_${esc(m.id)}">${esc(m.note || "")}</textarea>
+      <div class="kv" style="margin-top:8px"><b>Town:</b> ${esc(m.town || "-")} · <b>Socials:</b> ${esc(m.socials || "-")}<br><b>Why:</b> ${esc(m.reason || "-")}${m.subUntil ? `<br><b>Plan:</b> ${esc(m.plan || "-")} until ${new Date(m.subUntil).toLocaleDateString("en-KE")}` : ""}</div>
+      <div class="btns"><button class="btn gold" data-savem="${esc(m.id)}" type="button">Save</button><a class="btn wa" href="${esc(waTo(m.phone, "Hello " + m.name + ", this is Developer 24PCM."))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn bad" data-delm="${esc(m.id)}" type="button">Delete</button></div>` : ""}</div>`;
+  }).join("") : `<div class="card mut">No people here yet.</div>`;
+  return h;
+}
+function vMkt() {
+  const e = H.edit; let h = "";
+  if (e) {
+    h += `<form class="card" id="cf" novalidate><h2>${e.id ? "Edit" : "New"} post</h2>
+    <label>Type</label><select id="ck"><option value="campaign" ${e.kind !== "announcement" ? "selected" : ""}>Campaign (marketers post this)</option><option value="announcement" ${e.kind === "announcement" ? "selected" : ""}>Announcement (just information)</option></select>
+    <label>Who sees it</label><select id="ca"><option value="all">Everyone approved</option>${ORDER.map(r => `<option value="${r}" ${e.audience === r ? "selected" : ""}>${ROLES[r]} only</option>`).join("")}</select>
+    <label>Title</label><input id="ct" value="${esc(e.title || "")}">
+    <label>Description / instructions</label><textarea id="cd">${esc(e.desc || "")}</textarea>
+    <label>Text to post (marketers copy this)</label><textarea id="cx">${esc(e.text || "")}</textarea>
+    <label>Photo or video links, one per line (Google Drive, YouTube, etc.)</label><textarea id="cm">${esc(e.media || "")}</textarea>
+    <label>App or website link to share</label><input id="cl" type="url" value="${esc(e.link || "")}" placeholder="https://…">
+    <label>Status</label><select id="cs"><option value="1" ${e.active !== false ? "selected" : ""}>Active</option><option value="0" ${e.active === false ? "selected" : ""}>Hidden</option></select>
+    <div class="btns"><button class="btn gold" type="submit">Save</button><button class="btn line" id="cc" type="button">Cancel</button></div></form>`;
+  } else h += `<div class="btns" style="margin:0 0 12px"><button class="btn gold" id="cn" type="button">+ New post for marketers or members</button></div>`;
+  h += H.camps.length ? H.camps.map(c => `<div class="card"><div class="head"><div><h3>${esc(c.title)}</h3><span class="pill p-pending">${c.kind === "announcement" ? "Announcement" : "Campaign"}</span> <span class="pill ${c.active === false ? "p-rejected" : "p-approved"}">${c.active === false ? "Hidden" : "Active"}</span> <span class="mut small">${esc(c.audience && c.audience !== "all" ? ROLES[c.audience] + " only" : "Everyone")}</span></div></div><p class="mut small" style="margin-top:6px">${esc(c.desc || "")}</p>
+  <div class="btns"><button class="btn line sm" data-ec="${esc(c.id)}" type="button">Edit</button><button class="btn line sm" data-tc="${esc(c.id)}" type="button">${c.active === false ? "Show" : "Hide"}</button><button class="btn bad sm" data-dc="${esc(c.id)}" type="button">Delete</button></div></div>`).join("") : `<div class="card mut">Nothing posted yet.</div>`;
+  return h;
+}
+function suggest(p) { const s = H.set; return Math.min(s.capPerPost, Math.round((Number(p.views) || 0) / 1000 * s.ratePer1000)); }
+function vProof() {
+  const pend = H.posts.filter(p => p.status === "pending"), done = H.posts.filter(p => p.status !== "pending").slice(0, 25);
+  let h = `<h2>Proofs to check</h2>`;
+  h += pend.length ? pend.map(p => { const wk = H.posts.filter(x => x.uid === p.uid && x.week === p.week && x.status !== "rejected").length, shot = /^data:image\/jpeg;base64,/.test(p.shot || "") ? p.shot : "", lk = safeUrl(p.link);
+    return `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><span class="mut small">${esc(p.campTitle || "Own post")} · ${esc(p.platform)}</span></div><span class="mut small">${new Date(p.createdAt).toLocaleString("en-KE")}</span></div>
+    <p><b>${Number(p.views || 0).toLocaleString()}</b> views claimed · week ${esc(p.week)} (${wk} post${wk === 1 ? "" : "s"} this week)</p>${lk ? `<p class="small"><a href="${esc(lk)}" target="_blank" rel="noopener">Open the post</a></p>` : ""}${p.note ? `<p class="small mut">Note: ${esc(p.note)}</p>` : ""}${shot ? `<img class="shot" src="${shot}" alt="Screenshot">` : `<p class="small mut">No screenshot</p>`}
+    <label>Pay amount (KES)</label><input type="number" min="0" id="am_${esc(p.id)}" value="${suggest(p)}"><p class="small mut">Suggested: ${fmt(H.set.ratePer1000)} per 1,000 views, up to ${fmt(H.set.capPerPost)}.</p>
+    <div class="btns"><button class="btn ok" data-pa="${esc(p.id)}" type="button">Approve</button><button class="btn bad" data-pr="${esc(p.id)}" type="button">Reject</button></div></div>`; }).join("") : `<div class="card mut">Nothing waiting.</div>`;
+  h += `<div class="btns" style="margin:0 0 10px"><button class="btn line sm" id="hs" type="button">${H.hist ? "Hide" : "Show"} recent decisions</button></div>`;
+  if (H.hist) h += done.map(p => `<div class="card"><div class="head"><b>${esc(p.name)} · ${esc(p.campTitle || "Own post")}</b><span class="pill p-${p.status === "approved" ? "approved" : "rejected"}">${esc(p.status)}</span></div><div class="kv">${Number(p.views || 0).toLocaleString()} views${p.status === "approved" ? " · paid value " + fmt(p.amount) : ""}${p.reason ? " · " + esc(p.reason) : ""}</div></div>`).join("");
+  return h;
+}
+function vMoney() {
+  const pa = H.pays.filter(p => p.status === "requested"), sb = H.subs.filter(s => s.status === "pending"), earned = H.posts.filter(p => p.status === "approved").reduce((a, p) => a + (p.amount || 0), 0), paid = H.pays.filter(p => p.status === "paid").reduce((a, p) => a + (p.amount || 0), 0), subIn = H.subs.filter(s => s.status === "confirmed").reduce((a, s) => a + (s.price || 0), 0);
+  let h = `<div class="grid grid4" style="margin-bottom:12px"><div class="stat"><b>${fmt(earned)}</b><span>Approved earnings</span></div><div class="stat"><b>${fmt(paid)}</b><span>Paid out</span></div><div class="stat"><b>${fmt(earned - paid)}</b><span>Still owed</span></div><div class="stat"><b>${fmt(subIn)}</b><span>Subscriptions received</span></div></div><h2>Payout requests</h2>`;
+  h += pa.length ? pa.map(p => `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><div class="kv">${esc(p.phone)} · ${new Date(p.createdAt).toLocaleDateString("en-KE")}</div></div><b>${fmt(p.amount)}</b></div><div class="btns"><button class="btn ok" data-pay="${esc(p.id)}" type="button">Mark as paid</button><a class="btn wa" href="${esc(waTo(p.phone, "Hello " + p.name + ", your payout of " + fmt(p.amount) + " from Developer 24PCM has been sent by M-Pesa."))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`).join("") : `<div class="card mut">No payout requests.</div>`;
+  h += `<h2 style="margin-top:16px">Subscription payments to confirm</h2>`;
+  h += sb.length ? sb.map(s => `<div class="card"><div class="head"><div><h3>${esc(s.name)}</h3><div class="kv">${esc(s.planName)} · ${fmt(s.price)} · code <b>${esc(s.code)}</b></div></div></div><p class="small mut">Check this code in your M-Pesa messages before confirming.</p><div class="btns"><button class="btn ok" data-sc="${esc(s.id)}" type="button">Confirm</button><button class="btn bad" data-sr="${esc(s.id)}" type="button">Reject</button></div></div>`).join("") : `<div class="card mut">No subscription payments waiting.</div>`;
+  return h;
+}
+function shareMsg(r) {
+  const s = H.set, l = joinLink(r);
+  const t = {
+    marketer: `📣 *Earn with Developer 24PCM*\nShare our apps and systems on your status, TikTok or Facebook and get paid for the views your posts bring.\n✅ Free to join\n✅ Up to ${s.freePerWeek} posts a week free\n✅ ${fmt(s.ratePer1000)} per 1,000 views\nJoin here: ${l}`,
+    team: `💼 *Join the Developer 24PCM team*\nWe are building technology, education and digital solutions for Africa. Developers, designers, assistants and support are welcome.\nApply here: ${l}`,
+    partner: `🤝 *Partner with Developer 24PCM*\nWork with a growing Kenyan technology brand on shared projects and goals.\nStart here: ${l}`,
+    member: `🌍 *Join the Developer 24PCM community*\nGet updates, news and new apps first.\nJoin here: ${l}`
+  };
+  return t[r];
+}
+function vShare() {
+  return `<p class="mut">Send these to people you want to invite. Each link opens the join page with the rules and the sign-in.</p>` + ORDER.map(r => `<div class="card"><h3>${ROLES[r]}</h3><div class="copy">${esc(shareMsg(r))}</div><div class="btns"><button class="btn gold sm" data-cp="${r}" type="button">Copy message</button><a class="btn wa sm" href="https://wa.me/?text=${encodeURIComponent(shareMsg(r))}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn line sm" data-cl="${r}" type="button">Copy link only</button></div></div>`).join("");
+}
+function vSet() {
+  const s = H.set;
+  return `<form id="sf" novalidate><div class="card"><h2>Money and limits</h2>
+  <div class="grid two"><div><label>Free posts per week</label><input type="number" min="0" id="s_free" value="${s.freePerWeek}"></div><div><label>Pay per 1,000 views (KES)</label><input type="number" min="0" id="s_rate" value="${s.ratePer1000}"></div>
+  <div><label>Maximum pay per post (KES)</label><input type="number" min="0" id="s_cap" value="${s.capPerPost}"></div><div><label>Minimum payout (KES)</label><input type="number" min="0" id="s_min" value="${s.minPayout}"></div></div>
+  <p class="small mut">These are starting numbers. Change them any time. New values apply to future approvals.</p></div>
+  <div class="card"><h2>Payments and alerts</h2><label>Number people pay subscriptions to</label><input id="s_pay" value="${esc(s.payTo)}"><label>Name shown on that number</label><input id="s_name" value="${esc(s.payName)}"><label>Your WhatsApp for alerts (254…)</label><input id="s_wa" value="${esc(s.waAlert)}"></div>
+  <div class="card"><h2>Subscription plans for marketers</h2><div id="plans">${s.plans.map((p, i) => planRow(p, i)).join("")}</div><div class="btns"><button class="btn line sm" id="addp" type="button">+ Add plan</button></div><p class="small mut">Posts per week is the limit while the plan is active. Days is how long one payment lasts.</p></div>
+  <div class="card"><h2>Rules people read before joining</h2><p class="small mut">One rule per line. You can use {free} {rate} {cap} {min} to insert the numbers above.</p>${ORDER.map(r => `<label>${ROLES[r]}</label><textarea id="r_${r}" style="min-height:140px">${esc((s.rules[r] || []).join("\n"))}</textarea>`).join("")}</div>
+  <button class="btn gold" type="submit" style="width:100%">Save settings</button></form>`;
+}
+function planRow(p, i) { return `<div class="card" style="background:var(--bg)" data-prow><div class="grid two"><div><label>Name</label><input class="pn" value="${esc(p.name)}"></div><div><label>Price (KES)</label><input class="pp" type="number" min="0" value="${p.price}"></div><div><label>Days it lasts</label><input class="pd" type="number" min="1" value="${p.days}"></div><div><label>Posts per week</label><input class="pw" type="number" min="1" value="${p.perWeek}"></div></div><input type="hidden" class="pi" value="${esc(p.id)}"><div class="btns"><button class="btn bad sm" data-rp="${i}" type="button">Remove</button></div></div>`; }
+
+function render() {
+  chrome();
+  const a = $("#app");
+  if (!H.user) { a.innerHTML = `<div class="center"><h2>24PCM HQ</h2><p class="mut">Owner sign-in</p><button class="btn gold" id="gi" type="button" style="width:100%">Sign in with Google</button><div class="small" style="color:var(--bad);margin-top:10px">${esc(H.msg || "")}</div></div>`; const g = $("#gi"); if (g) g.onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { H.msg = "Sign-in did not finish."; render(); } }; return; }
+  if (!H.ok) { a.innerHTML = `<div class="center"><h2>Not allowed</h2><p class="mut">This page is only for the owner of Developer 24PCM.</p></div>`; return; }
+  if (!H.loaded) { a.innerHTML = `<p class="mut" style="text-align:center;padding:30px 0">Loading…</p>`; return; }
+  const V = { req: vReq, ppl: vPpl, mkt: vMkt, proof: vProof, money: vMoney, share: vShare, set: vSet };
+  a.innerHTML = (H.err ? `<div class="card" style="border-color:var(--bad);color:var(--bad)">${esc(H.err)}</div>` : "") + V[H.tab](); bind();
+}
+
+/* ---------- actions ---------- */
+async function act(fn, ok) { try { await fn(); if (ok) toast(ok); await load(); render(); } catch (e) { toast("Failed. Check your internet and the rules."); } }
+const upd = (c, id, d) => updateDoc(doc(db, c, id), d);
+function bind() {
+  $$("[data-approve]").forEach(b => b.onclick = () => { const id = b.dataset.approve, role = $(`[data-ar="${id}"]`).value, m = byId(H.mem, id); act(() => upd("hqMembers", id, { status: "approved", role, approvedAt: Date.now() }), "Approved").then(() => { if (m && confirm("Approved. Send the person a WhatsApp welcome now?")) window.open(waTo(m.phone, `Hello ${m.name}, welcome to Developer 24PCM as ${ROLES[role]}! Your request is approved. Open ${joinBase()} and sign in with the same Google account to start.`), "_blank"); }); });
+  $$("[data-reject]").forEach(b => b.onclick = () => { const r = prompt("Reason to show the person (optional):", ""); if (r === null) return; act(() => upd("hqMembers", b.dataset.reject, { status: "rejected", note: r }), "Rejected"); });
+  $$("[data-pf]").forEach(b => b.onclick = () => { H.pf = b.dataset.pf; render(); });
+  const q = $("#q"); if (q) q.oninput = () => { H.q = q.value; const p = q.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(p, p); };
+  $$("[data-open]").forEach(b => b.onclick = () => { H.open = H.open === b.dataset.open ? null : b.dataset.open; render(); });
+  $$("[data-savem]").forEach(b => b.onclick = () => { const id = b.dataset.savem; act(() => upd("hqMembers", id, { role: $("#er_" + id).value, status: $("#es_" + id).value, note: $("#en_" + id).value }), "Saved"); });
+  $$("[data-delm]").forEach(b => b.onclick = () => { if (confirm("Delete this person? They will have to apply again.")) act(() => deleteDoc(doc(db, "hqMembers", b.dataset.delm)), "Deleted"); });
+  const cn = $("#cn"); if (cn) cn.onclick = () => { H.edit = { kind: "campaign", audience: "all", active: true }; render(); };
+  $$("[data-ec]").forEach(b => b.onclick = () => { H.edit = Object.assign({}, byId(H.camps, b.dataset.ec)); render(); });
+  $$("[data-tc]").forEach(b => b.onclick = () => { const c = byId(H.camps, b.dataset.tc); act(() => upd("hqCampaigns", c.id, { active: c.active === false }), "Updated"); });
+  $$("[data-dc]").forEach(b => b.onclick = () => { if (confirm("Delete this post?")) act(() => deleteDoc(doc(db, "hqCampaigns", b.dataset.dc)), "Deleted"); });
+  const cc = $("#cc"); if (cc) cc.onclick = () => { H.edit = null; render(); };
+  const cf = $("#cf"); if (cf) cf.onsubmit = e => {
+    e.preventDefault(); const t = $("#ct").value.trim(); if (!t) { toast("Add a title"); return; }
+    const d = { kind: $("#ck").value, audience: $("#ca").value, title: t, desc: $("#cd").value.trim(), text: $("#cx").value.trim(), media: $("#cm").value.trim(), link: $("#cl").value.trim(), active: $("#cs").value === "1", updatedAt: Date.now() };
+    const id = H.edit.id; H.edit = null;
+    act(() => id ? upd("hqCampaigns", id, d) : addDoc(collection(db, "hqCampaigns"), Object.assign(d, { createdAt: Date.now() })), "Saved");
+  };
+  $$("[data-pa]").forEach(b => b.onclick = () => { const id = b.dataset.pa, amt = Math.max(0, Math.round(Number($("#am_" + id).value) || 0)); act(() => upd("hqPosts", id, { status: "approved", amount: amt, decidedAt: Date.now() }), "Approved " + fmt(amt)); });
+  $$("[data-pr]").forEach(b => b.onclick = () => { const r = prompt("Reason to show the marketer:", ""); if (r === null) return; act(() => upd("hqPosts", b.dataset.pr, { status: "rejected", reason: r, decidedAt: Date.now() }), "Rejected"); });
+  const hs = $("#hs"); if (hs) hs.onclick = () => { H.hist = !H.hist; render(); };
+  $$("[data-pay]").forEach(b => b.onclick = () => { const r = prompt("M-Pesa reference (optional):", ""); if (r === null) return; act(() => upd("hqPayouts", b.dataset.pay, { status: "paid", ref: r, paidAt: Date.now() }), "Marked paid"); });
+  $$("[data-sc]").forEach(b => b.onclick = () => {
+    const s = byId(H.subs, b.dataset.sc), p = H.set.plans.find(x => x.id === s.plan), m = memOf(s.uid); if (!p || !m) { toast("Plan or person not found"); return; }
+    const base = Math.max(Date.now(), m.subUntil || 0);
+    act(async () => { await upd("hqMembers", m.id, { plan: p.id, subUntil: base + p.days * DAY }); await upd("hqSubs", s.id, { status: "confirmed", confirmedAt: Date.now() }); }, "Confirmed");
+  });
+  $$("[data-sr]").forEach(b => b.onclick = () => act(() => upd("hqSubs", b.dataset.sr, { status: "rejected" }), "Rejected"));
+  $$("[data-cp]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(shareMsg(b.dataset.cp)); toast("Copied"); } catch (e) { toast("Press and hold to copy"); } });
+  $$("[data-cl]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(joinLink(b.dataset.cl)); toast("Link copied"); } catch (e) { toast("Press and hold to copy"); } });
+  const addp = $("#addp"); if (addp) addp.onclick = () => { $("#plans").insertAdjacentHTML("beforeend", planRow({ id: "p" + Date.now().toString(36), name: "New plan", price: 100, days: 30, perWeek: 10 }, 99)); bindPlans(); };
+  bindPlans();
+  const sf = $("#sf"); if (sf) sf.onsubmit = e => {
+    e.preventDefault();
+    const plans = $$("[data-prow]").map(r => ({ id: $(".pi", r).value, name: $(".pn", r).value.trim() || "Plan", price: Number($(".pp", r).value) || 0, days: Math.max(1, Number($(".pd", r).value) || 1), perWeek: Math.max(1, Number($(".pw", r).value) || 1) }));
+    const rules = {}; ORDER.forEach(r => { rules[r] = $("#r_" + r).value.split("\n").map(x => x.trim()).filter(Boolean); });
+    const d = { freePerWeek: Number($("#s_free").value) || 0, ratePer1000: Number($("#s_rate").value) || 0, capPerPost: Number($("#s_cap").value) || 0, minPayout: Number($("#s_min").value) || 0, payTo: $("#s_pay").value.trim(), payName: $("#s_name").value.trim(), waAlert: $("#s_wa").value.trim().replace(/[^\d]/g, ""), plans, rules };
+    act(() => setDoc(doc(db, "hqSettings", "main"), d), "Settings saved");
+  };
+}
+function bindPlans() { $$("[data-rp]").forEach(b => b.onclick = () => { b.closest("[data-prow]").remove(); }); }
+
+onAuthStateChanged(auth, async u => {
+  H.user = u; H.ok = !!u && (u.email || "").toLowerCase() === ADMIN; H.msg = ""; H.loaded = false; render();
+  if (H.ok) { await load(); render(); }
+});
+</script>
+</body>
+</html>
