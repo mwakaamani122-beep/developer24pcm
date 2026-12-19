@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join Developer 24PCM</title>
+<meta name="description" content="Join Developer 24PCM as a team member, partner, marketer or member.">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4b'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='800' font-size='24' text-anchor='middle' fill='%23e3b94a'%3E24%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#0b1f4b;--navy2:#10306b;--blue:#1d4ed8;--blue-soft:#e8efff;--gold:#c9a227;--gold2:#e3b94a;--ink:#0f1b33;--mut:#51607d;--line:#dde4f0;--bg:#f5f7fb;--ok:#0a7d4b;--bad:#b42318;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;-webkit-text-size-adjust:100%}
+a{color:var(--blue)}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+header .in{max-width:760px;margin:0 auto;padding:0 16px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700}
+.mk{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:13px}
+.who{display:flex;align-items:center;gap:8px;font-size:13px}
+.who img{width:30px;height:30px;border-radius:50%}
+.who button{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;padding:6px 10px;font-size:12.5px;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:18px 16px 90px}
+h1{font-size:26px;line-height:1.2;margin:6px 0 8px}
+h2{font-size:19px;margin:0 0 10px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}.small{font-size:13.5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;border:0}
+.hero p{color:#cfdcff}
+.hero .tag{color:var(--gold2);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tab{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font:600 14px inherit;font-family:inherit;color:var(--navy);cursor:pointer;min-height:40px}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;padding:13px 20px;font:600 15px inherit;font-family:inherit;cursor:pointer;min-height:48px;text-decoration:none}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.line{background:#fff;border:1.5px solid var(--line);color:var(--navy)}
+.btn.wa{background:#25d366;color:#fff}
+.btn.full{width:100%}.btn[disabled]{opacity:.55;cursor:not-allowed}
+ul.rules{padding-left:0;list-style:none;margin:0}
+ul.rules li{display:flex;gap:10px;margin-bottom:9px;font-size:15px}
+ul.rules li:before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-top:8px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:var(--navy)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:46px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.15)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14.5px}
+.chk input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none}
+.err{color:var(--bad);font-size:13.5px;min-height:18px;margin-top:8px}
+.pill{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700}
+.p-pending{background:#fff3cf;color:#8a6500}.p-approved{background:#d9f5e7;color:var(--ok)}.p-rejected,.p-suspended{background:#fde2e0;color:var(--bad)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.row:last-child{border:0}
+.grid2{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.stat{background:var(--blue-soft);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:22px;color:var(--navy)}.stat span{font-size:12.5px;color:var(--mut)}
+.bar{height:10px;border-radius:99px;background:#e6ecf7;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.copy{background:var(--bg);border:1px dashed #b7c4de;border-radius:12px;padding:12px;font-size:14.5px;white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.shot{max-width:100%;border-radius:12px;border:1px solid var(--line);margin-top:8px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20}
+.nav button{flex:1;border:0;background:none;padding:10px 2px 12px;font:600 12px inherit;font-family:inherit;color:var(--mut);cursor:pointer}
+.nav button.on{color:var(--blue)}
+.nav button span{display:block;font-size:19px}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:60;max-width:90%}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="index.html"><span class="mk">24</span><span>Developer 24PCM</span></a>
+  <div class="who" id="who"></div>
+</div></header>
+<main id="app"><p class="mut" style="padding:30px 0;text-align:center">Loading…</p></main>
+<div id="navwrap"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBRIl7bHMTLbjMkKJvVuvuU8E0YCE6Aa2Y",
+  authDomain: "pcm-control-panel.firebaseapp.com",
+  projectId: "pcm-control-panel",
+  storageBucket: "pcm-control-panel.firebasestorage.app",
+  messagingSenderId: "770132424364",
+  appId: "1:770132424364:web:ea7f471a4eddc672cb5109"
+};
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+const fmt = n => "KES " + Math.round(n).toLocaleString("en-KE");
+const DAY = 864e5;
+
+const DEF = {
+  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka",
+  freePerWeek: 3, ratePer1000: 10, capPerPost: 200, minPayout: 100,
+  plans: [{ id: "wk", name: "Weekly", days: 7, perWeek: 7, price: 50 }, { id: "mo", name: "Monthly", days: 30, perWeek: 14, price: 150 }],
+  rules: {
+    marketer: [
+      "Post our apps and systems on your own status, TikTok, Facebook, Instagram or YouTube using the material we share or your own honest words.",
+      "Never use fake views, bots, bought views or misleading claims. Cheating means rejected posts and removal.",
+      "Keep each post live for at least 7 days.",
+      "After posting, send proof here: the post link, the view count and a screenshot.",
+      "Free marketers can send up to {free} posts per week. A subscription allows more.",
+      "You earn {rate} per 1,000 verified views, up to {cap} per post. Payouts start from {min} and are paid by M-Pesa.",
+      "We check every post. Only approved views are paid."
+    ],
+    team: ["Be honest, reliable and respectful when representing Developer 24PCM.", "Keep company and customer information private.", "Work only on tasks agreed with the founder.", "You will be contacted on WhatsApp after your request is approved."],
+    partner: ["Partnerships are agreed in writing with the founder before any shared work.", "Use the Developer 24PCM name and logo only with permission.", "Be honest about your business and what you can offer.", "You will be contacted on WhatsApp to discuss the partnership."],
+    member: ["Members support and follow the Developer 24PCM brand and community.", "You will receive updates and announcements here.", "Be respectful and do not misuse the Developer 24PCM name."]
+  }
+};
+const ROLES = {
+  marketer: { t: "Marketer", d: "Share our apps and systems on your social media and get paid for the views your posts bring." },
+  team: { t: "Team member", d: "Join the Developer 24PCM team as a developer, designer, assistant or support." },
+  partner: { t: "Partner", d: "Work with us as a business or organization on shared goals and projects." },
+  member: { t: "Member", d: "Join the Developer 24PCM community and get updates, news and announcements." }
+};
+const ORDER = ["marketer", "team", "partner", "member"];
+
+let S = { user: null, me: null, set: DEF, role: (new URLSearchParams(location.search).get("role") || "marketer"), tab: "camp", camps: [], posts: [], pays: [], subs: [], busy: false, msg: "", loaded: false, form: null, prefill: null };
+if (!ROLES[S.role]) S.role = "marketer";
+
+function weekKey(ms) { const d = new Date((ms || Date.now()) + 3 * 3600e3), dow = (d.getUTCDay() + 6) % 7; const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow)); return m.toISOString().slice(0, 10); }
+function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
+function fill(txt) { const s = S.set; return String(txt).replace("{free}", s.freePerWeek).replace("{rate}", fmt(s.ratePer1000)).replace("{cap}", fmt(s.capPerPost)).replace("{min}", fmt(s.minPayout)); }
+function mergeSet(d) { const o = Object.assign({}, DEF, d || {}); o.rules = Object.assign({}, DEF.rules, (d && d.rules) || {}); if (!Array.isArray(o.plans) || !o.plans.length) o.plans = DEF.plans; return o; }
+function normPhone(p) { p = String(p || "").replace(/[^\d]/g, ""); if (p.startsWith("0")) p = "254" + p.slice(1); if (p.startsWith("7") || p.startsWith("1")) p = "254" + p; return p; }
+
+async function loadSettings() { try { const d = await getDoc(doc(db, "hqSettings", "main")); S.set = mergeSet(d.exists() ? d.data() : null); } catch (e) { S.set = DEF; } }
+async function loadMe() {
+  S.me = null; if (!S.user) return;
+  try { const d = await getDoc(doc(db, "hqMembers", S.user.uid)); S.me = d.exists() ? d.data() : null; } catch (e) { S.msg = "Could not load your account. Check your internet and try again."; }
+}
+async function loadMarketer() {
+  if (!S.me || S.me.status !== "approved") return;
+  const uid = S.user.uid;
+  try {
+    const [c, p, y, s] = await Promise.all([getDocs(collection(db, "hqCampaigns")), getDocs(query(collection(db, "hqPosts"), where("uid", "==", uid))), getDocs(query(collection(db, "hqPayouts"), where("uid", "==", uid))), getDocs(query(collection(db, "hqSubs"), where("uid", "==", uid)))]);
+    const mine = x => x.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    S.camps = mine(c).filter(x => x.active !== false && (!x.audience || x.audience === "all" || x.audience === S.me.role)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    S.posts = mine(p).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    S.pays = mine(y).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    S.subs = mine(s).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  } catch (e) { S.msg = "Could not load your marketing area. Try again."; }
+}
+
+/* ---------- limits and money ---------- */
+function activePlan() { const m = S.me; if (!m || !m.plan || !(m.subUntil > Date.now())) return null; return S.set.plans.find(p => p.id === m.plan) || null; }
+function weekLimit() { const p = activePlan(); return p ? p.perWeek : S.set.freePerWeek; }
+function usedThisWeek() { const k = weekKey(); return S.posts.filter(p => p.week === k && p.status !== "rejected").length; }
+function money() {
+  const earned = S.posts.filter(p => p.status === "approved").reduce((a, p) => a + (p.amount || 0), 0);
+  const paid = S.pays.filter(p => p.status === "paid").reduce((a, p) => a + (p.amount || 0), 0);
+  const asked = S.pays.filter(p => p.status === "requested").reduce((a, p) => a + (p.amount || 0), 0);
+  return { earned, paid, asked, avail: Math.max(0, earned - paid - asked) };
+}
+
+/* ---------- views ---------- */
+function setHeader() {
+  const u = S.user;
+  $("#who").innerHTML = u ? `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : ""}<button id="so" type="button">Sign out</button>` : "";
+  const so = $("#so"); if (so) so.onclick = () => signOut(auth);
+}
+function rulesCard(role) {
+  return `<div class="card"><h2>${esc(ROLES[role].t)}: what you should know</h2><ul class="rules">${(S.set.rules[role] || []).map(r => `<li>${esc(fill(r))}</li>`).join("")}</ul></div>`;
+}
+function landing() {
+  const r = S.role;
+  return `<div class="card hero"><div class="tag">Join Developer 24PCM</div><h1>${esc(ROLES[r].t)}</h1><p>${esc(ROLES[r].d)}</p></div>
+  <div class="tabs">${ORDER.map(k => `<button class="tab ${k === r ? "on" : ""}" data-role="${k}" type="button">${esc(ROLES[k].t)}</button>`).join("")}</div>
+  ${rulesCard(r)}
+  <div class="card"><h2>Ready to join?</h2><p class="mut small">Sign in with Google to send your request. We only use your details to review it.</p>
+  <button class="btn gold full" id="gi" type="button">Continue with Google</button><div class="err" id="er">${esc(S.msg)}</div></div>`;
+}
+function formView() {
+  const u = S.user, f = S.prefill || {}, r = f.role || S.role;
+  return `<div class="card hero"><div class="tag">Your request</div><h1>Join as ${esc(ROLES[r].t)}</h1><p>Fill in your details. The founder reviews every request.</p></div>
+  ${rulesCard(r)}
+  <form class="card" id="jf" novalidate>
+    <h2>Your details</h2>
+    <label for="jr">I want to join as</label><select id="jr">${ORDER.map(k => `<option value="${k}" ${k === r ? "selected" : ""}>${esc(ROLES[k].t)}</option>`).join("")}</select>
+    <label for="jn">Full name</label><input id="jn" autocomplete="name" value="${esc(f.name || u.displayName || "")}">
+    <label for="jp">Phone / WhatsApp</label><input id="jp" type="tel" autocomplete="tel" placeholder="07xx xxx xxx" value="${esc(f.phone || "")}">
+    <label for="jt">Town</label><input id="jt" value="${esc(f.town || "")}" placeholder="e.g. Nairobi">
+    <label for="js">Your social pages (links or names)</label><textarea id="js" placeholder="TikTok, Facebook, Instagram, WhatsApp status…">${esc(f.socials || "")}</textarea>
+    <label for="jw">Why do you want to join?</label><textarea id="jw" placeholder="Tell us a little about you">${esc(f.reason || "")}</textarea>
+    <label class="chk"><input type="checkbox" id="ja"><span>I have read the rules above and I agree to follow them.</span></label>
+    <div class="err" id="er">${esc(S.msg)}</div>
+    <button class="btn gold full" type="submit" id="jsb">Send my request</button>
+  </form>`;
+}
+function statusView() {
+  const m = S.me, st = m.status;
+  const wa = `https://wa.me/${S.set.waAlert}?text=${encodeURIComponent(`Hello Developer 24PCM, I have sent a request to join as ${ROLES[m.role] ? ROLES[m.role].t : m.role}. Name: ${m.name}. Email: ${m.email}.`)}`;
+  let h = `<div class="card hero"><div class="tag">Your request</div><h1>${esc(m.name)}</h1><p>${esc(ROLES[m.role] ? ROLES[m.role].t : m.role)}</p></div>`;
+  if (st === "pending") h += `<div class="card"><span class="pill p-pending">Waiting for review</span><p style="margin-top:10px">Thank you. Your request has been received. We will review it and contact you.</p><p class="mut small">To get a faster reply, send us a quick WhatsApp alert too.</p><a class="btn wa full" href="${esc(wa)}" target="_blank" rel="noopener">Send WhatsApp alert</a></div>`;
+  else if (st === "rejected") h += `<div class="card"><span class="pill p-rejected">Not approved</span><p style="margin-top:10px">${esc(m.note || "Your request was not approved this time.")}</p><button class="btn blue full" id="rea" type="button">Update my details and apply again</button></div>`;
+  else if (st === "suspended") h += `<div class="card"><span class="pill p-suspended">Suspended</span><p style="margin-top:10px">${esc(m.note || "Your account is suspended. Please contact us on WhatsApp.")}</p><a class="btn wa full" href="${esc(wa)}" target="_blank" rel="noopener">Contact us</a></div>`;
+  return h;
+}
+function approvedOther() {
+  const m = S.me;
+  return `<div class="card hero"><div class="tag">Welcome</div><h1>You are in, ${esc(m.name.split(" ")[0])}!</h1><p>Your request as ${esc(ROLES[m.role] ? ROLES[m.role].t : m.role)} is approved.</p></div>
+  ${rulesCard(m.role)}
+  <div class="card"><h2>Announcements</h2>${S.camps.length ? S.camps.map(campCard).join("") : `<p class="mut">No announcements yet. Check back soon.</p>`}</div>
+  <div class="card"><a class="btn line full" href="index.html">Back to the website</a></div>`;
+}
+function campCard(c, forPost) {
+  const media = String(c.media || "").split(/\n/).map(safeUrl).filter(Boolean), link = safeUrl(c.link);
+  return `<div class="row" style="display:block"><b>${esc(c.title)}</b>${c.kind === "announcement" ? ' <span class="pill p-pending">Announcement</span>' : ""}
+    <p class="mut small" style="margin:4px 0">${esc(c.desc || "")}</p>
+    ${c.text ? `<div class="copy">${esc(c.text)}</div><button class="btn line" data-copy="${esc(c.id)}" type="button">Copy text</button>` : ""}
+    ${media.length ? `<div style="margin-top:8px">${media.map((u, i) => `<a class="btn line" style="margin:0 6px 6px 0" href="${esc(u)}" target="_blank" rel="noopener">Open media ${i + 1}</a>`).join("")}</div>` : ""}
+    ${link ? `<p class="small">App link to share: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>` : ""}
+    ${forPost ? `<button class="btn gold" data-use="${esc(c.id)}" type="button">I posted this: send proof</button>` : ""}</div>`;
+}
+function marketerView() {
+  const m = S.me, lim = weekLimit(), used = usedThisWeek(), pl = activePlan(), mo = money();
+  const tabs = [["camp", "📣", "Campaigns"], ["send", "📤", "Send proof"], ["mine", "🧾", "My posts"], ["earn", "💰", "Earnings"], ["plan", "⭐", "Plan"]];
+  let body = "";
+  const head = `<div class="card hero"><div class="tag">Marketer</div><h1>Hi ${esc(m.name.split(" ")[0])}</h1><p>${pl ? esc(pl.name) + " plan active until " + new Date(m.subUntil).toLocaleDateString("en-KE") : "Free plan"}</p>
+    <div class="bar" style="background:rgba(255,255,255,.2)"><i style="width:${Math.min(100, used / Math.max(1, lim) * 100)}%"></i></div><p style="margin:0">${used} of ${lim} posts used this week</p></div>`;
+  if (S.tab === "camp") body = `<div class="card"><h2>Campaigns</h2>${S.camps.filter(c => c.kind !== "announcement").length ? S.camps.filter(c => c.kind !== "announcement").map(c => campCard(c, true)).join("") : `<p class="mut">No campaigns yet. New material will appear here.</p>`}</div>
+    ${S.camps.some(c => c.kind === "announcement") ? `<div class="card"><h2>Announcements</h2>${S.camps.filter(c => c.kind === "announcement").map(c => campCard(c)).join("")}</div>` : ""}${rulesCard("marketer")}`;
+  if (S.tab === "send") {
+    const f = S.form || {}, left = lim - used;
+    body = `<form class="card" id="pf" novalidate><h2>Send proof of a post</h2>
+      ${left <= 0 ? `<p class="err" style="font-weight:600">You have used all ${lim} posts for this week. Upgrade your plan or wait for next week (Monday).</p>` : `<p class="mut small">${left} post${left === 1 ? "" : "s"} left this week.</p>`}
+      <label for="pc">Campaign</label><select id="pc"><option value="">Other / my own post</option>${S.camps.filter(c => c.kind !== "announcement").map(c => `<option value="${esc(c.id)}" ${f.camp === c.id ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select>
+      <label for="pw">Where did you post?</label><select id="pw">${["WhatsApp status", "TikTok", "Facebook", "Instagram", "YouTube", "Other"].map(x => `<option>${x}</option>`).join("")}</select>
+      <label for="pl">Link to the post (if it has one)</label><input id="pl" type="url" placeholder="https://…">
+      <label for="pv">Views so far</label><input id="pv" type="number" min="0" inputmode="numeric">
+      <label for="ps">Screenshot showing the views</label><input id="ps" type="file" accept="image/*">
+      <label for="pn">Note (optional)</label><input id="pn">
+      <div class="err" id="er">${esc(S.msg)}</div>
+      <button class="btn gold full" type="submit" id="psb" ${left <= 0 ? "disabled" : ""}>Send proof</button></form>`;
+  }
+  if (S.tab === "mine") body = `<div class="card"><h2>My posts</h2>${S.posts.length ? S.posts.map(p => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.campTitle || "Own post")}</b><span class="pill p-${p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : "pending"}">${esc(p.status)}</span></div><div class="mut small">${esc(p.platform || "")} · ${Number(p.views || 0).toLocaleString()} views · ${new Date(p.createdAt).toLocaleDateString("en-KE")}</div>${p.status === "approved" ? `<div style="color:var(--ok);font-weight:700">+ ${fmt(p.amount)}</div>` : ""}${p.status === "rejected" && p.reason ? `<div class="small" style="color:var(--bad)">${esc(p.reason)}</div>` : ""}</div>`).join("") : `<p class="mut">No posts yet.</p>`}</div>`;
+  if (S.tab === "earn") body = `<div class="card"><h2>Earnings</h2><div class="grid2"><div class="stat"><b>${fmt(mo.avail)}</b><span>Available</span></div><div class="stat"><b>${fmt(mo.earned)}</b><span>Total earned</span></div><div class="stat"><b>${fmt(mo.asked)}</b><span>Payout requested</span></div><div class="stat"><b>${fmt(mo.paid)}</b><span>Paid to you</span></div></div>
+    <p class="mut small" style="margin-top:12px">Rate: ${fmt(S.set.ratePer1000)} per 1,000 approved views, up to ${fmt(S.set.capPerPost)} per post. Minimum payout ${fmt(S.set.minPayout)}, paid to ${esc(m.phone || "your phone")} by M-Pesa.</p>
+    <button class="btn gold full" id="po" type="button" ${mo.avail < S.set.minPayout ? "disabled" : ""}>Request payout of ${fmt(mo.avail)}</button><div class="err" id="er">${esc(S.msg)}</div></div>
+    <div class="card"><h2>Payouts</h2>${S.pays.length ? S.pays.map(p => `<div class="row"><span>${new Date(p.createdAt).toLocaleDateString("en-KE")} · ${fmt(p.amount)}</span><span class="pill p-${p.status === "paid" ? "approved" : "pending"}">${esc(p.status)}</span></div>`).join("") : `<p class="mut">No payouts yet.</p>`}</div>`;
+  if (S.tab === "plan") body = `<div class="card"><h2>Your plan</h2><p>${pl ? `<b>${esc(pl.name)}</b> until ${new Date(m.subUntil).toLocaleDateString("en-KE")}, up to ${pl.perWeek} posts per week.` : `<b>Free</b>: up to ${S.set.freePerWeek} posts per week.`}</p></div>
+    <div class="card"><h2>Upgrade to post more</h2>${S.set.plans.map(p => `<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut small">${p.perWeek} posts per week, ${p.days} days</span></span><span style="text-align:right"><b>${fmt(p.price)}</b><br><button class="btn line" style="min-height:38px;padding:6px 12px" data-plan="${esc(p.id)}" type="button">Choose</button></span></div>`).join("")}
+    <div id="subbox"></div></div>
+    ${S.subs.length ? `<div class="card"><h2>My subscription requests</h2>${S.subs.map(s => `<div class="row"><span>${esc(s.planName || s.plan)} · ${esc(s.code)}</span><span class="pill p-${s.status === "confirmed" ? "approved" : s.status === "rejected" ? "rejected" : "pending"}">${esc(s.status)}</span></div>`).join("")}</div>` : ""}`;
+  const nav = `<nav class="nav">${tabs.map(t => `<button class="${S.tab === t[0] ? "on" : ""}" data-tab="${t[0]}" type="button"><span>${t[1]}</span>${t[2]}</button>`).join("")}</nav>`;
+  return { html: head + body, nav };
+}
+
+function render() {
+  setHeader();
+  const app = $("#app"); let nav = "";
+  if (!S.loaded) { app.innerHTML = `<p class="mut" style="padding:30px 0;text-align:center">Loading…</p>`; return; }
+  if (!S.user) app.innerHTML = landing();
+  else if (!S.me || S.reapply) app.innerHTML = formView();
+  else if (S.me.status !== "approved") app.innerHTML = statusView();
+  else if (S.me.role === "marketer") { const v = marketerView(); app.innerHTML = v.html; nav = v.nav; }
+  else app.innerHTML = approvedOther();
+  $("#navwrap").innerHTML = nav; bind();
+}
+
+/* ---------- actions ---------- */
+async function compress(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const mx = 1000, k = Math.min(1, mx / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); let q = .65, d = c.toDataURL("image/jpeg", q); while (d.length > 300000 && q > .25) { q -= .1; d = c.toDataURL("image/jpeg", q); } res(d); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); }; img.src = url;
+  });
+}
+function bind() {
+  $$("[data-role]").forEach(b => b.onclick = () => { S.role = b.dataset.role; S.msg = ""; render(); });
+  const gi = $("#gi"); if (gi) gi.onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { S.msg = "Sign-in did not finish. Please try again."; render(); } };
+  const jf = $("#jf"); if (jf) {
+    const sel = $("#jr"); sel.onchange = () => { S.prefill = { name: $("#jn").value, phone: $("#jp").value, town: $("#jt").value, socials: $("#js").value, reason: $("#jw").value, role: sel.value }; render(); };
+    jf.onsubmit = async e => {
+      e.preventDefault(); if (S.busy) return;
+      const v = { name: $("#jn").value.trim(), phone: $("#jp").value.trim(), town: $("#jt").value.trim(), socials: $("#js").value.trim(), reason: $("#jw").value.trim(), role: $("#jr").value };
+      if (!v.name || !v.phone || !v.reason) { $("#er").textContent = "Please fill in your name, phone and why you want to join."; return; }
+      if (!$("#ja").checked) { $("#er").textContent = "Please tick that you agree to the rules."; return; }
+      S.busy = true; $("#jsb").disabled = true;
+      try {
+        const u = S.user;
+        if (S.me && S.reapply) await updateDoc(doc(db, "hqMembers", u.uid), Object.assign({}, v, { photo: u.photoURL || "", agreed: true, status: "pending", createdAt: Date.now() }));
+        else await setDoc(doc(db, "hqMembers", u.uid), Object.assign({ uid: u.uid, email: (u.email || "").toLowerCase(), photo: u.photoURL || "", agreed: true, status: "pending", createdAt: Date.now() }, v));
+        S.reapply = false; S.prefill = null; S.msg = ""; await loadMe(); toast("Request sent");
+      } catch (er) { S.msg = "Could not send. Check your internet and try again."; }
+      S.busy = false; render();
+    };
+  }
+  const rea = $("#rea"); if (rea) rea.onclick = () => { S.prefill = Object.assign({}, S.me); S.reapply = true; render(); };
+  $$("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.msg = ""; render(); window.scrollTo(0, 0); });
+  $$("[data-copy]").forEach(b => b.onclick = async () => { const c = S.camps.find(x => x.id === b.dataset.copy); try { await navigator.clipboard.writeText(c.text || ""); toast("Copied"); } catch (e) { toast("Press and hold the text to copy"); } });
+  $$("[data-use]").forEach(b => b.onclick = () => { S.form = { camp: b.dataset.use }; S.tab = "send"; render(); window.scrollTo(0, 0); });
+  const pf = $("#pf"); if (pf) pf.onsubmit = async e => {
+    e.preventDefault(); if (S.busy) return;
+    const views = Number($("#pv").value), file = $("#ps").files[0], link = $("#pl").value.trim();
+    if (!(views >= 0) || $("#pv").value === "") { $("#er").textContent = "Enter the number of views."; return; }
+    if (!file && !link) { $("#er").textContent = "Add a screenshot or the post link."; return; }
+    if (link && !safeUrl(link)) { $("#er").textContent = "The link must start with https://"; return; }
+    if (usedThisWeek() >= weekLimit()) { $("#er").textContent = "You have used all posts for this week."; return; }
+    S.busy = true; $("#psb").disabled = true; $("#er").textContent = "Sending…";
+    try {
+      const shot = file ? await compress(file) : "", cid = $("#pc").value, c = S.camps.find(x => x.id === cid);
+      const rec = { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", campId: cid, campTitle: c ? c.title : "", platform: $("#pw").value, link, views, note: $("#pn").value.trim(), status: "pending", amount: 0, week: weekKey(), createdAt: Date.now() };
+      if (shot) rec.shot = shot;
+      await addDoc(collection(db, "hqPosts"), rec); S.form = null; S.msg = ""; await loadMarketer(); S.tab = "mine"; toast("Proof sent. We will review it.");
+    } catch (er) { S.msg = "Could not send. Try a smaller screenshot or check your internet."; }
+    S.busy = false; render();
+  };
+  const po = $("#po"); if (po) po.onclick = async () => {
+    const mo = money(); if (S.busy || mo.avail < S.set.minPayout) return; S.busy = true; po.disabled = true;
+    try { await addDoc(collection(db, "hqPayouts"), { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", amount: Math.round(mo.avail), status: "requested", createdAt: Date.now() }); await loadMarketer(); toast("Payout requested"); S.msg = ""; }
+    catch (e) { S.msg = "Could not request payout. Try again."; }
+    S.busy = false; render();
+  };
+  $$("[data-plan]").forEach(b => b.onclick = () => {
+    const p = S.set.plans.find(x => x.id === b.dataset.plan); if (!p) return;
+    $("#subbox").innerHTML = `<div class="copy">Pay ${fmt(p.price)} by M-Pesa to:\n${esc(S.set.payTo)} (${esc(S.set.payName)})\nThen paste the M-Pesa message code below.</div><label for="sc">M-Pesa code</label><input id="sc" autocapitalize="characters" placeholder="e.g. SLK4XXXXXX"><div class="err" id="er"></div><button class="btn gold full" id="ss" type="button">Send for confirmation</button>`;
+    $("#ss").onclick = async () => {
+      const code = $("#sc").value.trim().toUpperCase(); if (code.length < 8) { $("#er").textContent = "Enter the M-Pesa code from your payment message."; return; }
+      $("#ss").disabled = true;
+      try { await addDoc(collection(db, "hqSubs"), { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", plan: p.id, planName: p.name, price: p.price, code, status: "pending", createdAt: Date.now() }); await loadMarketer(); toast("Sent. We will confirm soon."); render(); }
+      catch (e) { $("#er").textContent = "Could not send. Try again."; $("#ss").disabled = false; }
+    };
+    $("#subbox").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+onAuthStateChanged(auth, async u => {
+  S.user = u; S.msg = ""; S.loaded = false; render();
+  await loadSettings(); await loadMe(); await loadMarketer(); S.loaded = true; render();
+});
+</script>
+</body>
+</html>
