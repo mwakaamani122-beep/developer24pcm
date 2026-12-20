@@ -87,7 +87,7 @@ const fmt = n => "KES " + Math.round(n || 0).toLocaleString("en-KE");
 const DAY = 864e5;
 const ROLES = { marketer: "Marketer", team: "Team member", partner: "Partner", member: "Member" }, ORDER = ["marketer", "team", "partner", "member"];
 const DEF = {
-  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka", freePerWeek: 3, minPayout: 100, statusOpenH: 20, statusCloseH: 30,
+  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka", freePerWeek: 3, minPayout: 100, statusOpenH: 20, statusCloseH: 30, videos: [],
   tiers: { whatsapp: [{ v: 30, p: 10 }, { v: 60, p: 25 }, { v: 100, p: 50 }, { v: 200, p: 100 }], facebook: [{ v: 100, p: 10 }, { v: 300, p: 30 }, { v: 500, p: 60 }, { v: 1000, p: 120 }], tiktok: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 3000, p: 120 }, { v: 5000, p: 200 }], youtube: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 5000, p: 250 }, { v: 10000, p: 500 }] },
   plans: [{ id: "wk", name: "Weekly", days: 7, perWeek: 7, price: 50 }, { id: "mo", name: "Monthly", days: 30, perWeek: 14, price: 150 }],
   rules: {
@@ -235,6 +235,7 @@ function vSet() {
   <div class="card"><h2>Pay by views, for each platform</h2><p class="small mut">One level per line as: views, pay. A marketer earns the highest level their views reach. Leave a platform empty to set no pay table for it.</p>${PLATS.filter(p => p[0] !== "other").map(p => `<label>${esc(p[1])}</label><textarea id="t_${p[0]}" style="min-height:110px">${esc(((s.tiers || {})[p[0]] || []).slice().sort((a, b) => a.v - b.v).map(x => x.v + ", " + x.p).join("\n"))}</textarea>`).join("")}
   <p class="small mut">These are starting numbers. Change them any time. New values apply to future approvals.</p></div>
   <div class="card"><h2>Payments and alerts</h2><label>Number people pay subscriptions to</label><input id="s_pay" value="${esc(s.payTo)}"><label>Name shown on that number</label><input id="s_name" value="${esc(s.payName)}"><label>Your WhatsApp for alerts (254…)</label><input id="s_wa" value="${esc(s.waAlert)}"></div>
+  <div class="card"><h2>Help videos</h2><p class="small mut">Show your YouTube videos that teach people the steps (how to register, how to post, how to send proof). One per line as: Title | YouTube link | who (all, marketer, team, partner or member). Leave "who" empty for everyone.</p><textarea id="s_vid" style="min-height:120px" placeholder="How to register | https://youtu.be/xxxx | all&#10;How to send proof | https://youtu.be/yyyy | marketer">${esc((s.videos || []).map(v => [v.t, v.u, v.r && v.r !== "all" ? v.r : ""].join(" | ").replace(/ \| $/, "")).join("\n"))}</textarea></div>
   <div class="card"><h2>Subscription plans for marketers</h2><div id="plans">${s.plans.map((p, i) => planRow(p, i)).join("")}</div><div class="btns"><button class="btn line sm" id="addp" type="button">+ Add plan</button></div><p class="small mut">Posts per week is the limit while the plan is active. Days is how long one payment lasts.</p></div>
   <div class="card"><h2>Rules people read before joining</h2><p class="small mut">One rule per line. You can use {free} {rate} {cap} {min} to insert the numbers above.</p>${ORDER.map(r => `<label>${ROLES[r]}</label><textarea id="r_${r}" style="min-height:140px">${esc((s.rules[r] || []).join("\n"))}</textarea>`).join("")}</div>
   <button class="btn gold" type="submit" style="width:100%">Save settings</button></form>`;
@@ -411,7 +412,7 @@ function bind() {
     const plans = $$("[data-prow]").map(r => ({ id: $(".pi", r).value, name: $(".pn", r).value.trim() || "Plan", price: Number($(".pp", r).value) || 0, days: Math.max(1, Number($(".pd", r).value) || 1), perWeek: Math.max(1, Number($(".pw", r).value) || 1) }));
     const rules = {}; ORDER.forEach(r => { rules[r] = $("#r_" + r).value.split("\n").map(x => x.trim()).filter(Boolean); });
     const tiers = {}; PLATS.filter(p => p[0] !== "other").forEach(p => { tiers[p[0]] = $("#t_" + p[0]).value.split("\n").map(l => l.split(/[ ,;:]+/).map(Number)).filter(a => a.length >= 2 && a[0] > 0 && a[1] >= 0).map(a => ({ v: a[0], p: a[1] })); });
-    const d = { freePerWeek: Number($("#s_free").value) || 0, tiers, minPayout: Number($("#s_min").value) || 0, statusOpenH: Number($("#s_open").value) || 20, statusCloseH: Number($("#s_close").value) || 30, payTo: $("#s_pay").value.trim(), payName: $("#s_name").value.trim(), waAlert: $("#s_wa").value.trim().replace(/[^\d]/g, ""), plans, rules };
+    const d = { freePerWeek: Number($("#s_free").value) || 0, tiers, minPayout: Number($("#s_min").value) || 0, statusOpenH: Number($("#s_open").value) || 20, statusCloseH: Number($("#s_close").value) || 30, payTo: $("#s_pay").value.trim(), payName: $("#s_name").value.trim(), waAlert: $("#s_wa").value.trim().replace(/[^\d]/g, ""), plans, rules, videos: ($("#s_vid").value || "").split("\n").map(l => l.split("|").map(x => x.trim())).filter(a => a[1] && /^https?:\/\//i.test(a[1])).map(a => ({ t: a[0] || "Watch", u: a[1], r: ["marketer", "team", "partner", "member"].includes(a[2]) ? a[2] : "all" })) };
     act(() => setDoc(doc(db, "hqSettings", "main"), d), "Settings saved");
   };
 }
