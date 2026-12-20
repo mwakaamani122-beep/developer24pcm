@@ -101,11 +101,30 @@ const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from(
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
 const fmt = n => "KES " + Math.round(n).toLocaleString("en-KE");
+const NTFY = "pcm-tasks-8b7b169a84e5ad690bb7", HR = 3600000;
+function ping(text) { try { fetch("https://ntfy.sh/" + NTFY + "?title=" + encodeURIComponent("24PCM HQ") + "&priority=high&tags=bell&click=" + encodeURIComponent(location.href.replace(/[^\/]*$/, "") + "hq.html"), { method: "POST", body: text, mode: "no-cors", keepalive: true }).catch(() => {}); } catch (e) { /* alerts must never break the app */ } }
+const openH = () => Number(S.set.statusOpenH) || 20, closeH = () => Number(S.set.statusCloseH) || 30;
+function leftTxt(ms) { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? h + "h " + (m % 60) + "m" : m + "m"; }
+function liveState(p) {
+  const now = Date.now(), t = now - (p.postedAt || p.createdAt), exp = (p.postedAt || p.createdAt) + 24 * HR, op = (p.postedAt || p.createdAt) + openH() * HR, cl = (p.postedAt || p.createdAt) + closeH() * HR;
+  if (now < op) return { k: "wait", txt: "Proof opens in " + leftTxt(op - now) + ". Take your screenshot near the end of the 24 hours, when the views are highest.", can: false };
+  if (now < exp) return { k: "now", txt: "Send your proof now. Your status expires in " + leftTxt(exp - now) + ".", can: true };
+  if (now < cl) return { k: "late", txt: "The status has expired. You can still send proof for " + leftTxt(cl - now) + ".", can: true };
+  return { k: "over", txt: "Time is over for this post. Please contact the founder.", can: false };
+}
+function liveInner() {
+  const L = S.posts.filter(p => p.status === "live"); if (!L.length) return "";
+  return `<h2>Waiting for your proof</h2>` + L.map(p => { const st = liveState(p), rem = p.remindedAt && p.remindedAt > Date.now() - 48 * HR;
+    return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.campTitle || "Own post")}</b><span class="pill p-${st.k === "now" ? "approved" : st.k === "over" ? "rejected" : "pending"}">${esc(p.platformLabel || platLabel(p.platform || ""))}</span></div>
+      <div class="mut small">Posted ${new Date(p.postedAt || p.createdAt).toLocaleString("en-KE")}</div>${rem ? `<div class="small" style="color:var(--bad);font-weight:700">The founder reminded you: send your proof now.</div>` : ""}
+      <div class="small" style="margin:4px 0;color:${st.k === "now" || st.k === "late" ? "var(--ok)" : "var(--mut)"};font-weight:${st.can ? 700 : 500}">${esc(st.txt)}</div>
+      <button class="btn gold" style="min-height:38px;padding:6px 14px" data-live="${esc(p.id)}" type="button" ${st.can ? "" : "disabled"}>Send proof</button></div>`; }).join("");
+}
 const DAY = 864e5;
 
 const DEF = {
   waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka",
-  freePerWeek: 3, minPayout: 100,
+  freePerWeek: 3, minPayout: 100, statusOpenH: 20, statusCloseH: 30,
   tiers: { whatsapp: [{ v: 30, p: 10 }, { v: 60, p: 25 }, { v: 100, p: 50 }, { v: 200, p: 100 }], facebook: [{ v: 100, p: 10 }, { v: 300, p: 30 }, { v: 500, p: 60 }, { v: 1000, p: 120 }], tiktok: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 3000, p: 120 }, { v: 5000, p: 200 }], youtube: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 5000, p: 250 }, { v: 10000, p: 500 }] },
   plans: [{ id: "wk", name: "Weekly", days: 7, perWeek: 7, price: 50 }, { id: "mo", name: "Monthly", days: 30, perWeek: 14, price: 150 }],
   rules: {
@@ -286,23 +305,30 @@ function marketerView() {
   if (S.tab === "camp") body = `<div class="card"><h2>Campaigns</h2>${S.camps.filter(c => c.kind !== "announcement").length ? S.camps.filter(c => c.kind !== "announcement").map(c => campCard(c, true)).join("") : `<p class="mut">No campaigns yet. New material will appear here.</p>`}</div>
     ${S.camps.some(c => c.kind === "announcement") ? `<div class="card"><h2>Announcements</h2>${S.camps.filter(c => c.kind === "announcement").map(c => campCard(c)).join("")}</div>` : ""}<div class="card"><h2>How you are paid</h2>${tierTable()}</div>${rulesCard("marketer")}`;
   if (S.tab === "send") {
-    const f = S.form || {}, left = lim - used;
-    body = `<form class="card" id="pf" novalidate><h2>Send proof of a post</h2>
-      ${left <= 0 ? `<p class="err" style="font-weight:600">You have used all ${lim} posts for this week. Upgrade your plan or wait for next week (Monday).</p>` : `<p class="mut small">${left} post${left === 1 ? "" : "s"} left this week.</p>`}
-      <label for="pc">Campaign</label><select id="pc"><option value="">Other / my own post</option>${S.camps.filter(c => c.kind !== "announcement").map(c => `<option value="${esc(c.id)}" ${f.camp === c.id ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select>
-      <label for="pw">Where did you post?</label><select id="pw">${PLATS.map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join("")}</select>
+    const f = S.form || {}, left = lim - used, lv = f.live ? S.posts.find(x => x.id === f.live && x.status === "live") : null;
+    body = `<div class="card" id="livebox">${liveInner()}</div>
+      ${lv ? "" : `<div class="card"><h2>Start a status timer</h2><p class="mut small">Posting on a WhatsApp status? Start the timer when you post. Statuses expire after 24 hours, so we will tell you when to send your proof.</p>
+      <label for="lc">Campaign</label><select id="lc"><option value="">Other / my own post</option>${S.camps.filter(c => c.kind !== "announcement").map(c => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select>
+      <label for="lw">Where did you post?</label><select id="lw">${PLATS.map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join("")}</select>
+      <div class="err" id="er2"></div><button class="btn gold full" id="lgo" type="button" ${left <= 0 ? "disabled" : ""}>I posted just now</button></div>`}
+      <form class="card" id="pf" novalidate><h2>${lv ? "Send proof for your timed post" : "Send proof of a post"}</h2>
+      ${lv ? `<p class="mut small">${esc(lv.campTitle || "Own post")} · ${esc(lv.platformLabel || platLabel(lv.platform))}. This post is already counted for this week.</p>` : left <= 0 ? `<p class="err" style="font-weight:600">You have used all ${lim} posts for this week. Upgrade your plan or wait for next week (Monday).</p>` : `<p class="mut small">${left} post${left === 1 ? "" : "s"} left this week.</p>`}
+      <label for="pc">Campaign</label><select id="pc" ${lv ? "disabled" : ""}><option value="">Other / my own post</option>${S.camps.filter(c => c.kind !== "announcement").map(c => `<option value="${esc(c.id)}" ${(lv ? lv.campId : f.camp) === c.id ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select>
+      <label for="pw">Where did you post?</label><select id="pw" ${lv ? "disabled" : ""}>${PLATS.map(x => `<option value="${x[0]}" ${lv && lv.platform === x[0] ? "selected" : ""}>${esc(x[1])}</option>`).join("")}</select>
       <label for="pl">Link to the post (if it has one)</label><input id="pl" type="url" placeholder="https://…">
       <label for="pv">Views so far</label><input id="pv" type="number" min="0" inputmode="numeric"><div class="small mut" id="est" style="margin-top:6px"></div><details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--blue)">See the pay table</summary><div style="margin-top:8px">${tierTable()}</div></details>
       <label for="ps">Screenshot showing the views</label><input id="ps" type="file" accept="image/*">
       <label for="pn">Note (optional)</label><input id="pn">
       <div class="err" id="er">${esc(S.msg)}</div>
-      <button class="btn gold full" type="submit" id="psb" ${left <= 0 ? "disabled" : ""}>Send proof</button></form>`;
+      <button class="btn gold full" type="submit" id="psb" ${!lv && left <= 0 ? "disabled" : ""}>Send proof</button></form>`;
   }
-  if (S.tab === "mine") body = `<div class="card"><h2>My posts</h2>${S.posts.length ? S.posts.map(p => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.campTitle || "Own post")}</b><span class="pill p-${p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : "pending"}">${esc(p.status)}</span></div><div class="mut small">${esc(p.platformLabel || platLabel(p.platform || ""))} · ${Number(p.views || 0).toLocaleString()} views · ${new Date(p.createdAt).toLocaleDateString("en-KE")}</div>${p.status === "approved" ? `<div style="color:var(--ok);font-weight:700">+ ${fmt(p.amount)}</div>` : ""}${p.status === "rejected" && p.reason ? `<div class="small" style="color:var(--bad)">${esc(p.reason)}</div>` : ""}</div>`).join("") : `<p class="mut">No posts yet.</p>`}</div>`;
+  if (S.tab === "mine") body = `<div class="card"><h2>My posts</h2><div id="livebox2">${liveInner()}</div>${S.posts.filter(p => p.status !== "live").length ? S.posts.filter(p => p.status !== "live").map(p => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.campTitle || "Own post")}</b><span class="pill p-${p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : "pending"}">${esc(p.status)}</span></div><div class="mut small">${esc(p.platformLabel || platLabel(p.platform || ""))} · ${Number(p.views || 0).toLocaleString()} views · ${new Date(p.createdAt).toLocaleDateString("en-KE")}</div>${p.status === "approved" ? `<div style="color:var(--ok);font-weight:700">+ ${fmt(p.amount)}</div>` : ""}${p.status === "rejected" && p.reason ? `<div class="small" style="color:var(--bad)">${esc(p.reason)}</div>` : ""}</div>`).join("") : `<p class="mut">No posts yet.</p>`}</div>`;
   if (S.tab === "earn") body = `<div class="card"><h2>Earnings</h2><div class="grid2"><div class="stat"><b>${fmt(mo.avail)}</b><span>Available</span></div><div class="stat"><b>${fmt(mo.earned)}</b><span>Total earned</span></div><div class="stat"><b>${fmt(mo.asked)}</b><span>Payout requested</span></div><div class="stat"><b>${fmt(mo.paid)}</b><span>Paid to you</span></div></div>
     <p class="mut small" style="margin-top:12px">Minimum payout ${fmt(S.set.minPayout)}, paid to ${esc(m.phone || "your phone")} by M-Pesa. The founder confirms the amount for each post.</p><h3 style="margin-top:14px">Pay table (by views)</h3>${tierTable()}
     <button class="btn gold full" id="po" type="button" ${mo.avail < S.set.minPayout ? "disabled" : ""}>Request payout of ${fmt(mo.avail)}</button><div class="err" id="er">${esc(S.msg)}</div></div>
-    <div class="card"><h2>Payouts</h2>${S.pays.length ? S.pays.map(p => `<div class="row"><span>${new Date(p.createdAt).toLocaleDateString("en-KE")} · ${fmt(p.amount)}</span><span class="pill p-${p.status === "paid" ? "approved" : "pending"}">${esc(p.status)}</span></div>`).join("") : `<p class="mut">No payouts yet.</p>`}</div>`;
+    <div class="card"><h2>Payouts</h2>${S.pays.length ? S.pays.map(p => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${new Date(p.createdAt).toLocaleDateString("en-KE")} · ${fmt(p.amount)}</span><span class="pill p-${p.status === "paid" ? "approved" : "pending"}">${esc(p.status)}</span></div>
+      ${p.status === "paid" ? `<div class="small" style="margin-top:4px">Paid by M-Pesa${p.ref ? " · code <b>" + esc(p.ref) + "</b>" : ""}${p.paidAt ? " · " + new Date(p.paidAt).toLocaleDateString("en-KE") : ""}</div>${/^data:image\/jpeg;base64,/.test(p.paidShot || "") ? `<img src="${p.paidShot}" alt="Payment message" style="max-width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--line)">` : ""}
+      ${p.confirmed ? `<div class="small" style="color:var(--ok);font-weight:700;margin-top:4px">You confirmed receiving this payment.</div>` : `<div style="margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px"><b class="small">Did you receive it?</b><label for="cfs_${esc(p.id)}" class="small">Your payment message screenshot (optional)</label><input id="cfs_${esc(p.id)}" type="file" accept="image/*"><label class="small" style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input id="cfw_${esc(p.id)}" type="checkbox" checked style="width:auto;margin-top:3px"> <span>Show my first name, the amount and the date on the public Proof of payments wall.</span></label><button class="btn gold full" style="margin-top:8px" data-cfb="${esc(p.id)}" type="button">I received it</button></div>`}` : ""}</div>`).join("") : `<p class="mut">No payouts yet.</p>`}</div>`;
   if (S.tab === "plan") body = `<div class="card"><h2>Your plan</h2><p>${pl ? `<b>${esc(pl.name)}</b> until ${new Date(m.subUntil).toLocaleDateString("en-KE")}, up to ${pl.perWeek} posts per week.` : `<b>Free</b>: up to ${S.set.freePerWeek} posts per week.`}</p></div>
     <div class="card"><h2>Upgrade to post more</h2>${S.set.plans.map(p => `<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut small">${p.perWeek} posts per week, ${p.days} days</span></span><span style="text-align:right"><b>${fmt(p.price)}</b><br><button class="btn line" style="min-height:38px;padding:6px 12px" data-plan="${esc(p.id)}" type="button">Choose</button></span></div>`).join("")}
     <div id="subbox"></div></div>
@@ -348,7 +374,7 @@ function bind() {
         const u = S.user;
         if (S.me && S.reapply) await updateDoc(doc(db, "hqMembers", u.uid), Object.assign({}, v, { photo: u.photoURL || "", agreed: true, status: "pending", createdAt: Date.now() }));
         else await setDoc(doc(db, "hqMembers", u.uid), Object.assign({ uid: u.uid, email: (u.email || "").toLowerCase(), photo: u.photoURL || "", agreed: true, status: "pending", createdAt: Date.now() }, v));
-        S.reapply = false; S.prefill = null; S.msg = ""; await loadMe(); toast("Request sent");
+        S.reapply = false; S.prefill = null; S.msg = ""; ping("New " + (v.role || "member") + " request from " + (v.name || "someone")); await loadMe(); toast("Request sent");
       } catch (er) { S.msg = "Could not send. Check your internet and try again."; }
       S.busy = false; render();
     };
@@ -367,19 +393,38 @@ function bind() {
     if (!(views >= 0) || $("#pv").value === "") { $("#er").textContent = "Enter the number of views."; return; }
     if (!file && !link) { $("#er").textContent = "Add a screenshot or the post link."; return; }
     if (link && !safeUrl(link)) { $("#er").textContent = "The link must start with https://"; return; }
-    if (usedThisWeek() >= weekLimit()) { $("#er").textContent = "You have used all posts for this week."; return; }
+    const liveId = S.form && S.form.live, lvp = liveId ? S.posts.find(x => x.id === liveId && x.status === "live") : null;
+    if (lvp && !liveState(lvp).can) { $("#er").textContent = "The proof time for this post is not open."; return; }
+    if (!lvp && usedThisWeek() >= weekLimit()) { $("#er").textContent = "You have used all posts for this week."; return; }
     S.busy = true; $("#psb").disabled = true; $("#er").textContent = "Sending…";
     try {
-      const shot = file ? await compress(file) : "", cid = $("#pc").value, c = S.camps.find(x => x.id === cid);
+      const shot = file ? await compress(file) : "";
+      if (lvp) { const up = { link, views, note: $("#pn").value.trim(), status: "pending", submittedAt: Date.now() }; if (shot) up.shot = shot; await updateDoc(doc(db, "hqPosts", lvp.id), up); ping(S.me.name + " sent proof: " + views + " views on " + (lvp.platformLabel || lvp.platform)); S.form = null; S.msg = ""; await loadMarketer(); S.tab = "mine"; toast("Proof sent. We will review it."); S.busy = false; render(); return; }
+      const cid = $("#pc").value, c = S.camps.find(x => x.id === cid);
       const rec = { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", campId: cid, campTitle: c ? c.title : "", platform: $("#pw").value, platformLabel: platLabel($("#pw").value), link, views, note: $("#pn").value.trim(), status: "pending", amount: 0, week: weekKey(), createdAt: Date.now() };
       if (shot) rec.shot = shot;
-      await addDoc(collection(db, "hqPosts"), rec); S.form = null; S.msg = ""; await loadMarketer(); S.tab = "mine"; toast("Proof sent. We will review it.");
+      await addDoc(collection(db, "hqPosts"), rec); ping(S.me.name + " sent proof: " + views + " views on " + platLabel($("#pw").value)); S.form = null; S.msg = ""; await loadMarketer(); S.tab = "mine"; toast("Proof sent. We will review it.");
     } catch (er) { S.msg = "Could not send. Try a smaller screenshot or check your internet."; }
     S.busy = false; render();
   };
+  const lgo = $("#lgo"); if (lgo) lgo.onclick = async () => {
+    if (S.busy || usedThisWeek() >= weekLimit()) return; S.busy = true; lgo.disabled = true;
+    try { const cid = $("#lc").value, c = S.camps.find(x => x.id === cid), pl = $("#lw").value, now = Date.now();
+      await addDoc(collection(db, "hqPosts"), { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", campId: cid, campTitle: c ? c.title : "", platform: pl, platformLabel: platLabel(pl), link: "", views: 0, note: "", status: "live", amount: 0, week: weekKey(), postedAt: now, createdAt: now });
+      await loadMarketer(); toast("Timer started. We will remind you when to send proof."); }
+    catch (e) { $("#er2").textContent = "Could not start the timer. Try again."; }
+    S.busy = false; render();
+  };
+  $$("[data-live]").forEach(b => b.onclick = () => { S.form = { live: b.dataset.live }; S.tab = "send"; render(); window.scrollTo(0, 0); });
+  if (!window.__liveTick) window.__liveTick = setInterval(() => { for (const id of ["livebox", "livebox2"]) { const b = document.getElementById(id); if (b && S.posts) { if (id === "livebox") { const h = liveInner(); if (b.innerHTML !== h) { b.innerHTML = h; $$("[data-live]", b).forEach(x => x.onclick = () => { S.form = { live: x.dataset.live }; S.tab = "send"; render(); window.scrollTo(0, 0); }); } } else { b.innerHTML = liveInner(); $$("[data-live]", b).forEach(x => x.onclick = () => { S.form = { live: x.dataset.live }; S.tab = "send"; render(); window.scrollTo(0, 0); }); } } } }, 30000);
+  $$("[data-cfb]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.cfb, file = $("#cfs_" + id).files[0], show = $("#cfw_" + id).checked; b.disabled = true;
+    try { const up = { confirmed: true, confirmedAt: Date.now(), show }; if (file) up.myShot = await compress(file); await updateDoc(doc(db, "hqPayouts", id), up); ping(S.me.name + " confirmed receiving their payout"); await loadMarketer(); toast("Thank you. Confirmed."); render(); }
+    catch (e) { toast("Could not confirm. Try a smaller screenshot."); b.disabled = false; }
+  });
   const po = $("#po"); if (po) po.onclick = async () => {
     const mo = money(); if (S.busy || mo.avail < S.set.minPayout) return; S.busy = true; po.disabled = true;
-    try { await addDoc(collection(db, "hqPayouts"), { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", amount: Math.round(mo.avail), status: "requested", createdAt: Date.now() }); await loadMarketer(); toast("Payout requested"); S.msg = ""; }
+    try { await addDoc(collection(db, "hqPayouts"), { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", amount: Math.round(mo.avail), status: "requested", createdAt: Date.now() }); ping(S.me.name + " requested a payout of " + fmt(mo.avail)); await loadMarketer(); toast("Payout requested"); S.msg = ""; }
     catch (e) { S.msg = "Could not request payout. Try again."; }
     S.busy = false; render();
   };
@@ -389,7 +434,7 @@ function bind() {
     $("#ss").onclick = async () => {
       const code = $("#sc").value.trim().toUpperCase(); if (code.length < 8) { $("#er").textContent = "Enter the M-Pesa code from your payment message."; return; }
       $("#ss").disabled = true;
-      try { await addDoc(collection(db, "hqSubs"), { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", plan: p.id, planName: p.name, price: p.price, code, status: "pending", createdAt: Date.now() }); await loadMarketer(); toast("Sent. We will confirm soon."); render(); }
+      try { await addDoc(collection(db, "hqSubs"), { uid: S.user.uid, name: S.me.name, phone: S.me.phone || "", plan: p.id, planName: p.name, price: p.price, code, status: "pending", createdAt: Date.now() }); ping(S.me.name + " paid for the " + p.name + " plan, code " + code); await loadMarketer(); toast("Sent. We will confirm soon."); render(); }
       catch (e) { $("#er").textContent = "Could not send. Try again."; $("#ss").disabled = false; }
     };
     $("#subbox").scrollIntoView({ behavior: "smooth", block: "center" });
