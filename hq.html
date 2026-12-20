@@ -87,7 +87,7 @@ const fmt = n => "KES " + Math.round(n || 0).toLocaleString("en-KE");
 const DAY = 864e5;
 const ROLES = { marketer: "Marketer", team: "Team member", partner: "Partner", member: "Member" }, ORDER = ["marketer", "team", "partner", "member"];
 const DEF = {
-  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka", freePerWeek: 3, minPayout: 100,
+  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka", freePerWeek: 3, minPayout: 100, statusOpenH: 20, statusCloseH: 30,
   tiers: { whatsapp: [{ v: 30, p: 10 }, { v: 60, p: 25 }, { v: 100, p: 50 }, { v: 200, p: 100 }], facebook: [{ v: 100, p: 10 }, { v: 300, p: 30 }, { v: 500, p: 60 }, { v: 1000, p: 120 }], tiktok: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 3000, p: 120 }, { v: 5000, p: 200 }], youtube: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 5000, p: 250 }, { v: 10000, p: 500 }] },
   plans: [{ id: "wk", name: "Weekly", days: 7, perWeek: 7, price: 50 }, { id: "mo", name: "Monthly", days: 30, perWeek: 14, price: 150 }],
   rules: {
@@ -179,12 +179,24 @@ function vMkt() {
   return h;
 }
 function suggest(p) { const t = ((H.set.tiers || {})[p.platform] || []).filter(x => (Number(p.views) || 0) >= x.v); return t.length ? Math.max.apply(null, t.map(x => x.p)) : 0; }
+const HRS = 3600000, oH = () => Number(H.set.statusOpenH) || 20, cH = () => Number(H.set.statusCloseH) || 30;
+function lvTxt(ms) { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? h + "h " + (m % 60) + "m" : m + "m"; }
+function liveRow(p) {
+  const t0 = p.postedAt || p.createdAt, now = Date.now(), exp = t0 + 24 * HRS, op = t0 + oH() * HRS, cl = t0 + cH() * HRS;
+  const st = now < op ? "Proof opens in " + lvTxt(op - now) : now < exp ? "Status expires in <b>" + lvTxt(exp - now) + "</b>, proof can be sent now" : now < cl ? "Status expired. Proof still allowed for " + lvTxt(cl - now) : "Time is over";
+  const msg = "Hello " + p.name + ", your " + (p.platformLabel || platLabel(p.platform)) + " post will expire soon. Please open Developer 24PCM HQ and send your proof now, with the screenshot of your views.";
+  return `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><span class="mut small">${esc(p.campTitle || "Own post")} · ${esc(p.platformLabel || platLabel(p.platform))}</span></div><span class="mut small">Posted ${new Date(t0).toLocaleString("en-KE")}</span></div>
+    <p class="small">${st}${p.remindedAt ? " · reminded " + new Date(p.remindedAt).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" }) : ""}</p>
+    <div class="btns"><a class="btn wa" data-rm="${esc(p.id)}" href="${esc(waTo(p.phone, msg))}" target="_blank" rel="noopener">Remind on WhatsApp</a><button class="btn bad sm" data-lx="${esc(p.id)}" type="button">Cancel this timer</button></div></div>`;
+}
 function vProof() {
-  const pend = H.posts.filter(p => p.status === "pending"), done = H.posts.filter(p => p.status !== "pending").slice(0, 25);
-  let h = `<h2>Proofs to check</h2>`;
+  const live = H.posts.filter(p => p.status === "live").sort((a, b) => (a.postedAt || a.createdAt) - (b.postedAt || b.createdAt));
+  const pend = H.posts.filter(p => p.status === "pending"), done = H.posts.filter(p => p.status !== "pending" && p.status !== "live").slice(0, 25);
+  let h = live.length ? `<h2>Live statuses (${live.length})</h2>` + live.map(liveRow).join("") : "";
+  h += `<h2>Proofs to check</h2>`;
   h += pend.length ? pend.map(p => { const wk = H.posts.filter(x => x.uid === p.uid && x.week === p.week && x.status !== "rejected").length, shot = /^data:image\/jpeg;base64,/.test(p.shot || "") ? p.shot : "", lk = safeUrl(p.link);
     return `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><span class="mut small">${esc(p.campTitle || "Own post")} · ${esc(p.platformLabel || platLabel(p.platform))}</span></div><span class="mut small">${new Date(p.createdAt).toLocaleString("en-KE")}</span></div>
-    <p><b>${Number(p.views || 0).toLocaleString()}</b> views claimed · week ${esc(p.week)} (${wk} post${wk === 1 ? "" : "s"} this week)</p>${lk ? `<p class="small"><a href="${esc(lk)}" target="_blank" rel="noopener">Open the post</a></p>` : ""}${p.note ? `<p class="small mut">Note: ${esc(p.note)}</p>` : ""}${shot ? `<img class="shot" src="${shot}" alt="Screenshot">` : `<p class="small mut">No screenshot</p>`}
+    <p><b>${Number(p.views || 0).toLocaleString()}</b> views claimed = <b>${fmt(suggest(p))}</b> by the pay table · week ${esc(p.week)} (${wk} post${wk === 1 ? "" : "s"} this week)</p>${p.postedAt ? `<p class="small mut">Posted ${new Date(p.postedAt).toLocaleString("en-KE")} · proof sent ${new Date(p.submittedAt || p.createdAt).toLocaleString("en-KE")} (${Math.round(((p.submittedAt || p.createdAt) - p.postedAt) / 36e5)}h after posting)</p>` : ""}${lk ? `<p class="small"><a href="${esc(lk)}" target="_blank" rel="noopener">Open the post</a></p>` : ""}${p.note ? `<p class="small mut">Note: ${esc(p.note)}</p>` : ""}${shot ? `<img class="shot" src="${shot}" alt="Screenshot">` : `<p class="small mut">No screenshot</p>`}
     <label>Pay amount (KES)</label><input type="number" min="0" id="am_${esc(p.id)}" value="${suggest(p)}"><p class="small mut">Suggested from the pay table for ${esc(p.platformLabel || platLabel(p.platform))}. You can change it.</p>
     <div class="btns"><button class="btn ok" data-pa="${esc(p.id)}" type="button">Approve</button><button class="btn bad" data-pr="${esc(p.id)}" type="button">Reject</button></div></div>`; }).join("") : `<div class="card mut">Nothing waiting.</div>`;
   h += `<div class="btns" style="margin:0 0 10px"><button class="btn line sm" id="hs" type="button">${H.hist ? "Hide" : "Show"} recent decisions</button></div>`;
@@ -194,7 +206,10 @@ function vProof() {
 function vMoney() {
   const pa = H.pays.filter(p => p.status === "requested"), sb = H.subs.filter(s => s.status === "pending"), earned = H.posts.filter(p => p.status === "approved").reduce((a, p) => a + (p.amount || 0), 0), paid = H.pays.filter(p => p.status === "paid").reduce((a, p) => a + (p.amount || 0), 0), subIn = H.subs.filter(s => s.status === "confirmed").reduce((a, s) => a + (s.price || 0), 0);
   let h = `<div class="grid grid4" style="margin-bottom:12px"><div class="stat"><b>${fmt(earned)}</b><span>Approved earnings</span></div><div class="stat"><b>${fmt(paid)}</b><span>Paid out</span></div><div class="stat"><b>${fmt(earned - paid)}</b><span>Still owed</span></div><div class="stat"><b>${fmt(subIn)}</b><span>Subscriptions received</span></div></div><h2>Payout requests</h2>`;
-  h += pa.length ? pa.map(p => `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><div class="kv">${esc(p.phone)} · ${new Date(p.createdAt).toLocaleDateString("en-KE")}</div></div><b>${fmt(p.amount)}</b></div><div class="btns"><button class="btn ok" data-pay="${esc(p.id)}" type="button">Mark as paid</button><a class="btn wa" href="${esc(waTo(p.phone, "Hello " + p.name + ", your payout of " + fmt(p.amount) + " from Developer 24PCM has been sent by M-Pesa."))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`).join("") : `<div class="card mut">No payout requests.</div>`;
+  h += pa.length ? pa.map(p => `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><div class="kv">${esc(p.phone)} · ${new Date(p.createdAt).toLocaleDateString("en-KE")}</div></div><b>${fmt(p.amount)}</b></div><label>M-Pesa code of the payment you sent</label><input id="pc_${esc(p.id)}" autocapitalize="characters" placeholder="e.g. SLK4XXXXXX"><label>Screenshot of the payment message</label><input id="ps_${esc(p.id)}" type="file" accept="image/*"><div class="btns"><button class="btn ok" data-pay="${esc(p.id)}" type="button">Mark as paid</button><a class="btn wa" href="${esc(waTo(p.phone, "Hello " + p.name + ", your payout of " + fmt(p.amount) + " from Developer 24PCM has been sent by M-Pesa."))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`).join("") : `<div class="card mut">No payout requests.</div>`;
+  const pd = H.pays.filter(p => p.status === "paid").sort((a, b) => (b.paidAt || 0) - (a.paidAt || 0)).slice(0, 20);
+  h += `<h2 style="margin-top:16px">Paid, proof and public wall</h2><p class="small mut">When a marketer confirms and agrees, you can show their first name, amount and date on the public Proof of payments wall of your website.</p>`;
+  h += pd.length ? pd.map(p => `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><div class="kv">${fmt(p.amount)} · ${p.ref ? "code " + esc(p.ref) + " · " : ""}${p.paidAt ? new Date(p.paidAt).toLocaleDateString("en-KE") : ""}</div></div><span class="pill p-${p.confirmed ? "approved" : "pending"}">${p.confirmed ? "confirmed" : "waiting for them"}</span></div>${/^data:image\/jpeg;base64,/.test(p.myShot || "") ? `<p class="small mut">Their screenshot:</p><img class="shot" src="${p.myShot}" alt="Marketer screenshot">` : ""}${p.confirmed ? (p.show ? (p.onWall ? `<div class="btns"><button class="btn line sm" data-unwall="${esc(p.id)}" type="button">Remove from the wall</button></div>` : `<div class="btns"><button class="btn ok sm" data-wall="${esc(p.id)}" type="button">Publish to the wall</button></div>`) : `<p class="small mut">They did not agree to be shown on the wall.</p>`) : ""}</div>`).join("") : `<div class="card mut">No payouts yet.</div>`;
   h += `<h2 style="margin-top:16px">Subscription payments to confirm</h2>`;
   h += sb.length ? sb.map(s => `<div class="card"><div class="head"><div><h3>${esc(s.name)}</h3><div class="kv">${esc(s.planName)} · ${fmt(s.price)} · code <b>${esc(s.code)}</b></div></div></div><p class="small mut">Check this code in your M-Pesa messages before confirming.</p><div class="btns"><button class="btn ok" data-sc="${esc(s.id)}" type="button">Confirm</button><button class="btn bad" data-sr="${esc(s.id)}" type="button">Reject</button></div></div>`).join("") : `<div class="card mut">No subscription payments waiting.</div>`;
   return h;
@@ -215,7 +230,8 @@ function vShare() {
 function vSet() {
   const s = H.set;
   return `<form id="sf" novalidate><div class="card"><h2>Money and limits</h2>
-  <div class="grid two"><div><label>Free posts per week</label><input type="number" min="0" id="s_free" value="${s.freePerWeek}"></div><div><label>Minimum payout (KES)</label><input type="number" min="0" id="s_min" value="${s.minPayout}"></div></div></div>
+  <div class="grid two"><div><label>Free posts per week</label><input type="number" min="0" id="s_free" value="${s.freePerWeek}"></div><div><label>Minimum payout (KES)</label><input type="number" min="0" id="s_min" value="${s.minPayout}"></div></div>
+  <div class="grid two"><div><label>Proof opens after (hours)</label><input type="number" min="1" id="s_open" value="${s.statusOpenH || 20}"></div><div><label>Proof closes after (hours)</label><input type="number" min="2" id="s_close" value="${s.statusCloseH || 30}"></div></div><p class="small mut">A status lasts 24 hours. With 20 and 30, a marketer can send proof from hour 20 until hour 30 after posting.</p></div>
   <div class="card"><h2>Pay by views, for each platform</h2><p class="small mut">One level per line as: views, pay. A marketer earns the highest level their views reach. Leave a platform empty to set no pay table for it.</p>${PLATS.filter(p => p[0] !== "other").map(p => `<label>${esc(p[1])}</label><textarea id="t_${p[0]}" style="min-height:110px">${esc(((s.tiers || {})[p[0]] || []).slice().sort((a, b) => a.v - b.v).map(x => x.v + ", " + x.p).join("\n"))}</textarea>`).join("")}
   <p class="small mut">These are starting numbers. Change them any time. New values apply to future approvals.</p></div>
   <div class="card"><h2>Payments and alerts</h2><label>Number people pay subscriptions to</label><input id="s_pay" value="${esc(s.payTo)}"><label>Name shown on that number</label><input id="s_name" value="${esc(s.payName)}"><label>Your WhatsApp for alerts (254…)</label><input id="s_wa" value="${esc(s.waAlert)}"></div>
@@ -374,7 +390,12 @@ function bind() {
   $$("[data-pa]").forEach(b => b.onclick = () => { const id = b.dataset.pa, amt = Math.max(0, Math.round(Number($("#am_" + id).value) || 0)); act(() => upd("hqPosts", id, { status: "approved", amount: amt, decidedAt: Date.now() }), "Approved " + fmt(amt)); });
   $$("[data-pr]").forEach(b => b.onclick = () => { const r = prompt("Reason to show the marketer:", ""); if (r === null) return; act(() => upd("hqPosts", b.dataset.pr, { status: "rejected", reason: r, decidedAt: Date.now() }), "Rejected"); });
   const hs = $("#hs"); if (hs) hs.onclick = () => { H.hist = !H.hist; render(); };
-  $$("[data-pay]").forEach(b => b.onclick = () => { const r = prompt("M-Pesa reference (optional):", ""); if (r === null) return; act(() => upd("hqPayouts", b.dataset.pay, { status: "paid", ref: r, paidAt: Date.now() }), "Marked paid"); });
+  $$("[data-pay]").forEach(b => b.onclick = () => { const id = b.dataset.pay, ref = $("#pc_" + id).value.trim().toUpperCase(), file = $("#ps_" + id).files[0]; if (!ref && !file) { toast("Add the M-Pesa code or a screenshot as proof."); return; }
+    act(async () => { const d = { status: "paid", ref, paidAt: Date.now() }; if (file) d.paidShot = await compressImg(file, 900, false, 380000); await upd("hqPayouts", id, d); }, "Marked paid"); });
+  $$("[data-wall]").forEach(b => b.onclick = () => { const p = byId(H.pays, b.dataset.wall); if (!p) return; act(async () => { await setDoc(doc(db, "hqProof", p.id), { payId: p.id, name: String(p.name || "").split(" ")[0].slice(0, 30), amount: Math.round(p.amount || 0), paidAt: p.paidAt || Date.now(), createdAt: Date.now() }); await upd("hqPayouts", p.id, { onWall: true }); }, "Published to the wall"); });
+  $$("[data-unwall]").forEach(b => b.onclick = () => { const id = b.dataset.unwall; act(async () => { await deleteDoc(doc(db, "hqProof", id)); await upd("hqPayouts", id, { onWall: false }); }, "Removed from the wall"); });
+  $$("[data-rm]").forEach(b => b.onclick = () => { upd("hqPosts", b.dataset.rm, { remindedAt: Date.now() }).then(() => toast("Reminder marked")).catch(() => {}); });
+  $$("[data-lx]").forEach(b => b.onclick = () => { if (!confirm("Cancel this timer? The post will be rejected.")) return; act(() => upd("hqPosts", b.dataset.lx, { status: "rejected", reason: "Timer cancelled", decidedAt: Date.now() }), "Timer cancelled"); });
   $$("[data-sc]").forEach(b => b.onclick = () => {
     const s = byId(H.subs, b.dataset.sc), p = H.set.plans.find(x => x.id === s.plan), m = memOf(s.uid); if (!p || !m) { toast("Plan or person not found"); return; }
     const base = Math.max(Date.now(), m.subUntil || 0);
@@ -390,7 +411,7 @@ function bind() {
     const plans = $$("[data-prow]").map(r => ({ id: $(".pi", r).value, name: $(".pn", r).value.trim() || "Plan", price: Number($(".pp", r).value) || 0, days: Math.max(1, Number($(".pd", r).value) || 1), perWeek: Math.max(1, Number($(".pw", r).value) || 1) }));
     const rules = {}; ORDER.forEach(r => { rules[r] = $("#r_" + r).value.split("\n").map(x => x.trim()).filter(Boolean); });
     const tiers = {}; PLATS.filter(p => p[0] !== "other").forEach(p => { tiers[p[0]] = $("#t_" + p[0]).value.split("\n").map(l => l.split(/[ ,;:]+/).map(Number)).filter(a => a.length >= 2 && a[0] > 0 && a[1] >= 0).map(a => ({ v: a[0], p: a[1] })); });
-    const d = { freePerWeek: Number($("#s_free").value) || 0, tiers, minPayout: Number($("#s_min").value) || 0, payTo: $("#s_pay").value.trim(), payName: $("#s_name").value.trim(), waAlert: $("#s_wa").value.trim().replace(/[^\d]/g, ""), plans, rules };
+    const d = { freePerWeek: Number($("#s_free").value) || 0, tiers, minPayout: Number($("#s_min").value) || 0, statusOpenH: Number($("#s_open").value) || 20, statusCloseH: Number($("#s_close").value) || 30, payTo: $("#s_pay").value.trim(), payName: $("#s_name").value.trim(), waAlert: $("#s_wa").value.trim().replace(/[^\d]/g, ""), plans, rules };
     act(() => setDoc(doc(db, "hqSettings", "main"), d), "Settings saved");
   };
 }
