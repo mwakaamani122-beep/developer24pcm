@@ -228,8 +228,8 @@ function vShare() {
   return `<p class="mut">Send these to people you want to invite. Each link opens the join page with the rules and the sign-in.</p>` + ORDER.map(r => `<div class="card"><h3>${ROLES[r]}</h3><div class="copy">${esc(shareMsg(r))}</div><div class="btns"><button class="btn gold sm" data-cp="${r}" type="button">Copy message</button><a class="btn wa sm" href="https://wa.me/?text=${encodeURIComponent(shareMsg(r))}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn line sm" data-cl="${r}" type="button">Copy link only</button></div></div>`).join("");
 }
 function vSet() { return vSet0() + vGuide(); }
-const GN = 15, pad2 = n => String(n).padStart(2, "0");
-const GTITLES = ["Open the join link", "Read the rules, then continue with Google", "Choose your Gmail", "Check your details", "Agree to the rules and send", "Wait for review", "Come back after approval", "Your dashboard", "Take the campaign", "Post on your status", "Start your timer", "Screenshot your views", "Send your proof", "Get paid", "You are all set"];
+const GN = 16, pad2 = n => String(n).padStart(2, "0");
+const GTITLES = ["Open the join link", "Read the rules, then continue with Google", "Choose your Gmail", "Check your details", "Agree to the rules and send", "Wait for review", "Come back after approval", "Your dashboard", "Take the campaign", "Post on your status", "Start your timer", "Screenshot your views", "Send your proof", "See your earnings", "Request your payout", "You are all set"];
 function guideSlots(role) { const d = H.siteDocs["g_" + role]; return d && Array.isArray(d.slots) ? d.slots : []; }
 function vGuide() {
   const r = H.grole || "marketer", have = guideSlots(r);
