@@ -87,7 +87,7 @@ const fmt = n => "KES " + Math.round(n || 0).toLocaleString("en-KE");
 const DAY = 864e5;
 const ROLES = { marketer: "Marketer", team: "Team member", partner: "Partner", member: "Member" }, ORDER = ["marketer", "team", "partner", "member"];
 const DEF = {
-  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka", freePerWeek: 3, minPayout: 100, statusOpenH: 20, statusCloseH: 30, videos: [],
+  waAlert: "254740185347", payTo: "0740185347", payName: "Amani Mwaka", freePerWeek: 3, minPayout: 100, statusOpenH: 20, statusCloseH: 30, videos: [], showBoard: true, dl: [{ p: "youtube", n: "SaveFrom", u: "https://en1.savefrom.net" }, { p: "facebook", n: "SaveFrom", u: "https://en1.savefrom.net" }, { p: "instagram", n: "SaveFrom", u: "https://en1.savefrom.net" }],
   tiers: { whatsapp: [{ v: 30, p: 10 }, { v: 60, p: 25 }, { v: 100, p: 50 }, { v: 200, p: 100 }], facebook: [{ v: 100, p: 10 }, { v: 300, p: 30 }, { v: 500, p: 60 }, { v: 1000, p: 120 }], tiktok: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 3000, p: 120 }, { v: 5000, p: 200 }], youtube: [{ v: 500, p: 20 }, { v: 1000, p: 50 }, { v: 5000, p: 250 }, { v: 10000, p: 500 }] },
   plans: [{ id: "wk", name: "Weekly", days: 7, perWeek: 7, price: 50 }, { id: "mo", name: "Monthly", days: 30, perWeek: 14, price: 150 }],
   rules: {
@@ -120,7 +120,7 @@ async function load() {
     if (!H.site) { let j = null; try { j = H.siteDocs.main && JSON.parse(H.siteDocs.main.json); } catch (e) { j = null; } H.site = Object.assign(JSON.parse(JSON.stringify(SITE_DEF)), j || {}); H.site.images = Object.assign({}, (j && j.images) || {}); }
     H.mem = mem.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.camps = camps.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     H.posts = posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.subs = subs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.pays = pays.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    const m = st.find(x => x.id === "main"); H.set = mergeSet(m); H.loaded = true;
+    const m = st.find(x => x.id === "main"); H.set = mergeSet(m); H.loaded = true; pushBoard();
   } catch (e) { H.err = "Could not load data. Check that the new rules are published, then reload."; H.loaded = true; }
 }
 const cnt = () => ({ req: H.mem.filter(m => m.status === "pending").length, proof: H.posts.filter(p => p.status === "pending").length, money: H.pays.filter(p => p.status === "requested").length + H.subs.filter(s => s.status === "pending").length });
@@ -160,6 +160,11 @@ function vPpl() {
   }).join("") : `<div class="card mut">No people here yet.</div>`;
   return h;
 }
+function campPics() {
+  if (H.cpicsFor !== H.edit) { H.cpicsFor = H.edit; H.cpics = ((H.edit && H.edit.pics) || []).slice(); }
+  return `<div>${H.cpics.map(k => `<span style="display:inline-block;margin:0 8px 8px 0;text-align:center">${imgSrc("pc_" + k) ? `<img class="prev" style="width:84px;height:84px;object-fit:cover" src="${imgSrc("pc_" + k)}" alt="">` : `<span class="small mut">…</span>`}<br><button class="btn bad sm" data-cprm="${k}" type="button">Remove</button></span>`).join("")}</div>${H.cpics.length < 3 ? `<input type="file" id="cpic" accept="image/*" multiple>` : `<p class="small mut">3 pictures added.</p>`}`;
+}
+function keepForm() { if (!H.edit || !$("#ct")) return; Object.assign(H.edit, { kind: $("#ck").value, audience: $("#ca").value, title: $("#ct").value, desc: $("#cd").value, text: $("#cx").value, media: $("#cm").value, link: $("#cl").value, active: $("#cs").value === "1" }); }
 function vMkt() {
   const e = H.edit; let h = "";
   if (e) {
@@ -169,7 +174,8 @@ function vMkt() {
     <label>Title</label><input id="ct" value="${esc(e.title || "")}">
     <label>Description / instructions</label><textarea id="cd">${esc(e.desc || "")}</textarea>
     <label>Text to post (marketers copy this)</label><textarea id="cx">${esc(e.text || "")}</textarea>
-    <label>Photo or video links, one per line (Google Drive, YouTube, etc.)</label><textarea id="cm">${esc(e.media || "")}</textarea>
+    <label>Pictures marketers can save (up to 3)</label>${campPics()}
+    <label>Video links, one per line (YouTube, Facebook, TikTok, Google Drive)</label><textarea id="cm">${esc(e.media || "")}</textarea>
     <label>App or website link to share</label><input id="cl" type="url" value="${esc(e.link || "")}" placeholder="https://…">
     <label>Status</label><select id="cs"><option value="1" ${e.active !== false ? "selected" : ""}>Active</option><option value="0" ${e.active === false ? "selected" : ""}>Hidden</option></select>
     <div class="btns"><button class="btn gold" type="submit">Save</button><button class="btn line" id="cc" type="button">Cancel</button></div></form>`;
@@ -264,6 +270,8 @@ function vSet0() {
   <div class="card"><h2>Pay by views, for each platform</h2><p class="small mut">One level per line as: views, pay. A marketer earns the highest level their views reach. Leave a platform empty to set no pay table for it.</p>${PLATS.filter(p => p[0] !== "other").map(p => `<label>${esc(p[1])}</label><textarea id="t_${p[0]}" style="min-height:110px">${esc(((s.tiers || {})[p[0]] || []).slice().sort((a, b) => a.v - b.v).map(x => x.v + ", " + x.p).join("\n"))}</textarea>`).join("")}
   <p class="small mut">These are starting numbers. Change them any time. New values apply to future approvals.</p></div>
   <div class="card"><h2>Payments and alerts</h2><label>Number people pay subscriptions to</label><input id="s_pay" value="${esc(s.payTo)}"><label>Name shown on that number</label><input id="s_name" value="${esc(s.payName)}"><label>Your WhatsApp for alerts (254…)</label><input id="s_wa" value="${esc(s.waAlert)}"></div>
+  <div class="card"><h2>Saving videos and leaderboard</h2><p class="small mut">Websites marketers can use to save a video from a link. One per line as: platform | name | link. Platforms: youtube, facebook, instagram. TikTok videos use TikTok's own Save video button, so TikTok needs no line here.</p><textarea id="s_dl" style="min-height:90px" placeholder="youtube | SaveFrom | https://en1.savefrom.net">${esc((s.dl || []).map(x => [x.p, x.n, x.u].join(" | ")).join("\n"))}</textarea>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="s_board" ${s.showBoard !== false ? "checked" : ""} style="width:auto"> Show the "Top marketers this month" board to marketers</label></div>
   <div class="card"><h2>Help videos</h2><p class="small mut">Show your YouTube videos that teach people the steps (how to register, how to post, how to send proof). One per line as: Title | YouTube link | who (all, marketer, team, partner or member). Leave "who" empty for everyone.</p><textarea id="s_vid" style="min-height:120px" placeholder="How to register | https://youtu.be/xxxx | all&#10;How to send proof | https://youtu.be/yyyy | marketer">${esc((s.videos || []).map(v => [v.t, v.u, v.r && v.r !== "all" ? v.r : ""].join(" | ").replace(/ \| $/, "")).join("\n"))}</textarea></div>
   <div class="card"><h2>Subscription plans for marketers</h2><div id="plans">${s.plans.map((p, i) => planRow(p, i)).join("")}</div><div class="btns"><button class="btn line sm" id="addp" type="button">+ Add plan</button></div><p class="small mut">Posts per week is the limit while the plan is active. Days is how long one payment lasts.</p></div>
   <div class="card"><h2>Rules people read before joining</h2><p class="small mut">One rule per line. You can use {free} {rate} {cap} {min} to insert the numbers above.</p>${ORDER.map(r => `<label>${ROLES[r]}</label><textarea id="r_${r}" style="min-height:140px">${esc((s.rules[r] || []).join("\n"))}</textarea>`).join("")}</div>
@@ -396,6 +404,17 @@ function render() {
 }
 
 /* ---------- actions ---------- */
+const shortName = n => { const a = String(n || "Marketer").trim().split(/\s+/); return a.length > 1 ? a[0] + " " + a[a.length - 1][0].toUpperCase() + "." : a[0]; };
+async function pushBoard() {
+  try {
+    const ym = new Date().toISOString().slice(0, 7), rows = {};
+    H.mem.filter(m => m.status === "approved" && m.role === "marketer").forEach(m => { const u = m.uid || m.id; rows[u] = { uid: u, n: shortName(m.name), me: 0, mv: 0, ta: 0 }; });
+    H.posts.filter(p => p.status === "approved").forEach(p => { const r = rows[p.uid]; if (!r) return; r.ta += Number(p.amount) || 0; if (new Date(p.createdAt || 0).toISOString().slice(0, 7) === ym) { r.me += Number(p.amount) || 0; r.mv += Number(p.views) || 0; } });
+    const list = Object.values(rows).filter(r => r.ta > 0).sort((a, b) => b.me - a.me || b.ta - a.ta).slice(0, 50);
+    const sig = JSON.stringify([ym, list]); if (sig === H.boardSig) return; H.boardSig = sig;
+    await setDoc(doc(db, "hqBoard", "main"), { month: ym, rows: list, updatedAt: Date.now() });
+  } catch (e) { /* the board is optional */ }
+}
 async function act(fn, ok) { try { await fn(); if (ok) toast(ok); await load(); render(); } catch (e) { toast("Failed. Check your internet and the rules."); } }
 const upd = (c, id, d) => updateDoc(doc(db, c, id), d);
 function bind() {
@@ -411,9 +430,11 @@ function bind() {
   $$("[data-tc]").forEach(b => b.onclick = () => { const c = byId(H.camps, b.dataset.tc); act(() => upd("hqCampaigns", c.id, { active: c.active === false }), "Updated"); });
   $$("[data-dc]").forEach(b => b.onclick = () => { if (confirm("Delete this post?")) act(() => deleteDoc(doc(db, "hqCampaigns", b.dataset.dc)), "Deleted"); });
   const cc = $("#cc"); if (cc) cc.onclick = () => { H.edit = null; render(); };
+  $$("[data-cprm]").forEach(b => b.onclick = () => { keepForm(); H.cpics = H.cpics.filter(k => k !== b.dataset.cprm); render(); });
+  const cpic = $("#cpic"); if (cpic) cpic.onchange = async () => { keepForm(); const files = Array.from(cpic.files).slice(0, 3 - H.cpics.length); let n = 0; for (const f of files) { try { toast("Saving picture…"); const k = Math.random().toString(36).slice(2, 8); await putImage("pc_" + k, f, 900, false, 180000); H.cpics.push(k); n++; } catch (e) { /* skip */ } } toast(n ? "Picture added. Press Save to keep it." : "Could not use that picture."); render(); };
   const cf = $("#cf"); if (cf) cf.onsubmit = e => {
     e.preventDefault(); const t = $("#ct").value.trim(); if (!t) { toast("Add a title"); return; }
-    const d = { kind: $("#ck").value, audience: $("#ca").value, title: t, desc: $("#cd").value.trim(), text: $("#cx").value.trim(), media: $("#cm").value.trim(), link: $("#cl").value.trim(), active: $("#cs").value === "1", updatedAt: Date.now() };
+    const d = { kind: $("#ck").value, audience: $("#ca").value, title: t, desc: $("#cd").value.trim(), text: $("#cx").value.trim(), media: $("#cm").value.trim(), link: $("#cl").value.trim(), pics: (H.cpics || []).slice(0, 3), active: $("#cs").value === "1", updatedAt: Date.now() };
     const id = H.edit.id; H.edit = null;
     act(() => id ? upd("hqCampaigns", id, d) : addDoc(collection(db, "hqCampaigns"), Object.assign(d, { createdAt: Date.now() })), "Saved");
   };
@@ -441,7 +462,7 @@ function bind() {
     const plans = $$("[data-prow]").map(r => ({ id: $(".pi", r).value, name: $(".pn", r).value.trim() || "Plan", price: Number($(".pp", r).value) || 0, days: Math.max(1, Number($(".pd", r).value) || 1), perWeek: Math.max(1, Number($(".pw", r).value) || 1) }));
     const rules = {}; ORDER.forEach(r => { rules[r] = $("#r_" + r).value.split("\n").map(x => x.trim()).filter(Boolean); });
     const tiers = {}; PLATS.filter(p => p[0] !== "other").forEach(p => { tiers[p[0]] = $("#t_" + p[0]).value.split("\n").map(l => l.split(/[ ,;:]+/).map(Number)).filter(a => a.length >= 2 && a[0] > 0 && a[1] >= 0).map(a => ({ v: a[0], p: a[1] })); });
-    const d = { freePerWeek: Number($("#s_free").value) || 0, tiers, minPayout: Number($("#s_min").value) || 0, statusOpenH: Number($("#s_open").value) || 20, statusCloseH: Number($("#s_close").value) || 30, payTo: $("#s_pay").value.trim(), payName: $("#s_name").value.trim(), waAlert: $("#s_wa").value.trim().replace(/[^\d]/g, ""), plans, rules, videos: ($("#s_vid").value || "").split("\n").map(l => l.split("|").map(x => x.trim())).filter(a => a[1] && /^https?:\/\//i.test(a[1])).map(a => ({ t: a[0] || "Watch", u: a[1], r: ["marketer", "team", "partner", "member"].includes(a[2]) ? a[2] : "all" })) };
+    const d = { freePerWeek: Number($("#s_free").value) || 0, tiers, minPayout: Number($("#s_min").value) || 0, statusOpenH: Number($("#s_open").value) || 20, statusCloseH: Number($("#s_close").value) || 30, payTo: $("#s_pay").value.trim(), payName: $("#s_name").value.trim(), waAlert: $("#s_wa").value.trim().replace(/[^\d]/g, ""), plans, rules, showBoard: $("#s_board").checked, dl: ($("#s_dl").value || "").split("\n").map(l => l.split("|").map(x => x.trim())).filter(a => ["youtube", "facebook", "instagram"].includes((a[0] || "").toLowerCase()) && /^https?:\/\//i.test(a[2] || "")).map(a => ({ p: a[0].toLowerCase(), n: a[1] || "Download site", u: a[2] })), videos: ($("#s_vid").value || "").split("\n").map(l => l.split("|").map(x => x.trim())).filter(a => a[1] && /^https?:\/\//i.test(a[1])).map(a => ({ t: a[0] || "Watch", u: a[1], r: ["marketer", "team", "partner", "member"].includes(a[2]) ? a[2] : "all" })) };
     act(() => setDoc(doc(db, "hqSettings", "main"), d), "Settings saved");
   };
 }
