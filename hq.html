@@ -227,7 +227,36 @@ function shareMsg(r) {
 function vShare() {
   return `<p class="mut">Send these to people you want to invite. Each link opens the join page with the rules and the sign-in.</p>` + ORDER.map(r => `<div class="card"><h3>${ROLES[r]}</h3><div class="copy">${esc(shareMsg(r))}</div><div class="btns"><button class="btn gold sm" data-cp="${r}" type="button">Copy message</button><a class="btn wa sm" href="https://wa.me/?text=${encodeURIComponent(shareMsg(r))}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn line sm" data-cl="${r}" type="button">Copy link only</button></div></div>`).join("");
 }
-function vSet() {
+function vSet() { return vSet0() + vGuide(); }
+const GN = 15, pad2 = n => String(n).padStart(2, "0");
+const GTITLES = ["Open the join link", "Read the rules, then continue with Google", "Choose your Gmail", "Check your details", "Agree to the rules and send", "Wait for review", "Come back after approval", "Your dashboard", "Take the campaign", "Post on your status", "Start your timer", "Screenshot your views", "Send your proof", "Get paid", "You are all set"];
+function guideSlots(role) { const d = H.siteDocs["g_" + role]; return d && Array.isArray(d.slots) ? d.slots : []; }
+function vGuide() {
+  const r = H.grole || "marketer", have = guideSlots(r);
+  return `<div class="card" id="gcard"><h2>Tutorial pictures</h2><p class="small mut">These pictures show on the join page for the chosen role, with the steps written under each one in the person's language. Pictures save at once.</p>
+  <label for="grole">Role</label><select id="grole">${ORDER.map(x => `<option value="${x}" ${x === r ? "selected" : ""}>${ROLES[x]}</option>`).join("")}</select>
+  <label for="gmulti" style="margin-top:12px">Add many pictures at once</label><input type="file" id="gmulti" accept="image/*" multiple><p class="small mut">They fill the empty numbers below, in file name order. You can fix any one picture below.</p>
+  <div style="margin-top:10px">${Array.from({ length: GN }, (_, i) => { const nn = pad2(i + 1), ok = have.includes(nn) && imgSrc("g_" + r + "_" + nn); return `<div class="card" style="background:var(--bg);display:flex;gap:12px;align-items:center"><div style="flex:none;width:64px">${ok ? `<img class="prev" style="width:64px;max-height:110px;object-fit:cover" src="${ok}" alt="">` : `<div class="small mut" style="width:64px;height:60px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center">${i + 1}</div>`}</div><div style="min-width:0;flex:1"><b>${i + 1}. ${r === "marketer" ? esc(GTITLES[i]) : "Step " + (i + 1)}</b><br><input type="file" accept="image/*" data-gimg="${nn}">${ok ? ` <button class="btn bad sm" data-grm="${nn}" type="button" style="margin-top:6px">Remove</button>` : ""}</div></div>`; }).join("")}</div></div>`;
+}
+async function guideSave(role, nn, file) {
+  await putImage("g_" + role + "_" + nn, file, 800, false, 150000);
+  const slots = Array.from(new Set(guideSlots(role).concat([nn]))).sort();
+  await setDoc(doc(db, "hqSite", "g_" + role), { slots, updatedAt: Date.now() }); H.siteDocs["g_" + role] = { id: "g_" + role, slots };
+}
+function guideBind() {
+  const r = H.grole || "marketer", sel = $("#grole"); if (!sel) return;
+  sel.onchange = () => { H.grole = sel.value; render(); };
+  $$("[data-gimg]").forEach(i => i.onchange = async () => { const f = i.files[0]; if (!f) return; try { toast("Saving…"); await guideSave(r, i.dataset.gimg, f); toast("Picture saved"); render(); } catch (e) { toast("Could not use that picture. Try another one."); } });
+  $$("[data-grm]").forEach(b => b.onclick = async () => { const nn = b.dataset.grm; try { const slots = guideSlots(r).filter(x => x !== nn); await setDoc(doc(db, "hqSite", "g_" + r), { slots, updatedAt: Date.now() }); await setDoc(doc(db, "hqSite", "img_g_" + r + "_" + nn), { data: "", updatedAt: Date.now() }); H.siteDocs["g_" + r] = { id: "g_" + r, slots }; H.siteDocs["img_g_" + r + "_" + nn] = { id: "img_g_" + r + "_" + nn, data: "" }; toast("Removed"); render(); } catch (e) { toast("Failed"); } });
+  const mu = $("#gmulti"); if (mu) mu.onchange = async () => {
+    const files = Array.from(mu.files).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); if (!files.length) return;
+    const have = guideSlots(r).filter(n => imgSrc("g_" + r + "_" + n)), empty = Array.from({ length: GN }, (_, i) => pad2(i + 1)).filter(n => !have.includes(n)); let ok = 0;
+    for (let k = 0; k < files.length && k < empty.length; k++) { try { toast("Saving " + (k + 1) + " of " + files.length + "…"); await guideSave(r, empty[k], files[k]); ok++; } catch (e) { /* skip this one */ } }
+    toast(ok + " picture" + (ok === 1 ? "" : "s") + " saved" + (ok < files.length ? ". Some could not be used." : "")); render();
+  };
+}
+
+function vSet0() {
   const s = H.set;
   return `<form id="sf" novalidate><div class="card"><h2>Money and limits</h2>
   <div class="grid two"><div><label>Free posts per week</label><input type="number" min="0" id="s_free" value="${s.freePerWeek}"></div><div><label>Minimum payout (KES)</label><input type="number" min="0" id="s_min" value="${s.minPayout}"></div></div>
@@ -406,7 +435,7 @@ function bind() {
   $$("[data-cp]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(shareMsg(b.dataset.cp)); toast("Copied"); } catch (e) { toast("Press and hold to copy"); } });
   $$("[data-cl]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(joinLink(b.dataset.cl)); toast("Link copied"); } catch (e) { toast("Press and hold to copy"); } });
   const addp = $("#addp"); if (addp) addp.onclick = () => { $("#plans").insertAdjacentHTML("beforeend", planRow({ id: "p" + Date.now().toString(36), name: "New plan", price: 100, days: 30, perWeek: 10 }, 99)); bindPlans(); };
-  bindPlans();
+  bindPlans(); guideBind();
   const sf = $("#sf"); if (sf) sf.onsubmit = e => {
     e.preventDefault();
     const plans = $$("[data-prow]").map(r => ({ id: $(".pi", r).value, name: $(".pn", r).value.trim() || "Plan", price: Number($(".pp", r).value) || 0, days: Math.max(1, Number($(".pd", r).value) || 1), perWeek: Math.max(1, Number($(".pw", r).value) || 1) }));
