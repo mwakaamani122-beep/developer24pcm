@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>24PCM HQ</title>
 <meta name="theme-color" content="#0b1f4b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4b'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='800' font-size='24' text-anchor='middle' fill='%23e3b94a'%3E24%3C/text%3E%3C/svg%3E">
 <style>
 :root{--navy:#0b1f4b;--navy2:#10306b;--blue:#1d4ed8;--blue-soft:#e8efff;--gold:#c9a227;--gold2:#e3b94a;--ink:#0f1b33;--mut:#51607d;--line:#dde4f0;--bg:#f5f7fb;--ok:#0a7d4b;--bad:#b42318;--r:16px}
@@ -120,6 +121,7 @@ async function load() {
     if (!H.site) { let j = null; try { j = H.siteDocs.main && JSON.parse(H.siteDocs.main.json); } catch (e) { j = null; } H.site = Object.assign(JSON.parse(JSON.stringify(SITE_DEF)), j || {}); H.site.images = Object.assign({}, (j && j.images) || {}); }
     H.mem = mem.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.camps = camps.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     H.posts = posts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.subs = subs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); H.pays = pays.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    try { H.clicks = (await getDocs(collection(db, "hqClicks"))).docs.map(d => d.data()); } catch (e) { H.clicks = []; }
     const m = st.find(x => x.id === "main"); H.set = mergeSet(m); H.loaded = true; pushBoard();
   } catch (e) { H.err = "Could not load data. Check that the new rules are published, then reload."; H.loaded = true; }
 }
@@ -151,7 +153,7 @@ function vPpl() {
   h += list.length ? list.map(m => {
     const open = H.open === m.id, sub = m.subUntil > Date.now(), mine = H.posts.filter(p => p.uid === m.uid);
     return `<div class="card"><div class="head"><div><h3>${esc(m.name)}</h3><span class="pill p-${m.status === "approved" ? "approved" : m.status === "rejected" || m.status === "suspended" ? "rejected" : "pending"}">${esc(m.status)}</span> <span class="pill p-pending">${esc(ROLES[m.role] || m.role)}</span></div><button class="btn line sm" data-open="${esc(m.id)}" type="button">${open ? "Close" : "Open"}</button></div>
-    <div class="kv">${esc(m.phone)} · ${esc(m.email)}${m.role === "marketer" ? ` · ${mine.filter(p => p.status === "approved").length} approved posts${sub ? " · plan " + esc(m.plan) : ""}` : ""}</div>
+    <div class="kv">${esc(m.phone)} · ${esc(m.email)}${m.role === "marketer" ? ` · ${mine.filter(p => p.status === "approved").length} approved posts · ${clk(m.uid).v} link visitors${sub ? " · plan " + esc(m.plan) : ""}` : ""}</div>
     ${open ? `<label>Role</label><select id="er_${esc(m.id)}">${ORDER.map(r => `<option value="${r}" ${r === m.role ? "selected" : ""}>${ROLES[r]}</option>`).join("")}</select>
       <label>Status</label><select id="es_${esc(m.id)}">${["approved", "suspended", "rejected"].map(s => `<option ${s === m.status ? "selected" : ""}>${s}</option>`).join("")}</select>
       <label>Private note (the person can see it if rejected or suspended)</label><textarea id="en_${esc(m.id)}">${esc(m.note || "")}</textarea>
@@ -165,7 +167,91 @@ function campPics() {
   return `<div>${H.cpics.map(k => `<span style="display:inline-block;margin:0 8px 8px 0;text-align:center">${imgSrc("pc_" + k) ? `<img class="prev" style="width:84px;height:84px;object-fit:cover" src="${imgSrc("pc_" + k)}" alt="">` : `<span class="small mut">…</span>`}<br><button class="btn bad sm" data-cprm="${k}" type="button">Remove</button></span>`).join("")}</div>${H.cpics.length < 3 ? `<input type="file" id="cpic" accept="image/*" multiple>` : `<p class="small mut">3 pictures added.</p>`}`;
 }
 function keepForm() { if (!H.edit || !$("#ct")) return; Object.assign(H.edit, { kind: $("#ck").value, audience: $("#ca").value, title: $("#ct").value, desc: $("#cd").value, text: $("#cx").value, media: $("#cm").value, link: $("#cl").value, active: $("#cs").value === "1" }); }
+/* ---------- Poster maker ---------- */
+const PM0 = () => ({ name: "", tag: "Money and everyday tools on your phone. No download needed.", badge: "100% FREE TO TRY", head: "Open it FREE now", l1: "Free for 2 opens a day.", l2: "Day KES 5  ·  Week KES 20  ·  Month KES 60", l3: "Scan the code, or use the link in my post.", link: "", icon: null, shots: [0, 1, 2, 3, 4, 5].map(() => ({ img: null, t1: "", t2: "", top: 16, h: 36 })) });
+function vPoster() {
+  if (H.pmFor !== H.edit || !H.pm) { H.pmFor = H.edit; H.pm = PM0(); H.pm.name = (H.edit && H.edit.title) || ""; H.pm.link = (H.edit && H.edit.link) || ""; }
+  const P = H.pm, F = (k, lab, ph, ml) => `<label>${lab}</label><input data-pmf="${k}" maxlength="${ml || 90}" value="${esc(P[k])}" placeholder="${esc(ph || "")}">`;
+  return `<div class="card"><h2>Poster maker</h2><p class="mut small">Add up to 6 screenshots of the app, a short caption under each, and the poster is made for you at 1080 × 1920, the size of a WhatsApp status. For each screen, slide Start from the top to skip the clock and the Chrome bar, and slide How much of the screen to show to zoom in on the part that matters.</p>
+  ${F("name", "App name", "Daily Tools Kenya", 40)}${F("tag", "One line under the name", "", 90)}
+  <label>App icon (optional)</label><input type="file" id="pm_icon" accept="image/*">
+  ${F("badge", "Badge at the top right", "100% FREE TO TRY", 24)}
+  <h3 style="margin-top:14px">Screens</h3>
+  ${P.shots.map((s, i) => `<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><b>Screen ${i + 1}</b>
+    <input type="file" accept="image/*" data-pms="${i}">
+    <input data-pm1="${i}" maxlength="30" placeholder="Short caption, for example: See the fee at once" value="${esc(s.t1)}">
+    <input data-pm2="${i}" maxlength="50" placeholder="One line that explains it" value="${esc(s.t2)}">
+    <label>Start from the top: <b id="pmv_t${i}">${s.top}</b>% down</label><input type="range" min="0" max="90" data-pmt="${i}" value="${s.top}">
+    <label>How much of the screen to show: <b id="pmv_b${i}">${s.h}</b>%</label><input type="range" min="15" max="100" data-pmh="${i}" value="${s.h}"></div>`).join("")}
+  <h3 style="margin-top:14px">Bottom box</h3>
+  ${F("head", "Big line", "", 24)}${F("l1", "Gold line", "", 40)}${F("l2", "White line (prices)", "", 60)}${F("l3", "Small line", "", 60)}
+  <label>App link (becomes the QR code)</label><input data-pmf="link" type="url" value="${esc(P.link)}" placeholder="https://…">
+  <h3 style="margin-top:14px">Preview</h3><canvas id="pmc" style="width:100%;max-width:360px;border-radius:12px;border:1px solid var(--line);display:block"></canvas>
+  <div class="btns" style="margin-top:12px"><button class="btn gold" id="pm_add" type="button">Add poster to this post</button><button class="btn line" id="pm_tx" type="button">Write the post text</button><button class="btn line" id="pm_dl" type="button">Download JPG</button><button class="btn line" id="pm_bk" type="button">Back to the post</button></div><p class="small mut" id="pm_msg"></p></div>`;
+}
+function pmQR() { return window.qrcode ? Promise.resolve() : new Promise(res => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"; s.onload = res; s.onerror = res; document.head.appendChild(s); }); }
+async function pmDraw() {
+  const P = H.pm, cv = $("#pmc"); if (!P || !cv) return;
+  try { await Promise.all([document.fonts.load("700 40px Poppins"), document.fonts.load("500 22px Poppins")]); } catch (e) { /* fallback font */ }
+  if (P.link) await pmQR();
+  const W = 1080, HH = 1920; cv.width = W; cv.height = HH; const x = cv.getContext("2d");
+  const NAVY = "#0b1f4d", GOLD = "#d4a72c", BG = "#e9eef8", SUB = "#3c4b6e", FNT = (w, s) => `${w} ${s}px Poppins, "Segoe UI", system-ui, sans-serif`;
+  const rr = (a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+  const T = (t, a, b, f, col, al) => { x.font = f; x.fillStyle = col; x.textAlign = al || "left"; x.textBaseline = "middle"; x.fillText(t, a, b); };
+  x.fillStyle = BG; x.fillRect(0, 0, W, HH);
+  x.fillStyle = NAVY; x.fillRect(0, 0, W, 100);
+  rr(26, 16, 74, 68, 14); x.fillStyle = GOLD; x.fill(); T("24", 63, 52, FNT(700, 40), NAVY, "center");
+  T("Developer ", 118, 52, FNT(700, 40), "#fff"); x.font = FNT(700, 40); T("24PCM", 118 + x.measureText("Developer ").width, 52, FNT(700, 40), GOLD);
+  if (P.badge) { rr(820, 26, 234, 48, 24); x.fillStyle = GOLD; x.fill(); T(P.badge.toUpperCase(), 937, 52, FNT(700, 20), NAVY, "center"); }
+  if (P.icon) { x.save(); rr(40, 124, 108, 108, 24); x.clip(); x.drawImage(P.icon, 0, 0, P.icon.width, P.icon.height, 40, 124, 108, 108); x.restore(); }
+  else { rr(40, 124, 108, 108, 24); x.fillStyle = NAVY; x.fill(); T((P.name || "A").trim().charAt(0).toUpperCase(), 94, 180, FNT(700, 60), GOLD, "center"); }
+  let nm = P.name || "Your app name", fs = 58; x.font = FNT(700, fs); while (x.measureText(nm).width > 880 && fs > 30) { fs -= 2; x.font = FNT(700, fs); }
+  T(nm, 172, 150, FNT(700, fs), NAVY); let tg = P.tag || "", ts = 23; x.font = FNT(500, ts); while (x.measureText(tg).width > 880 && ts > 14) { ts--; x.font = FNT(500, ts); } T(tg, 172, 205, FNT(500, ts), SUB);
+  const used = P.shots.filter(s => s.img), CW = 462, CH = 340, GX = (W - 2 * CW) / 3, TOP = 285, RH = 466, FY = TOP + 3 * RH - 6, rows = Math.max(1, Math.ceil(used.length / 2)), gt = TOP + (3 - rows) * RH / 2;
+  const wrap = (t, mw, f) => { x.font = f; const o = []; let c = ""; t.split(/\s+/).filter(Boolean).forEach(w => { if (x.measureText((c + " " + w).trim()).width <= mw) c = (c + " " + w).trim(); else { o.push(c); c = w; } }); if (c) o.push(c); return o; };
+  used.forEach((s, i) => {
+    const alone = used.length % 2 === 1 && i === used.length - 1, col = alone ? 0.5 : i % 2, row = Math.floor(i / 2), x0 = GX + col * (CW + GX), y0 = gt + row * RH, im = s.img;
+    const sy = Math.min(im.height - 40, Math.round(im.height * s.top / 100)), sh = Math.max(40, Math.min(im.height - sy, Math.round(im.height * s.h / 100)));
+    const px = document.createElement("canvas"); px.width = 1; px.height = 1; const pc = px.getContext("2d"); pc.drawImage(im, 4, sy + 4, 1, 1, 0, 0, 1, 1); const d = pc.getImageData(0, 0, 1, 1).data, bg = `rgb(${d[0]},${d[1]},${d[2]})`;
+    rr(x0 - 8, y0 - 8, CW + 16, CH + 16, 30); x.fillStyle = NAVY; x.fill();
+    x.save(); rr(x0, y0, CW, CH, 24); x.clip(); x.fillStyle = bg; x.fillRect(x0, y0, CW, CH);
+    const k = Math.min(CW / im.width, CH / sh), dw = im.width * k, dh = sh * k; x.drawImage(im, 0, sy, im.width, sh, x0 + (CW - dw) / 2, y0, dw, dh); x.restore();
+    x.beginPath(); x.arc(x0 + 12, y0 - 14, 28, 0, 7); x.fillStyle = GOLD; x.fill(); x.lineWidth = 4; x.strokeStyle = BG; x.stroke(); T(String(i + 1), x0 + 12, y0 - 13, FNT(700, 30), NAVY, "center");
+    let f1 = 27; x.font = FNT(700, f1); while (x.measureText(s.t1).width > CW && f1 > 16) { f1--; x.font = FNT(700, f1); } T(s.t1, x0, y0 + CH + 32, FNT(700, f1), NAVY);
+    wrap(s.t2, CW, FNT(500, 21)).slice(0, 2).forEach((l, j) => T(l, x0, y0 + CH + 66 + j * 28, FNT(500, 21), SUB));
+  });
+  rr(24, FY, W - 48, HH - 22 - FY, 34); x.fillStyle = NAVY; x.fill(); x.lineWidth = 5; x.strokeStyle = GOLD; x.stroke();
+  T(P.head, 58, FY + 46, FNT(700, 42), "#fff"); T(P.l1, 58, FY + 96, FNT(500, 26), GOLD); T(P.l2, 58, FY + 132, FNT(500, 22), "#fff"); T(P.l3, 58, FY + 170, FNT(500, 21), "#bec8e1");
+  if (P.link && window.qrcode) { try { const q = qrcode(0, "M"); q.addData(P.link); q.make(); const n = q.getModuleCount(), cell = Math.max(2, Math.floor(168 / (n + 2))), S = cell * (n + 2), qx = W - 24 - 24 - S - 8, qy = FY + Math.round((HH - 22 - FY - S) / 2);
+    rr(qx - 8, qy - 8, S + 16, S + 16, 14); x.fillStyle = "#fff"; x.fill(); x.fillStyle = NAVY; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + (c + 1) * cell, qy + (r + 1) * cell, cell, cell); } catch (e) { /* no QR */ } }
+}
+function pmLoad(file, cb) { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { cb(im); pmDraw(); }; im.onerror = () => { $("#pm_msg").textContent = "That picture could not be opened."; }; im.src = u; }
+function pmBlob() { return new Promise(res => $("#pmc").toBlob(res, "image/jpeg", .8)); }
+function pmBind() {
+  const P = H.pm; pmDraw();
+  $$("[data-pmf]").forEach(i => i.oninput = () => { P[i.dataset.pmf] = i.value; pmDraw(); });
+  $$("[data-pm1]").forEach(i => i.oninput = () => { P.shots[+i.dataset.pm1].t1 = i.value; pmDraw(); });
+  $$("[data-pm2]").forEach(i => i.oninput = () => { P.shots[+i.dataset.pm2].t2 = i.value; pmDraw(); });
+  $$("[data-pmt]").forEach(i => i.oninput = () => { P.shots[+i.dataset.pmt].top = +i.value; $("#pmv_t" + i.dataset.pmt).textContent = i.value; pmDraw(); });
+  $$("[data-pmh]").forEach(i => i.oninput = () => { P.shots[+i.dataset.pmh].h = +i.value; $("#pmv_b" + i.dataset.pmh).textContent = i.value; pmDraw(); });
+  $$("[data-pms]").forEach(i => i.onchange = () => { const f = i.files[0]; if (f) pmLoad(f, im => { P.shots[+i.dataset.pms].img = im; }); });
+  $("#pm_icon").onchange = e => { const f = e.target.files[0]; if (f) pmLoad(f, im => { P.icon = im; }); };
+  $("#pm_bk").onclick = () => { H.pmOpen = false; render(); };
+  $("#pm_dl").onclick = async () => { await pmDraw(); const b = await pmBlob(), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = (P.name || "poster").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-poster.jpg"; a.click(); };
+  $("#pm_tx").onclick = () => {
+    const L = P.shots.filter(s => s.img && s.t1).map(s => "✅ " + s.t1);
+    const t = "🎁 FREE app for you! Open " + (P.name || "this app") + " on your phone now:\n\n" + L.join("\n") + (L.length ? "\n\n" : "") + (P.l1 ? P.l1 + " " : "") + "No download needed." + (P.link ? "\n👉 " + P.link : "");
+    Object.assign(H.edit, { text: t }); if (!H.edit.link && P.link) H.edit.link = P.link; if (!H.edit.title && P.name) H.edit.title = P.name; H.pmOpen = false; render(); toast("Post text written. Check it, then press Save.");
+  };
+  $("#pm_add").onclick = async () => {
+    if (!P.shots.some(s => s.img)) { $("#pm_msg").textContent = "Add at least one screenshot first."; return; }
+    if ((H.cpics || []).length >= 3) { $("#pm_msg").textContent = "This post already has 3 pictures. Remove one first."; return; }
+    try { $("#pm_msg").textContent = "Saving the poster…"; await pmDraw(); const b = await pmBlob(), f = new File([b], "poster.jpg", { type: "image/jpeg" }), k = Math.random().toString(36).slice(2, 8); await putImage("pc_" + k, f, 1920, false, 400000); H.cpics.push(k); H.pmOpen = false; render(); toast("Poster added. Press Save to keep it."); }
+    catch (e) { $("#pm_msg").textContent = "Could not save the poster. Try fewer screens or Download it instead."; }
+  };
+}
 function vMkt() {
+  if (H.pmOpen && H.edit) return vPoster();
   const e = H.edit; let h = "";
   if (e) {
     h += `<form class="card" id="cf" novalidate><h2>${e.id ? "Edit" : "New"} post</h2>
@@ -175,6 +261,7 @@ function vMkt() {
     <label>Description / instructions</label><textarea id="cd">${esc(e.desc || "")}</textarea>
     <label>Text to post (marketers copy this)</label><textarea id="cx">${esc(e.text || "")}</textarea>
     <label>Pictures marketers can save (up to 3)</label>${campPics()}
+    <div style="margin:6px 0 10px"><button class="btn line" id="pmo" type="button">🖼 Make a poster from screenshots</button></div>
     <label>Video links, one per line (YouTube, Facebook, TikTok, Google Drive)</label><textarea id="cm">${esc(e.media || "")}</textarea>
     <label>App or website link to share</label><input id="cl" type="url" value="${esc(e.link || "")}" placeholder="https://…">
     <label>Status</label><select id="cs"><option value="1" ${e.active !== false ? "selected" : ""}>Active</option><option value="0" ${e.active === false ? "selected" : ""}>Hidden</option></select>
@@ -195,6 +282,11 @@ function liveRow(p) {
     <p class="small">${st}${p.remindedAt ? " · reminded " + new Date(p.remindedAt).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" }) : ""}</p>
     <div class="btns"><a class="btn wa" data-rm="${esc(p.id)}" href="${esc(waTo(p.phone, msg))}" target="_blank" rel="noopener">Remind on WhatsApp</a><button class="btn bad sm" data-lx="${esc(p.id)}" type="button">Cancel this timer</button></div></div>`;
 }
+function clk(uid, since) {
+  const ms = x => (x && x.seconds ? x.seconds * 1000 : 0), L = (H.clicks || []).filter(x => x.ref === uid);
+  return { v: L.length, o: L.reduce((a, x) => a + (Number(x.opens) || 0), 0), s: since ? L.filter(x => ms(x.last) >= since).length : 0 };
+}
+const clkLine = (uid, since) => { const c = clk(uid, since); return `<p class="small mut">Link visitors: <b>${c.v}</b> in total (${c.o} opens)${since ? ` · <b>${c.s}</b> opened after the post time` : ""}. Compare with the views they claim.</p>`; };
 function vProof() {
   const live = H.posts.filter(p => p.status === "live").sort((a, b) => (a.postedAt || a.createdAt) - (b.postedAt || b.createdAt));
   const pend = H.posts.filter(p => p.status === "pending"), done = H.posts.filter(p => p.status !== "pending" && p.status !== "live").slice(0, 25);
@@ -203,7 +295,7 @@ function vProof() {
   h += pend.length ? pend.map(p => { const wk = H.posts.filter(x => x.uid === p.uid && x.week === p.week && x.status !== "rejected").length, shot = /^data:image\/jpeg;base64,/.test(p.shot || "") ? p.shot : "", lk = safeUrl(p.link);
     return `<div class="card"><div class="head"><div><h3>${esc(p.name)}</h3><span class="mut small">${esc(p.campTitle || "Own post")} · ${esc(p.platformLabel || platLabel(p.platform))}</span></div><span class="mut small">${new Date(p.createdAt).toLocaleString("en-KE")}</span></div>
     <p><b>${Number(p.views || 0).toLocaleString()}</b> views claimed = <b>${fmt(suggest(p))}</b> by the pay table · week ${esc(p.week)} (${wk} post${wk === 1 ? "" : "s"} this week)</p>${p.postedAt ? `<p class="small mut">Posted ${new Date(p.postedAt).toLocaleString("en-KE")} · proof sent ${new Date(p.submittedAt || p.createdAt).toLocaleString("en-KE")} (${Math.round(((p.submittedAt || p.createdAt) - p.postedAt) / 36e5)}h after posting)</p>` : ""}${lk ? `<p class="small"><a href="${esc(lk)}" target="_blank" rel="noopener">Open the post</a></p>` : ""}${p.note ? `<p class="small mut">Note: ${esc(p.note)}</p>` : ""}${shot ? `<img class="shot" src="${shot}" alt="Screenshot">` : `<p class="small mut">No screenshot</p>`}
-    <label>Pay amount (KES)</label><input type="number" min="0" id="am_${esc(p.id)}" value="${suggest(p)}"><p class="small mut">Suggested from the pay table for ${esc(p.platformLabel || platLabel(p.platform))}. You can change it.</p>
+    ${clkLine(p.uid, p.postedAt)}<label>Pay amount (KES)</label><input type="number" min="0" id="am_${esc(p.id)}" value="${suggest(p)}"><p class="small mut">Suggested from the pay table for ${esc(p.platformLabel || platLabel(p.platform))}. You can change it.</p>
     <div class="btns"><button class="btn ok" data-pa="${esc(p.id)}" type="button">Approve</button><button class="btn bad" data-pr="${esc(p.id)}" type="button">Reject</button></div></div>`; }).join("") : `<div class="card mut">Nothing waiting.</div>`;
   h += `<div class="btns" style="margin:0 0 10px"><button class="btn line sm" id="hs" type="button">${H.hist ? "Hide" : "Show"} recent decisions</button></div>`;
   if (H.hist) h += done.map(p => `<div class="card"><div class="head"><b>${esc(p.name)} · ${esc(p.campTitle || "Own post")}</b><span class="pill p-${p.status === "approved" ? "approved" : "rejected"}">${esc(p.status)}</span></div><div class="kv">${Number(p.views || 0).toLocaleString()} views${p.status === "approved" ? " · paid value " + fmt(p.amount) : ""}${p.reason ? " · " + esc(p.reason) : ""}</div></div>`).join("");
@@ -418,6 +510,8 @@ async function pushBoard() {
 async function act(fn, ok) { try { await fn(); if (ok) toast(ok); await load(); render(); } catch (e) { toast("Failed. Check your internet and the rules."); } }
 const upd = (c, id, d) => updateDoc(doc(db, c, id), d);
 function bind() {
+  const pmo = $("#pmo"); if (pmo) pmo.onclick = () => { keepForm(); H.pmOpen = true; render(); };
+  if ($("#pmc")) pmBind();
   $$("[data-approve]").forEach(b => b.onclick = () => { const id = b.dataset.approve, role = $(`[data-ar="${id}"]`).value, m = byId(H.mem, id); act(() => upd("hqMembers", id, { status: "approved", role, approvedAt: Date.now() }), "Approved").then(() => { if (m && confirm("Approved. Send the person a WhatsApp welcome now?")) window.open(waTo(m.phone, `Hello ${m.name}, welcome to Developer 24PCM as ${ROLES[role]}! Your request is approved. Open ${joinBase()} and sign in with the same Google account to start.`), "_blank"); }); });
   $$("[data-reject]").forEach(b => b.onclick = () => { const r = prompt("Reason to show the person (optional):", ""); if (r === null) return; act(() => upd("hqMembers", b.dataset.reject, { status: "rejected", note: r }), "Rejected"); });
   $$("[data-pf]").forEach(b => b.onclick = () => { H.pf = b.dataset.pf; render(); });
