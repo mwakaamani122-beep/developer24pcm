@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1f4b">
+<title>24PCM Command Center</title>
+<link rel="manifest" href="command.webmanifest">
+<style>
+:root{--navy:#0b1f4b;--navy2:#10306b;--gold:#c9a227;--gold2:#e3b94a;--bg:#000;--card:#0b0b0d;--card2:#141418;--line:#24242b;--ink:#fff;--mut:#9a9aa6;--ok:#2fbf71;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+body{min-height:100vh;padding-bottom:84px}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 120px}
+.center{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{width:100%;max-width:380px;text-align:center}
+.logo{width:74px;height:74px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:var(--navy);border:2px solid var(--gold2);color:var(--gold2);font-weight:800;font-size:26px}
+h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 8px;font-size:18px}h3{margin:14px 0 6px;font-size:14px;color:var(--gold2);text-transform:uppercase;letter-spacing:.06em}
+.mut{color:var(--mut)}.small{font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0b1f4b;border-color:transparent}
+.btn.out{background:transparent;border-color:var(--gold)}
+.btn.bad{border-color:var(--bad);color:var(--bad);background:transparent}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}
+.btn.full{width:100%}
+input,textarea,select{width:100%;background:#0f0f13;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;margin:4px 0 10px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+label{font-size:13px;color:var(--mut);display:block;margin-top:4px}
+textarea{min-height:130px;resize:vertical}
+.err{color:var(--bad);min-height:20px;font-size:13.5px;margin:6px 0}
+.pin{text-align:center;font-size:30px;letter-spacing:12px}
+header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd{max-width:560px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.hd b{flex:1;font-size:16px}.hd b small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.ic{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;cursor:pointer;font-size:17px}
+.srch{margin:12px 0 4px}
+.company{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:18px;padding:22px 16px;text-align:center;margin-top:12px}
+.company b{display:block;font-size:22px;letter-spacing:.2px}.company span{color:var(--gold2);font-size:13px;letter-spacing:.06em}
+.ceo{background:#262626;border-radius:16px;padding:16px;text-align:center;margin-top:12px}.ceo b{font-size:20px}.ceo span{display:block;color:#bbb;margin-top:2px}
+.arrow{text-align:center;color:var(--mut);margin:8px 0;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.div{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 10px;text-align:center;cursor:pointer;min-height:130px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
+.div:active,.pf:active{transform:scale(.98)}
+.div svg{width:30px;height:30px;stroke:var(--gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.div b{font-size:16px;line-height:1.25}.div small{color:var(--mut)}
+.pf{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;cursor:pointer}
+.pf .row{display:flex;align-items:center;gap:12px}.pf .em{font-size:26px;width:42px;height:42px;border-radius:12px;background:var(--card2);display:grid;place-items:center}
+.pf b{font-size:16px}.pf small{display:block;color:var(--mut)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.pill.a{border-color:var(--gold);color:var(--gold2)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(0,0,0,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:560px;margin:0 auto;display:flex}
+nav button{flex:1;background:none;border:0;padding:9px 2px 8px;color:var(--mut);font-size:11.5px;cursor:pointer}
+nav button span{display:block;font-size:20px}nav button.on{color:var(--gold2)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#0e0e12;border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px 22px}
+.lk{display:flex;align-items:center;gap:8px;margin:8px 0}
+.lk .btn{flex:1;justify-content:flex-start}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#222;border:1px solid var(--line);padding:9px 16px;border-radius:99px;z-index:90;font-size:14px}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:9px 0}
+.item .t{font-weight:700}.item .b{white-space:pre-wrap;color:#cfcfd8;margin-top:4px;font-size:14px;max-height:3.9em;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--mut)}
+.chip.doing{color:var(--gold2);border-color:var(--gold)}.chip.done{color:var(--ok);border-color:var(--ok)}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;flex:none;color:var(--ok);font-size:16px}
+.chk.on{border-color:var(--ok);background:#0f2a1d}
+.done .t{text-decoration:line-through;color:var(--mut)}
+.fab{position:fixed;right:16px;bottom:92px;z-index:26;width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0b1f4b;font-size:28px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
+.tabs{display:flex;gap:8px;margin:10px 0}.tabs button{flex:1}
+.back{background:none;border:0;color:var(--gold2);font-size:15px;padding:4px 0;cursor:pointer}
+.edit-bar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBRIl7bHMTLbjMkKJvVuvuU8E0YCE6Aa2Y",
+  authDomain: "pcm-control-panel.firebaseapp.com",
+  projectId: "pcm-control-panel",
+  storageBucket: "pcm-control-panel.appspot.com",
+  messagingSenderId: "",
+  appId: ""
+};
+const ADMIN = "mwakaamani122@gmail.com";
+const fapp = initializeApp(firebaseConfig), auth = getAuth(fapp), db = getFirestore(fapp);
+const $ = s => document.querySelector(s), app = $("#app");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+function toast(m){ const d = document.createElement("div"); d.className = "toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+
+/* ---------- default company map (edit anything inside the page) ---------- */
+const M = "https://mwakaamani122-beep.github.io/24pcm-market/", D = "https://mwakaamani122-beep.github.io/developer24pcm/";
+const FB = "https://console.firebase.google.com/project/pcm-control-panel/";
+const L = (label, url, kind) => ({ label, url, kind });
+const FREE = [["Network Checker", "network-checker"], ["Network Help Hub", "network-help"], ["Daily Tools Kenya", "daily-tools"], ["Study Helper", "study-helper"], ["WhatsApp Link & QR", "whatsapp-qr"], ["Receipt Maker", "receipt-maker"], ["KCSE Grade Calculator", "kcse-calculator"], ["Salary Calculator", "salary-calculator"], ["Calculator", "calculator"], ["Translate & Listen", "translate-voice"], ["Egg Business", "egg-business"]];
+const RENT = [["Phone Shop", "phone-shop"], ["Barbershop", "barbershop"], ["Salon", "salon"], ["Chemist", "chemist"], ["Duka", "duka"], ["Laundry", "laundry"], ["Mama Mboga", "mama-mboga"], ["Water Station", "water-station"]];
+const DEF = [
+  { id: "tech", name: "Technology & Development", icon: "code", items: [
+    { id: "site", name: "Developer 24PCM website", em: "🌐", desc: "Company website", links: [L("Open website", D, "public")] },
+    { id: "gh", name: "GitHub", em: "🐙", desc: "Code and hosting", links: [L("All repositories", "https://github.com/mwakaamani122-beep?tab=repositories", "admin"), L("developer24pcm repo", "https://github.com/mwakaamani122-beep/developer24pcm", "admin"), L("24pcm-market repo", "https://github.com/mwakaamani122-beep/24pcm-market", "admin")] },
+    { id: "fb", name: "Firebase (pcm-control-panel)", em: "🔥", desc: "Database, rules and sign-in", links: [L("Project overview", FB + "overview", "admin"), L("Firestore data", FB + "firestore/data", "admin"), L("Firestore rules", FB + "firestore/rules", "admin"), L("Authentication", FB + "authentication/users", "admin")] }
+  ] },
+  { id: "edu", name: "Education & Academy", icon: "cap", items: [
+    { id: "elimu", name: "Elimu24 Academy", em: "🎓", desc: "Learning app", links: [L("Open Elimu24", "https://mwakaamani122-beep.github.io/elimu24-academy/", "public")] },
+    { id: "study", name: "Study Helper", em: "📚", desc: "Free study app", links: [L("Open app", M + "free/study-helper/index.html", "public")] },
+    { id: "kcse", name: "KCSE Grade Calculator", em: "🧮", desc: "Free app", links: [L("Open app", M + "free/kcse-calculator/index.html", "public")] }
+  ] },
+  { id: "market", name: "Digital Marketplace", icon: "store", items: [
+    { id: "mk", name: "24PCM Market", em: "🛒", desc: "Apps for sale, rent and free", links: [L("Admin panel", M + "market.html#admin", "admin"), L("Public Market", M + "market.html", "public")] },
+    { id: "rent", name: "Rented apps", em: "📱", desc: "Hosted systems customers rent", links: RENT.map(r => L(r[0], M + "apps/" + r[1] + "/index.html", "public")) },
+    { id: "free", name: "Free apps", em: "🎁", desc: "Free tools in the Market", links: FREE.map(r => L(r[0], M + "free/" + r[1] + "/index.html", "public")) },
+    { id: "tasks", name: "24PCM Tasks", em: "✅", desc: "Task marketplace", links: [L("Open Tasks (admin signs in with Gmail)", "https://mwakaamani122-beep.github.io/24pcm-tasks/", "admin")] }
+  ] },
+  { id: "media", name: "Media & Entertainment", icon: "clap", items: [
+    { id: "series", name: "24PCM Series", em: "🎬", desc: "Watch page for series", links: [L("Manage (admin)", M + "watch.html#admin", "admin"), L("Public Series page", M + "watch.html", "public")] },
+    { id: "voice", name: "Swahili Voice", em: "🎙️", desc: "Voice app and studio", links: [L("Swahili Voice (customers)", M + "free/swahili-voice/index.html", "public"), L("Script & Record studio", M + "free/script-record/index.html", "admin")] }
+  ] },
+  { id: "mkt", name: "Marketing & Sales", icon: "mega", items: [
+    { id: "join", name: "Marketers and partners", em: "📣", desc: "Join page and campaigns", links: [L("HQ panel (admin)", D + "hq.html", "admin"), L("Marketer join page", D + "join.html?role=marketer", "public")] },
+    { id: "wa", name: "WhatsApp business", em: "💬", desc: "Customers and sales", links: [L("Open WhatsApp chat", "https://wa.me/254740185347", "other")] }
+  ] },
+  { id: "ops", name: "Operations & Support", icon: "gear", items: [
+    { id: "hq", name: "24PCM HQ", em: "🏢", desc: "Office: staff, partners, marketers", links: [L("HQ panel (admin)", D + "hq.html", "admin"), L("Join page", D + "join.html", "public")] },
+    { id: "ntfy", name: "Phone alerts (ntfy)", em: "🔔", desc: "Alerts for new orders and payments", links: [L("ntfy.sh", "https://ntfy.sh/", "other")] }
+  ] }
+];
+const SEED_VAULT = [
+  ["WhatsApp business", "+254 740 185 347"], ["Pochi la Biashara", "0740185347 (Amani Mwaka)"], ["Admin Gmail", "mwakaamani122@gmail.com"],
+  ["Firebase project", "pcm-control-panel"], ["GitHub account", "mwakaamani122-beep"], ["Repositories", "developer24pcm (website, HQ, this page), 24pcm-market (Market, Series, apps)"]
+];
+const ICONS = {
+  code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  cap: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+  store: '<path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+  clap: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 9l3-5h4L7 9M11 9l3-5h4l-3 5"/>',
+  mega: '<path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  build: '<path d="M4 21V5l8-3v19M12 9h8v12M8 8h.01M8 12h.01M8 16h.01"/>',
+  book: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h12"/>'
+};
+const svg = k => `<svg viewBox="0 0 24 24">${ICONS[k] || ICONS.build}</svg>`;
+
+/* ---------- state ---------- */
+const S = { user: null, ok: false, unlocked: false, cfg: null, items: [], tab: "map", div: null, edit: false, q: "", msg: "", ready: false, tries: 0, lockedUntil: 0, last: Date.now() };
+const sha = async (salt, pin) => { try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + pin)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch { return salt + ":" + pin; } };
+const cfgRef = () => doc(db, "cmd", "cfg");
+async function loadAll(){
+  const c = await getDoc(cfgRef());
+  S.cfg = c.exists() ? c.data() : {};
+  const s = await getDocs(collection(db, "cmd_items"));
+  S.items = s.docs.map(d => d.data());
+  if (!S.cfg.divisions) { S.cfg.divisions = JSON.parse(JSON.stringify(DEF)); await saveCfg(); }
+  if (!S.cfg.seeded) { for (const [l, v] of SEED_VAULT) await saveItem({ id: uid(), type: "vault", label: l, value: v, at: Date.now() }); S.cfg.seeded = true; await saveCfg(); }
+  S.ready = true;
+}
+const saveCfg = () => setDoc(cfgRef(), S.cfg);
+async function saveItem(x){ x.at = Date.now(); const i = S.items.findIndex(y => y.id === x.id); if (i >= 0) S.items[i] = x; else S.items.push(x); await setDoc(doc(db, "cmd_items", x.id), x); }
+async function delItem(id){ S.items = S.items.filter(x => x.id !== id); await deleteDoc(doc(db, "cmd_items", id)); }
+const of = t => S.items.filter(x => x.type === t);
+
+/* ---------- screens ---------- */
+function render(){
+  if (!S.user) return login();
+  if (!S.ok) return denied();
+  if (!S.ready) return app.innerHTML = `<div class="center"><div class="box mut">Loading…</div></div>`;
+  if (!S.unlocked) return pinScreen();
+  const T = { map: viewMap, notes: viewNotes, plans: viewPlans, vault: viewVault, more: viewMore }[S.tab]();
+  app.innerHTML = `<header><div class="hd"><div class="ic" style="background:var(--navy);color:var(--gold2);font-weight:800;font-size:13px">24</div><b>Command Center<small>Developer 24PCM</small></b><button class="ic" data-a="lock" title="Lock">🔒</button></div></header>
+  <div class="wrap">${T}</div>
+  <nav><div>${[["map", "🏛️", "Company"], ["notes", "📝", "Notes"], ["plans", "🎯", "Plans"], ["vault", "🗂️", "Info"], ["more", "⚙️", "More"]].map(n => `<button class="${S.tab === n[0] ? "on" : ""}" data-a="tab" data-v="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join("")}</div></nav>`;
+  const q = $("#q"); if (q) { q.oninput = () => { S.q = q.value; const p = q.selectionStart; render(); const q2 = $("#q"); if (q2) { q2.focus(); q2.setSelectionRange(p, p); } }; }
+}
+function login(){
+  app.innerHTML = `<div class="center"><div class="box"><div class="logo">24</div><h1>24PCM Command Center</h1><p class="mut">Owner only. Sign in with your Gmail.</p><div class="err">${esc(S.msg)}</div><button class="btn gold full" data-a="google">Sign in with Google</button><p class="mut small" style="margin-top:14px">Then enter your PIN.</p></div></div>`;
+}
+function denied(){
+  app.innerHTML = `<div class="center"><div class="box"><div class="logo">🔒</div><h1>No access</h1><p class="mut">${esc(S.user.email)} is not the owner of this page.</p><button class="btn full" data-a="out">Sign out</button></div></div>`;
+}
+function pinScreen(){
+  const first = !S.cfg.pinHash;
+  app.innerHTML = `<div class="center"><div class="box"><div class="logo">${first ? "🔑" : "🔒"}</div><h1>${first ? "Create your PIN" : "Enter your PIN"}</h1><p class="mut small">${first ? "Choose 4 digits. You will type it each time you open this page." : esc(S.user.email)}</p>
+  <input id="p1" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autofocus>${first ? `<input id="p2" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><p class="mut small" style="margin-top:-6px">Type it again</p>` : ""}
+  <div class="err" id="pe">${esc(S.msg)}</div><button class="btn gold full" data-a="${first ? "setpin" : "unlock"}">${first ? "Save PIN" : "Open"}</button>
+  <button class="btn full" style="margin-top:10px;border-color:transparent;color:var(--mut)" data-a="out">Sign out</button></div></div>`;
+  const p = $("#p1"); setTimeout(() => p.focus(), 60); p.addEventListener("keydown", e => { if (e.key === "Enter") actions[first ? "setpin" : "unlock"](); });
+}
+const matches = s => !S.q || String(s).toLowerCase().includes(S.q.toLowerCase());
+function viewMap(){
+  const ds = S.cfg.divisions;
+  if (S.div) return viewDiv(ds.find(d => d.id === S.div));
+  let body;
+  if (S.q) {
+    const hits = [];
+    ds.forEach(d => d.items.forEach(p => { if (matches(p.name) || matches(p.desc) || p.links.some(l => matches(l.label))) hits.push([d, p]); }));
+    body = hits.length ? hits.map(([d, p]) => pf(d, p)).join("") : `<p class="mut">Nothing found.</p>`;
+  } else {
+    body = `<div class="company"><svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:var(--gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round">${ICONS.build}</svg><b>DEVELOPER 24PCM</b><span>PARENT COMPANY</span></div><div class="arrow">↓</div>
+    <div class="ceo"><b>Founder &amp; CEO</b><span>Amani Mwaka</span></div><div class="arrow">↓</div>
+    <div class="grid">${ds.map(d => `<div class="div" data-a="div" data-id="${d.id}">${svg(d.icon)}<b>${esc(d.name)}</b><small>${d.items.length} platform${d.items.length === 1 ? "" : "s"}</small></div>`).join("")}</div>
+    ${S.edit ? `<button class="btn out full" style="margin-top:14px" data-a="newdiv">+ New division</button>` : ""}`;
+  }
+  return `<div class="srch"><input id="q" placeholder="Search platforms and links…" value="${esc(S.q)}"></div>${body}
+    <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn sm ${S.edit ? "gold" : ""}" data-a="edit">${S.edit ? "Done editing" : "✎ Edit map"}</button></div>`;
+}
+function pf(d, p){
+  return `<div class="pf" data-a="plat" data-d="${d.id}" data-id="${p.id}"><div class="row"><div class="em">${esc(p.em || "🔗")}</div><div class="sp"><b>${esc(p.name)}</b><small>${esc(p.desc || "")}</small></div><span class="mut">›</span></div>
+  <div class="pills">${p.links.slice(0, 4).map(l => `<span class="pill ${l.kind === "admin" ? "a" : ""}">${l.kind === "admin" ? "🔐 " : l.kind === "public" ? "🌐 " : "🔗 "}${esc(l.label)}</span>`).join("")}${p.links.length > 4 ? `<span class="pill">+${p.links.length - 4}</span>` : ""}</div></div>`;
+}
+function viewDiv(d){
+  return `<button class="back" data-a="back">‹ Company</button><div class="row" style="margin:6px 0 4px"><div style="width:34px">${svg(d.icon)}</div><h2 class="sp" style="margin:0">${esc(d.name)}</h2></div>
+  ${d.items.map((p, i) => pf(d, p)).join("") || `<p class="mut">No platforms yet.</p>`}
+  ${S.edit ? `<div class="edit-bar"><button class="btn sm gold" data-a="newplat" data-d="${d.id}">+ Platform</button><button class="btn sm" data-a="editdiv" data-id="${d.id}">Rename division</button><button class="btn sm" data-a="divup" data-id="${d.id}">↑ Move up</button><button class="btn sm" data-a="divdown" data-id="${d.id}">↓ Move down</button><button class="btn sm bad" data-a="deldiv" data-id="${d.id}">Delete division</button></div>` : ""}
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn sm ${S.edit ? "gold" : ""}" data-a="edit">${S.edit ? "Done editing" : "✎ Edit"}</button></div>`;
+}
+function viewNotes(){
+  let n = of("note").filter(x => matches(x.title) || matches(x.body)).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.at - a.at);
+  return `<div class="srch"><input id="q" placeholder="Search notes…" value="${esc(S.q)}"></div>
+  ${n.map(x => `<div class="item" data-a="note" data-id="${x.id}"><div class="row"><span class="t sp">${x.pin ? "📌 " : ""}${esc(x.title || "Untitled")}</span><span class="mut small">${new Date(x.at).toLocaleDateString([], { day: "numeric", month: "short" })}</span></div><div class="b">${esc(x.body)}</div></div>`).join("") || `<p class="mut">No notes yet. Tap + to write your first note.</p>`}
+  <button class="fab" data-a="note" data-id="">+</button>`;
+}
+function viewPlans(){
+  const all = of("plan").filter(x => matches(x.title) || matches(x.note));
+  const grp = (t, f, open) => { const l = all.filter(f).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || b.at - a.at); return l.length ? `<h3>${t} (${l.length})</h3>` + l.map(planRow).join("") : ""; };
+  const today = new Date().toISOString().slice(0, 10);
+  return `<div class="srch"><input id="q" placeholder="Search plans…" value="${esc(S.q)}"></div>
+  ${grp("Today", x => x.status !== "done" && (x.today || x.due === today))}${grp("Doing", x => x.status === "doing" && !(x.today || x.due === today))}${grp("Ideas and later", x => (x.status || "idea") === "idea" && !(x.today || x.due === today))}${grp("Done", x => x.status === "done")}
+  ${all.length ? "" : `<p class="mut">No plans yet. Tap + to add one.</p>`}<button class="fab" data-a="plan" data-id="">+</button>`;
+}
+function planRow(x){
+  return `<div class="item ${x.status === "done" ? "done" : ""}"><div class="row"><button class="chk ${x.status === "done" ? "on" : ""}" data-a="toggle" data-id="${x.id}">${x.status === "done" ? "✓" : ""}</button><div class="sp" data-a="plan" data-id="${x.id}"><div class="t">${esc(x.title)}</div><div class="small mut">${x.due ? "📅 " + esc(x.due) + " " : ""}${x.note ? "· " + esc(x.note.slice(0, 60)) : ""}</div></div><span class="chip ${x.status || "idea"}">${esc(x.status || "idea")}</span></div></div>`;
+}
+function viewVault(){
+  const v = of("vault").filter(x => matches(x.label) || matches(x.value)).sort((a, b) => (a.label || "").localeCompare(b.label || ""));
+  return `<div class="srch"><input id="q" placeholder="Search info…" value="${esc(S.q)}"></div><p class="mut small">Short facts you look up often. <b>Never store passwords or PINs here.</b></p>
+  ${v.map(x => `<div class="item"><div class="row"><div class="sp" data-a="vault" data-id="${x.id}"><div class="small mut">${esc(x.label)}</div><div class="t" style="word-break:break-word">${esc(x.value)}</div></div><button class="btn sm" data-a="copy" data-v="${esc(x.value)}">Copy</button></div></div>`).join("") || `<p class="mut">Nothing here yet.</p>`}
+  <button class="fab" data-a="vault" data-id="">+</button>`;
+}
+function viewMore(){
+  return `<h2>More</h2>
+  <div class="item"><b>Install on your phone</b><p class="mut small" style="margin:4px 0 10px">Open this page like an app from your home screen.</p><button class="btn gold full" data-a="install">Install app</button></div>
+  <div class="item"><b>Change PIN</b><p class="mut small" style="margin:4px 0 10px">Your new PIN works on every phone.</p><button class="btn full" data-a="chpin">Change PIN</button></div>
+  <div class="item"><b>Backup</b><p class="mut small" style="margin:4px 0 10px">Download everything in this page (map, notes, plans, info) as a file, or restore from one.</p><button class="btn full" data-a="export">Download backup</button><button class="btn full" style="margin-top:8px" data-a="import">Restore from file</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
+  <div class="item"><b>Company map</b><p class="mut small" style="margin:4px 0 10px">Put the map back to the starting list. Notes, plans and info are kept.</p><button class="btn bad full" data-a="resetmap">Reset map</button></div>
+  <button class="btn full" style="margin-top:6px" data-a="lock">🔒 Lock now</button><button class="btn full" style="margin-top:10px" data-a="out">Sign out</button>
+  <p class="mut small" style="text-align:center;margin-top:16px">Signed in as ${esc(S.user.email)}</p>`;
+}
+
+/* ---------- modal helpers ---------- */
+function modal(html){ const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet">${html}</div>`; m.addEventListener("click", e => { if (e.target === m) m.remove(); }); document.body.appendChild(m); return m; }
+function formModal(title, fields, vals, onsave, extra){
+  const m = modal(`<h2>${esc(title)}</h2>${fields.map(f => `<label>${esc(f.label)}</label>${f.type === "area" ? `<textarea data-f="${f.k}" placeholder="${esc(f.ph || "")}">${esc(vals[f.k] || "")}</textarea>` : f.type === "select" ? `<select data-f="${f.k}">${f.opts.map(o => `<option value="${esc(o[0])}" ${vals[f.k] === o[0] ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select>` : f.type === "check" ? `<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" data-f="${f.k}" style="width:auto;margin:0" ${vals[f.k] ? "checked" : ""}> ${esc(f.text)}</label>` : `<input data-f="${f.k}" type="${f.type || "text"}" value="${esc(vals[f.k] || "")}" placeholder="${esc(f.ph || "")}">`}`).join("")}
+  <div class="err" id="fe"></div><button class="btn gold full" id="fs">Save</button>${extra ? `<div id="fx">${extra}</div>` : ""}<button class="btn full" style="margin-top:8px" id="fc">Cancel</button>`);
+  m.querySelector("#fc").onclick = () => m.remove();
+  m.querySelector("#fs").onclick = async () => {
+    const o = {}; m.querySelectorAll("[data-f]").forEach(e => o[e.dataset.f] = e.type === "checkbox" ? e.checked : e.value.trim());
+    const bad = fields.find(f => f.req && !o[f.k]); if (bad) return m.querySelector("#fe").textContent = bad.label + " is needed";
+    try { await onsave(o); m.remove(); render(); } catch (e) { console.error(e); m.querySelector("#fe").textContent = (e && e.user) || "Could not save. Check your internet."; }
+  };
+  return m;
+}
+const safeUrl = u => /^(https?:\/\/|tel:|mailto:)/i.test(u) ? u : "https://" + u;
+function platSheet(d, p){
+  const m = modal(`<div class="row"><div style="font-size:28px;width:46px;height:46px;border-radius:12px;background:var(--card2);display:grid;place-items:center">${esc(p.em || "🔗")}</div><div class="sp"><h2 style="margin:0">${esc(p.name)}</h2><div class="mut small">${esc(p.desc || "")}</div></div></div>
+  <div style="margin-top:10px">${p.links.map((l, i) => `<div class="lk"><a class="btn ${l.kind === "admin" ? "gold" : l.kind === "public" ? "out" : ""}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${l.kind === "admin" ? "🔐" : l.kind === "public" ? "🌐" : "🔗"} ${esc(l.label)}</a><button class="btn sm" data-c="${i}" title="Copy link">⧉</button>${S.edit ? `<button class="btn sm" data-e="${i}">✎</button>` : ""}</div>`).join("") || `<p class="mut">No links yet.</p>`}</div>
+  ${S.edit ? `<div class="edit-bar"><button class="btn sm gold" id="al">+ Link</button><button class="btn sm" id="ep">Edit platform</button><button class="btn sm" id="up">↑</button><button class="btn sm" id="dn">↓</button><button class="btn sm bad" id="dp">Delete</button></div>` : ""}
+  <button class="btn full" style="margin-top:12px" id="cl">Close</button>`);
+  m.querySelector("#cl").onclick = () => m.remove();
+  m.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(p.links[+b.dataset.c].url); toast("Link copied"); } catch { toast(p.links[+b.dataset.c].url); } });
+  if (!S.edit) return;
+  const reopen = () => { m.remove(); render(); platSheet(d, p); };
+  const linkForm = (i) => { const l = i == null ? { kind: "admin" } : p.links[i]; m.remove(); formModal(i == null ? "New link" : "Edit link", [{ k: "label", label: "Button name", req: 1, ph: "Admin panel" }, { k: "url", label: "Link", req: 1, ph: "https://…" }, { k: "kind", label: "Kind", type: "select", opts: [["admin", "Admin (private)"], ["public", "Public"], ["other", "Other"]] }], l, async o => { if (i == null) p.links.push(o); else p.links[i] = o; await saveCfg(); setTimeout(() => platSheet(d, p), 0); }, i == null ? "" : `<button class="btn bad full" style="margin-top:8px" id="dl">Delete this link</button>`); if (i != null) setTimeout(() => { const b = document.querySelector("#dl"); if (b) b.onclick = async () => { if (!confirm("Delete this link?")) return; p.links.splice(i, 1); await saveCfg(); document.querySelector(".modal").remove(); render(); platSheet(d, p); }; }, 0); };
+  m.querySelector("#al").onclick = () => linkForm(null);
+  m.querySelectorAll("[data-e]").forEach(b => b.onclick = () => linkForm(+b.dataset.e));
+  m.querySelector("#ep").onclick = () => { m.remove(); formModal("Edit platform", [{ k: "name", label: "Name", req: 1 }, { k: "em", label: "Emoji icon", ph: "🌐" }, { k: "desc", label: "Short description" }], p, async o => { Object.assign(p, o); await saveCfg(); setTimeout(() => platSheet(d, p), 0); }); };
+  const mv = async (dir) => { const a = d.items, i = a.indexOf(p), j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; await saveCfg(); reopen(); };
+  m.querySelector("#up").onclick = () => mv(-1); m.querySelector("#dn").onclick = () => mv(1);
+  m.querySelector("#dp").onclick = async () => { if (!confirm("Delete " + p.name + "?")) return; d.items = d.items.filter(x => x !== p); await saveCfg(); m.remove(); render(); };
+}
+
+/* ---------- actions ---------- */
+let deferred = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
+const actions = {
+  async google(){ try { S.msg = ""; await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { S.msg = "Sign in was cancelled or failed."; render(); } },
+  async out(){ S.unlocked = false; await signOut(auth); },
+  lock(){ S.unlocked = false; S.msg = ""; render(); },
+  async setpin(){
+    const a = $("#p1").value, b = $("#p2").value;
+    if (!/^\d{4}$/.test(a)) return $("#pe").textContent = "Use exactly 4 digits.";
+    if (a !== b) return $("#pe").textContent = "The two PINs are not the same.";
+    const salt = uid(); S.cfg.salt = salt; S.cfg.pinHash = await sha(salt, a); await saveCfg(); S.unlocked = true; S.msg = ""; render();
+  },
+  async unlock(){
+    if (Date.now() < S.lockedUntil) return $("#pe").textContent = "Too many tries. Wait a minute.";
+    const v = $("#p1").value;
+    if (await sha(S.cfg.salt, v) === S.cfg.pinHash) { S.unlocked = true; S.tries = 0; S.msg = ""; S.last = Date.now(); render(); }
+    else { S.tries++; if (S.tries >= 5) { S.lockedUntil = Date.now() + 60000; S.tries = 0; } S.msg = "Wrong PIN."; pinScreen(); }
+  },
+  tab(d){ S.tab = d.v; S.q = ""; S.div = null; S.edit = false; render(); scrollTo(0, 0); },
+  div(d){ S.div = d.id; S.q = ""; render(); scrollTo(0, 0); },
+  back(){ S.div = null; render(); },
+  edit(){ S.edit = !S.edit; render(); },
+  plat(d){ const dv = S.cfg.divisions.find(x => x.id === d.d), p = dv.items.find(x => x.id === d.id); platSheet(dv, p); },
+  newdiv(){ formModal("New division", [{ k: "name", label: "Division name", req: 1 }, { k: "icon", label: "Icon", type: "select", opts: Object.keys(ICONS).map(k => [k, k]) }], { icon: "build" }, async o => { S.cfg.divisions.push({ id: uid(), name: o.name, icon: o.icon, items: [] }); await saveCfg(); }); },
+  editdiv(d){ const dv = S.cfg.divisions.find(x => x.id === d.id); formModal("Edit division", [{ k: "name", label: "Division name", req: 1 }, { k: "icon", label: "Icon", type: "select", opts: Object.keys(ICONS).map(k => [k, k]) }], dv, async o => { Object.assign(dv, o); await saveCfg(); }); },
+  async divup(d){ const a = S.cfg.divisions, i = a.findIndex(x => x.id === d.id); if (i > 0) { [a[i], a[i - 1]] = [a[i - 1], a[i]]; await saveCfg(); toast("Moved up"); } },
+  async divdown(d){ const a = S.cfg.divisions, i = a.findIndex(x => x.id === d.id); if (i < a.length - 1) { [a[i], a[i + 1]] = [a[i + 1], a[i]]; await saveCfg(); toast("Moved down"); } },
+  async deldiv(d){ if (!confirm("Delete this division and everything in it?")) return; S.cfg.divisions = S.cfg.divisions.filter(x => x.id !== d.id); S.div = null; await saveCfg(); render(); },
+  newplat(d){ const dv = S.cfg.divisions.find(x => x.id === d.d); formModal("New platform", [{ k: "name", label: "Name", req: 1 }, { k: "em", label: "Emoji icon", ph: "🌐" }, { k: "desc", label: "Short description" }], { em: "🔗" }, async o => { dv.items.push({ id: uid(), name: o.name, em: o.em || "🔗", desc: o.desc, links: [] }); await saveCfg(); }); },
+  note(d){ const x = d.id ? of("note").find(y => y.id === d.id) : { id: uid(), type: "note" }; formModal(d.id ? "Edit note" : "New note", [{ k: "title", label: "Title" }, { k: "body", label: "Note", type: "area", req: 1 }, { k: "pin", label: "", type: "check", text: "Pin to the top" }], x, async o => { await saveItem({ ...x, ...o }); }, d.id ? `<button class="btn bad full" style="margin-top:8px" id="dx">Delete note</button>` : "");
+    setTimeout(() => { const b = $("#dx"); if (b) b.onclick = async () => { if (!confirm("Delete this note?")) return; await delItem(d.id); document.querySelector(".modal").remove(); render(); }; }, 0); },
+  plan(d){ const x = d.id ? of("plan").find(y => y.id === d.id) : { id: uid(), type: "plan", status: "idea" }; formModal(d.id ? "Edit plan" : "New plan", [{ k: "title", label: "Plan", req: 1 }, { k: "note", label: "Details", type: "area" }, { k: "due", label: "Date", type: "date" }, { k: "status", label: "Status", type: "select", opts: [["idea", "Idea or later"], ["doing", "Doing"], ["done", "Done"]] }, { k: "today", label: "", type: "check", text: "Put on today's list" }], x, async o => { await saveItem({ ...x, ...o }); }, d.id ? `<button class="btn bad full" style="margin-top:8px" id="dx">Delete plan</button>` : "");
+    setTimeout(() => { const b = $("#dx"); if (b) b.onclick = async () => { if (!confirm("Delete this plan?")) return; await delItem(d.id); document.querySelector(".modal").remove(); render(); }; }, 0); },
+  async toggle(d){ const x = of("plan").find(y => y.id === d.id); x.status = x.status === "done" ? "idea" : "done"; await saveItem(x); render(); },
+  vault(d){ const x = d.id ? of("vault").find(y => y.id === d.id) : { id: uid(), type: "vault" }; formModal(d.id ? "Edit info" : "New info", [{ k: "label", label: "Name", req: 1, ph: "Pochi number" }, { k: "value", label: "Value", req: 1 }], x, async o => { await saveItem({ ...x, ...o }); }, d.id ? `<button class="btn bad full" style="margin-top:8px" id="dx">Delete</button>` : "");
+    setTimeout(() => { const b = $("#dx"); if (b) b.onclick = async () => { if (!confirm("Delete this?")) return; await delItem(d.id); document.querySelector(".modal").remove(); render(); }; }, 0); },
+  async copy(d){ try { await navigator.clipboard.writeText(d.v); toast("Copied"); } catch { toast(d.v); } },
+  async install(){ if (deferred) { deferred.prompt(); deferred = null; } else toast("Use the browser menu ⋮ → Install app / Add to Home screen"); },
+  chpin(){ formModal("Change PIN", [{ k: "p1", label: "New PIN (4 digits)", type: "password", req: 1 }, { k: "p2", label: "Type it again", type: "password", req: 1 }], {}, async o => { if (!/^\d{4}$/.test(o.p1)) throw { user: "Use exactly 4 digits." }; if (o.p1 !== o.p2) throw { user: "The two PINs are not the same." }; const salt = uid(); S.cfg.salt = salt; S.cfg.pinHash = await sha(salt, o.p1); await saveCfg(); toast("PIN changed"); }); },
+  export(){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ v: 1, at: Date.now(), map: S.cfg.divisions, items: S.items }, null, 1)], { type: "application/json" })); a.download = "24pcm-command-backup-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); },
+  import(){ const f = $("#imp"); f.onchange = () => { const r = new FileReader(); r.onload = async () => { try { const o = JSON.parse(r.result); if (!o.map || !o.items) throw 0; if (!confirm("Replace the map, notes, plans and info with this backup?")) return; for (const x of [...S.items]) await delItem(x.id); S.cfg.divisions = o.map; await saveCfg(); for (const x of o.items) await saveItem(x); toast("Restored"); render(); } catch { toast("That file is not a valid backup"); } }; r.readAsText(f.files[0]); }; f.click(); },
+  async resetmap(){ if (!confirm("Put the company map back to the starting list?")) return; S.cfg.divisions = JSON.parse(JSON.stringify(DEF)); await saveCfg(); toast("Map reset"); }
+};
+document.addEventListener("click", async e => { const a = e.target.closest("[data-a]"); if (!a || !actions[a.dataset.a]) return; S.last = Date.now(); try { await actions[a.dataset.a](a.dataset, a, e); if (["divup", "divdown", "newdiv", "editdiv", "resetmap", "deldiv"].includes(a.dataset.a)) render(); } catch (err) { console.error(err); toast("Something went wrong. Try again."); } });
+document.addEventListener("click", () => { S.last = Date.now(); });
+setInterval(() => { if (S.unlocked && Date.now() - S.last > 5 * 60000) { S.unlocked = false; render(); } }, 15000);
+
+onAuthStateChanged(auth, async u => {
+  S.user = u; S.ok = !!u && (u.email || "").toLowerCase() === ADMIN; S.unlocked = false; S.ready = false; S.msg = "";
+  if (!u || !S.ok) return render();
+  render();
+  try { await loadAll(); } catch (e) { console.error(e); app.innerHTML = `<div class="center"><div class="box"><div class="logo">⚠️</div><h1>Could not load</h1><p class="mut">Check your internet and that the new Firebase rules are published.</p><button class="btn gold full" onclick="location.reload()">Try again</button></div></div>`; return; }
+  render();
+});
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw-command.js").catch(() => {}));
+</script>
+</body>
+</html>
