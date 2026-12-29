@@ -20,6 +20,7 @@ h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 8px;font-size:18px}
 .mut{color:var(--mut)}.small{font-size:12.5px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;text-decoration:none}
 .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0b1f4b;border-color:transparent}
+.btn.out{background:transparent;border-color:var(--gold)}
 .btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}.btn.full{width:100%}
 input,textarea{width:100%;background:#0f0f13;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;margin:4px 0 10px;outline:none}
 input:focus,textarea:focus{border-color:var(--gold)}
@@ -145,6 +146,7 @@ function login(){
   <button class="btn gold full" data-a="${S.signup ? "signup" : "signin"}">${S.signup ? "Create my account" : "Log in"}</button>
   <p class="mut small" style="margin-top:12px"><a href="#" data-a="swap" style="color:var(--gold2)">${S.signup ? "I already have an account" : "New here? Create an account"}</a></p>
   <p class="mut small">Keep your password safe. It cannot be reset by email.</p>`}
+  ${S.deferred && !standalone() ? `<button class="btn out full" style="margin-top:14px" data-a="install">⬇ Install the app</button>` : ""}
   </div></div>`;
 }
 function chatRow(c){
@@ -259,7 +261,7 @@ let pressT; document.addEventListener("contextmenu", e => { const m = e.target.c
 document.addEventListener("touchstart", e => { const m = e.target.closest(".m[data-own='1']"); if (m && S.open) pressT = setTimeout(() => delMsg(m.dataset.id), 650); }, { passive: true });
 ["touchend", "touchmove", "touchcancel"].forEach(t => document.addEventListener(t, () => clearTimeout(pressT), { passive: true }));
 async function delMsg(id){ if (!confirm("Delete this message?")) return; try { await deleteDoc(doc(db, "chats", S.open.id, "msgs", id)); } catch (e) { console.error(e); toast("Could not delete"); } }
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.deferred = e; if (S.me && !S.open) render(); });
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.deferred = e; if (S.me && !S.open) render(); else if (!S.user) login(); });
 window.addEventListener("appinstalled", () => { S.deferred = null; toast("Installed"); if (S.me && !S.open) render(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
 
