@@ -63,6 +63,30 @@ nav button span{display:block;font-size:21px}nav button.on{color:var(--gold2)}
 .wa{display:flex;align-items:center;gap:12px;margin:12px 14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--ok);color:#fff;text-decoration:none;background:#0d2619}
 .pick{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #15151a;color:var(--ink);font-size:15px;margin:0}.pick input{width:auto;margin:0}
 .big{max-width:100%;max-height:78vh;border-radius:12px}
+.cnt{position:absolute;top:3px;left:55%;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-style:normal;font-weight:700;display:grid;place-items:center}
+.cb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;cursor:pointer;font-size:18px;flex:none;margin:0}
+.cb.rec{background:#e5484d;border-color:#e5484d;animation:pl 1s infinite}@keyframes pl{50%{opacity:.6}}
+.send{width:44px;height:44px}
+.sec{margin:14px 14px 4px;font-size:12px;color:var(--gold2);text-transform:uppercase;letter-spacing:.06em}
+.av.ring{box-shadow:0 0 0 2px #000,0 0 0 4px var(--gold2)}.av.ring.seen{box-shadow:0 0 0 2px #000,0 0 0 4px #4a4a52}
+.plus{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--gold2);color:#0b1f4b;font-weight:800;display:grid;place-items:center;font-size:14px;border:2px solid #000}
+.stat{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}
+.bars{display:flex;gap:4px;padding:10px 10px 4px}.bars i{flex:1;height:3px;border-radius:2px;background:#444;overflow:hidden;position:relative}.bars i.d{background:#fff}.bars i.c{background:#fff}
+.shd{display:flex;align-items:center;gap:10px;padding:6px 12px}.shd b{flex:1;font-size:15px}.shd small{display:block;color:var(--mut);font-weight:400;font-size:11.5px}
+.sbody{flex:1;display:grid;place-items:center;position:relative;overflow:hidden;margin:6px 0}
+.sbody img{max-width:100%;max-height:100%;object-fit:contain}.stx{position:absolute;left:0;right:0;padding:24px;text-align:center;font-size:26px;font-weight:700;word-break:break-word;white-space:pre-wrap}
+.sbody img + .stx{bottom:0;top:auto;font-size:17px;background:linear-gradient(transparent,rgba(0,0,0,.75));padding-top:50px}
+.tap{position:absolute;top:90px;bottom:70px;width:40%}.tap.l{left:0}.tap.r{right:0}
+.seenb{padding:12px;text-align:center;color:#fff;background:#0a0a0c;border-top:1px solid var(--line);cursor:pointer}
+.spv{border-radius:16px;min-height:200px;display:grid;place-items:center;padding:10px;margin-bottom:10px;position:relative;overflow:hidden}
+.spv textarea{background:transparent;border:0;text-align:center;font-size:22px;font-weight:700;min-height:160px;resize:none;margin:0}
+.spv img{max-width:100%;max-height:260px;border-radius:10px}
+.dots{display:flex;gap:10px;margin:0 0 10px}.dots i{width:30px;height:30px;border-radius:50%;border:2px solid #333;cursor:pointer}
+.lk{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:#0a1a3a;border-radius:12px;padding:8px;margin:2px 0;text-decoration:none;color:#fff}
+.lk img{width:54px;height:54px;border-radius:8px;object-fit:cover;flex:none}.lk b{display:block;font-size:14px}.lk small{color:var(--mut)}
+.m a.u{color:var(--gold2);word-break:break-all}.m audio{width:220px;max-width:100%;height:38px;display:block}
+.lrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #15151a;cursor:pointer}.lrow img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+.tag{font-size:10.5px;background:#2a1f05;border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:1px 5px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -73,7 +97,9 @@ import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateD
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = { apiKey: "AIzaSyBRIl7bHMTLbjMkKJvVuvuU8E0YCE6Aa2Y", authDomain: "pcm-control-panel.firebaseapp.com", projectId: "pcm-control-panel", storageBucket: "pcm-control-panel.appspot.com", messagingSenderId: "", appId: "" };
-const BRAND = "24PCM Chat", WA = "254740185347", FAKE = "@chat.24pcm.app";
+const BRAND = "24PCM Chat", WA = "254740185347", FAKE = "@chat.24pcm.app", DAY = 864e5;
+const SITE = "https://mwakaamani122-beep.github.io/24pcm-market/";
+try { const q = new URLSearchParams(location.search), p = {}; ["inv", "join", "support"].forEach(k => { const v = q.get(k); if (v && /^[\w-]{1,60}$/.test(v)) p[k] = v; }); if (Object.keys(p).length) { localStorage.setItem("pend", JSON.stringify(p)); history.replaceState(null, "", location.pathname); } } catch {}
 const fapp = initializeApp(firebaseConfig), auth = getAuth(fapp), db = getFirestore(fapp);
 const $ = s => document.querySelector(s), app = $("#app");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -82,7 +108,7 @@ function toast(m){ const d = document.createElement("div"); d.className = "toast
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-const S = { user: null, me: null, admin: false, chats: [], ann: null, tab: "chats", open: null, msgs: [], people: {}, peopleAll: false, q: "", mode: "google", signup: false, msg: "", unsubs: [], openUnsub: null, deferred: null, beatT: null };
+const S = { status: {}, myStatus: null, notified: {}, gotChats: false, rec: null, user: null, me: null, admin: false, chats: [], ann: null, tab: "chats", open: null, msgs: [], people: {}, peopleAll: false, q: "", mode: "google", signup: false, msg: "", unsubs: [], openUnsub: null, deferred: null, beatT: null };
 const isAdmin = () => !!S.admin;
 const initial = n => (String(n || "?").trim()[0] || "?").toUpperCase();
 const online = u => u && u.lastSeen && Date.now() - u.lastSeen < 130000;
@@ -90,7 +116,19 @@ const readKey = c => "rd_" + S.user.uid + "_" + c;
 const isUnread = c => !!(c && c.lastAt && c.lastAt > lsGet(readKey(c.id), 0) && c.lastUid !== S.user.uid);
 function ftime(t){ if (!t) return ""; const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" }); }
 function fday(t){ const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? "Today" : d.toDateString() === new Date(Date.now() - 864e5).toDateString() ? "Yesterday" : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }); }
-const avatar = (u, name) => `<div class="av">${u && u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(initial(name || (u && u.name)))}${online(u) ? `<span class="on-dot"></span>` : ""}</div>`;
+const avatar = (u, name, cls) => `<div class="av ${cls || ""}">${u && u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(initial(name || (u && u.name)))}${online(u) ? `<span class="on-dot"></span>` : ""}</div>`;
+const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a class="u" href="$1" target="_blank" rel="noopener">$1</a>');
+const activeItems = s => ((s && s.items) || []).filter(i => Date.now() - i.at < DAY);
+const seenKey = id => "st_" + S.user.uid + "_" + id;
+const lastTxt = p => p.text ? p.text : p.aud ? "🎤 Voice message" : p.card ? "🔗 " + p.card.t : "📷 Photo";
+const unreadCount = () => S.chats.filter(c => c.lastMsg && isUnread(c)).length;
+const unseenStatus = () => Object.entries(S.status).filter(([id, s]) => id !== S.user.uid && activeItems(s).some(i => i.at > lsGet(seenKey(id), 0))).length;
+function setBadge(){ const n = unreadCount() + (isUnread(S.ann) ? 1 : 0); document.title = (n ? "(" + n + ") " : "") + BRAND; try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch {} }
+async function notify(title, body, tag){
+  if (!("Notification" in window) || Notification.permission !== "granted") { if (!document.hidden) toast(title + ": " + body); return; }
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.ready; if (reg && reg.showNotification) return await reg.showNotification(title, { body, tag }); } catch {}
+  try { new Notification(title, { body, tag }); } catch {}
+}
 const other = c => (c.members || []).find(m => m !== S.user.uid);
 const cname = c => c.type === "group" ? (c.title || "Group") : ((S.people[other(c)] && S.people[other(c)].name) || (c.names || {})[other(c)] || "Chat");
 
@@ -100,26 +138,32 @@ async function shrinkFile(file, maxW, q){
   finally { URL.revokeObjectURL(url); }
 }
 async function enter(u){
-  const ref = doc(db, "chatUsers", u.uid); let snap = await getDoc(ref);
+  const ref = doc(db, "chatUsers", u.uid); let snap = await getDoc(ref), isNew = false;
   if (!snap.exists()) {
     const em = (u.email || ""), isFake = em.endsWith(FAKE), uname = isFake ? em.slice(0, -FAKE.length) : "";
     const m = { name: String(u.displayName || uname || em.split("@")[0] || "Friend").slice(0, 40), username: uname, photo: isFake ? "" : String(u.photoURL || "").slice(0, 400), about: "", at: Date.now(), lastSeen: Date.now() };
-    await setDoc(ref, m); S.me = { id: u.uid, ...m };
+    const inv = (lsGet("pend", null) || {}).inv; if (inv && inv !== u.uid) m.invitedBy = inv;
+    await setDoc(ref, m); S.me = { id: u.uid, ...m }; isNew = true;
   } else S.me = { id: u.uid, ...snap.data() };
   S.people[u.uid] = S.me;
   // The rules only let the owner read this document, so a successful read means admin.
   try { await getDoc(doc(db, "chatAdmin", "check")); S.admin = true; } catch { S.admin = false; }
-  listen(); render();
+  if (S.admin) { try { await setDoc(doc(db, "chatMeta", "admin"), { uid: u.uid, name: S.me.name }); } catch {} }
+  try { const st = await getDoc(doc(db, "chatStatus", u.uid)); S.myStatus = st.exists() ? st.data() : null; } catch {}
+  listen(); render(); processPending(isNew);
   clearInterval(S.beatT); S.beatT = setInterval(beat, 60000); beat();
 }
 function beat(){ if (!S.user || document.hidden) return; updateDoc(doc(db, "chatUsers", S.user.uid), { lastSeen: Date.now() }).catch(() => {}); }
 function listen(){
   S.unsubs.forEach(f => f()); S.unsubs = [];
-  S.unsubs.push(onSnapshot(query(collection(db, "chats"), where("members", "array-contains", S.user.uid)), snap => { S.chats = snap.docs.map(d => ({ id: d.id, ...d.data() })); loadMissing(); paintLists(); }, e => console.error(e)));
-  S.unsubs.push(onSnapshot(query(collection(db, "chats", "announce", "msgs"), orderBy("at", "desc"), limit(1)), snap => { const m = snap.docs[0] && snap.docs[0].data(); S.ann = m ? { id: "announce", lastAt: m.at, lastMsg: m.text || "📷 Photo", lastUid: m.uid } : null; paintLists(); }, e => console.error(e)));
+  S.unsubs.push(onSnapshot(query(collection(db, "chats"), where("members", "array-contains", S.user.uid)), snap => { const first = !S.gotChats; S.gotChats = true; S.chats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    S.chats.forEach(c => { if (!c.lastAt) return; const prev = S.notified[c.id] || 0; S.notified[c.id] = Math.max(prev, c.lastAt); if (!first && c.lastUid !== S.user.uid && c.lastAt > prev && (document.hidden || !(S.open && S.open.id === c.id))) notify(cname(c), (c.type === "group" && c.lastBy ? c.lastBy + ": " : "") + c.lastMsg, c.id); });
+    loadMissing(); paintLists(); setBadge(); }, e => console.error(e)));
+  S.unsubs.push(onSnapshot(query(collection(db, "chatStatus"), where("viewers", "array-contains", S.user.uid)), snap => { S.status = {}; snap.docs.forEach(d => S.status[d.id] = d.data()); paintLists(); }, e => console.error(e)));
+  S.unsubs.push(onSnapshot(query(collection(db, "chats", "announce", "msgs"), orderBy("at", "desc"), limit(1)), snap => { const m = snap.docs[0] && snap.docs[0].data(); const prevA = S.annAt || 0; S.ann = m ? { id: "announce", lastAt: m.at, lastMsg: lastTxt(m), lastUid: m.uid } : null; if (m) { S.annAt = m.at; if (prevA && m.at > prevA && m.uid !== S.user.uid && (document.hidden || !(S.open && S.open.id === "announce"))) notify("24PCM Updates", lastTxt(m), "announce"); } paintLists(); setBadge(); }, e => console.error(e)));
 }
 async function loadMissing(){ const ids = [...new Set(S.chats.filter(c => c.type === "dm").map(other))].filter(x => x && !S.people[x]); for (const id of ids) { try { const d = await getDoc(doc(db, "chatUsers", id)); if (d.exists()) S.people[id] = { id, ...d.data() }; } catch {} } if (ids.length) paintLists(); }
-function paintLists(){ if (S.open || !S.me) return; const typing = document.activeElement && document.activeElement.id === "q"; if (["chats", "updates"].includes(S.tab) && !typing) render(); else { const n = document.querySelector("nav"); if (n) n.outerHTML = navHtml(); } }
+function paintLists(){ if (!S.me) return; if (S.open) { setBadge(); return; } const typing = document.activeElement && document.activeElement.id === "q"; if (["chats", "updates"].includes(S.tab) && !typing) render(); else { const n = document.querySelector("nav"); if (n) n.outerHTML = navHtml(); } }
 
 function render(){
   if (!S.user) return login();
@@ -131,8 +175,8 @@ function render(){
 }
 const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
 function navHtml(){
-  const un = S.chats.some(c => (c.lastMsg || c.type === "group") && isUnread(c)), ua = isUnread(S.ann);
-  return `<nav>${[["chats", "💬", "Chats", un], ["people", "👥", "People", 0], ["updates", "📢", "Updates", ua], ["me", "👤", "Me", 0]].map(n => `<button class="${S.tab === n[0] ? "on" : ""}" data-a="tab" data-v="${n[0]}"><span>${n[1]}</span>${n[2]}${n[3] ? `<i class="dot"></i>` : ""}</button>`).join("")}</nav>`;
+  const un = unreadCount(), ua = (isUnread(S.ann) ? 1 : 0) + unseenStatus();
+  return `<nav>${[["chats", "💬", "Chats", un], ["people", "👥", "People", 0], ["updates", "📢", "Updates", ua], ["me", "👤", "Me", 0]].map(n => `<button class="${S.tab === n[0] ? "on" : ""}" data-a="tab" data-v="${n[0]}"><span>${n[1]}</span>${n[2]}${n[3] ? `<i class="cnt">${n[3] > 9 ? "9+" : n[3]}</i>` : ""}</button>`).join("")}</nav>`;
 }
 function login(){
   const user = S.mode === "user";
@@ -151,12 +195,13 @@ function login(){
 }
 function chatRow(c){
   const g = c.type === "group", o = g ? null : S.people[other(c)], nm = cname(c);
-  return `<div class="li" data-a="open" data-id="${esc(c.id)}"><div class="av">${g ? "👥" : (o && o.photo ? `<img src="${esc(o.photo)}">` : esc(initial(nm)))}${!g && online(o) ? `<span class="on-dot"></span>` : ""}</div><div class="sp"><b>${esc(nm)}</b><div class="last">${c.lastBy && g ? esc(c.lastBy) + ": " : ""}${esc(c.lastMsg || "")}</div></div><div class="tm">${ftime(c.lastAt)}${isUnread(c) ? `<br><span class="badge"></span>` : ""}</div></div>`;
+  return `<div class="li" data-a="open" data-id="${esc(c.id)}"><div class="av">${g ? "👥" : (o && o.photo ? `<img src="${esc(o.photo)}">` : esc(initial(nm)))}${!g && online(o) ? `<span class="on-dot"></span>` : ""}</div><div class="sp"><b>${esc(nm)}${c.support ? `<span class="tag">Support</span>` : ""}</b><div class="last">${c.lastBy && g ? esc(c.lastBy) + ": " : ""}${esc(c.lastMsg || "")}</div></div><div class="tm">${ftime(c.lastAt)}${isUnread(c) ? `<br><span class="badge"></span>` : ""}</div></div>`;
 }
 function vChats(){
   const l = S.chats.filter(c => c.lastMsg || c.type === "group").sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0)).filter(c => !S.q || cname(c).toLowerCase().includes(S.q.toLowerCase()));
   return `<div class="srch"><input id="q" placeholder="Search chats…" value="${esc(S.q)}"></div>
   <a class="wa" href="https://wa.me/${WA}" target="_blank" rel="noopener"><span style="font-size:26px">💬</span><div class="sp"><b>Chat with 24PCM on WhatsApp</b><div class="small mut">Prefer WhatsApp? Message us there.</div></div><span class="mut">›</span></a>
+  ${isAdmin() ? "" : `<div class="li" data-a="support"><div class="av" style="background:var(--navy)">🛟</div><div class="sp"><b>Chat with 24PCM support</b><div class="last">Ask a question inside the app</div></div></div>`}
   <div class="li" data-a="open" data-id="announce"><div class="av" style="background:var(--navy)">📢</div><div class="sp"><b>24PCM Updates</b><div class="last">${esc(S.ann ? S.ann.lastMsg : "News and announcements")}</div></div><div class="tm">${S.ann ? ftime(S.ann.lastAt) : ""}${isUnread(S.ann) ? `<br><span class="badge"></span>` : ""}</div></div>
   ${l.map(chatRow).join("") || `<p class="mut" style="padding:20px 18px">No chats yet. Tap + to find a person or start a group.</p>`}`;
 }
@@ -167,10 +212,21 @@ function vPeople(){
   ${all.map(u => `<div class="li" data-a="dm" data-id="${esc(u.id)}">${avatar(u)}<div class="sp"><b>${esc(u.name)}</b><div class="last">${u.username ? "@" + esc(u.username) + " · " : ""}${online(u) ? "online" : "last seen " + ftime(u.lastSeen)}</div></div></div>`).join("") || `<p class="mut" style="padding:20px 18px">${S.peopleAll ? "Nobody else has joined yet. Share the app with friends." : "Loading…"}</p>`}`;
 }
 async function loadPeople(){ if (S.loadingP) return; S.loadingP = true; try { const r = await getDocs(query(collection(db, "chatUsers"), limit(300))); r.docs.forEach(d => S.people[d.id] = { id: d.id, ...d.data() }); S.peopleAll = true; } catch (e) { console.error(e); } S.loadingP = false; if (!S.open && S.tab === "people") render(); }
-function vUpdates(){ return `<div style="padding:16px"><div class="item" style="margin:0"><b>📢 24PCM Updates</b><p class="mut small" style="margin:4px 0 12px">News, new apps and new episodes from Developer 24PCM.</p><button class="btn gold full" data-a="open" data-id="announce">Open updates</button></div></div>`; }
+function vUpdates(){
+  const mine = activeItems(S.myStatus), others = Object.entries(S.status).filter(([id, s]) => id !== S.user.uid && activeItems(s).length).sort((a, b) => Math.max(...activeItems(b[1]).map(i => i.at)) - Math.max(...activeItems(a[1]).map(i => i.at)));
+  const ring = (id, items) => items.some(i => i.at > lsGet(seenKey(id), 0)) ? "ring" : "ring seen";
+  return `<div class="sec">Status</div>
+  <div class="li" data-a="${mine.length ? "stview" : "stnew"}" data-id="${esc(S.user.uid)}"><div style="position:relative">${avatar(S.me, "", mine.length ? "ring" : "")}<span class="plus" data-a="stnew">+</span></div><div class="sp"><b>My status</b><div class="last">${mine.length ? mine.length + " update" + (mine.length > 1 ? "s" : "") + " · " + ftime(mine[mine.length - 1].at) : "Tap to add a status. It lasts 24 hours."}</div></div></div>
+  ${others.map(([id, s]) => { const u = S.people[id] || { name: s.name }; const its = activeItems(s); return `<div class="li" data-a="stview" data-id="${esc(id)}">${avatar(u, s.name, ring(id, its))}<div class="sp"><b>${esc(u.name || s.name)}</b><div class="last">${its.length} update${its.length > 1 ? "s" : ""} · ${ftime(Math.max(...its.map(i => i.at)))}</div></div></div>`; }).join("") || `<p class="mut small" style="padding:6px 16px">No status updates from your contacts yet.</p>`}
+  <div class="sec">Channel</div>
+  <div class="li" data-a="open" data-id="announce"><div class="av" style="background:var(--navy)">📢</div><div class="sp"><b>24PCM Updates</b><div class="last">${esc(S.ann ? S.ann.lastMsg : "News, new apps and new episodes")}</div></div><div class="tm">${isUnread(S.ann) ? `<span class="badge"></span>` : ""}</div></div>`;
+}
 function vMe(){
   const m = S.me;
-  return `<div class="item" style="text-align:center"><div style="display:grid;place-items:center">${avatar(m)}</div><h2 style="margin:10px 0 0">${esc(m.name)}</h2><div class="mut small">${m.username ? "@" + esc(m.username) : "Signed in with Google"}</div></div>
+  const link = inviteLink(), perm = "Notification" in window ? Notification.permission : "none";
+  return `<div class="item" style="text-align:center"><div style="display:grid;place-items:center">${avatar(m)}</div><label class="btn sm" style="display:inline-flex;margin:8px 0 0;color:var(--ink)">📷 Change photo<input type="file" accept="image/*" id="myph" hidden></label><h2 style="margin:10px 0 0">${esc(m.name)}</h2><div class="mut small">${m.username ? "@" + esc(m.username) : "Signed in with Google"}</div></div>
+  <div class="item"><b>Invite friends</b><p class="mut small" style="margin:4px 0 10px">Send your link. When they join, a chat with you opens by itself.</p><button class="btn gold full" data-a="invwa">Share on WhatsApp</button><button class="btn full" style="margin-top:8px" data-a="invcopy">Copy my link</button></div>
+  <div class="item"><b>Alerts</b>${perm === "granted" ? `<p class="mut small" style="margin:4px 0 0">Alerts are on ✓ You get one when a message arrives while the app is open or in the background.</p>` : perm === "denied" ? `<p class="mut small" style="margin:4px 0 0">Alerts are blocked. In Chrome tap the lock next to the address, then Notifications, then Allow.</p>` : perm === "none" ? `<p class="mut small" style="margin:4px 0 0">This phone does not support alerts.</p>` : `<p class="mut small" style="margin:4px 0 10px">Get an alert when a message arrives.</p><button class="btn gold full" data-a="alerts">Turn on alerts</button>`}</div>
   <div class="item"><b>Your name</b><input id="mn" value="${esc(m.name)}" maxlength="40"><button class="btn gold full" data-a="savename">Save name</button></div>
   ${standalone() ? `<div class="item"><b>Installed ✓</b><p class="mut small" style="margin:4px 0 0">You are using it as an app.</p></div>` : `<div class="item"><b>Install on your phone</b><p class="mut small" style="margin:4px 0 10px">Opens like a real app from your home screen.</p><button class="btn gold full" data-a="install">⬇ Install app</button></div>`}
   <a class="wa" href="https://wa.me/${WA}" target="_blank" rel="noopener"><span style="font-size:26px">💬</span><div class="sp"><b>Chat with 24PCM on WhatsApp</b></div><span class="mut">›</span></a>
@@ -183,9 +239,9 @@ function openChat(cid, c){
   S.open = chat; S.msgs = [];
   const canPost = cid !== "announce" || isAdmin(), o = chat.type === "dm" ? S.people[other(chat)] : null;
   const sub = chat.type === "group" ? (chat.members || []).length + " members" : chat.type === "channel" ? "Official announcements" : (online(o) ? "online" : "");
-  app.innerHTML = `<header class="top"><button class="back" data-a="close">‹</button>${chat.type === "dm" ? avatar(o, cname(chat)) : `<div class="av">${chat.type === "group" ? "👥" : "📢"}</div>`}<b>${esc(chat.type === "channel" ? "24PCM Updates" : cname(chat))}<small>${esc(sub)}</small></b>${chat.type === "group" && chat.createdBy === S.user.uid ? `<button class="ic" data-a="members">⋯</button>` : ""}</header>
+  app.innerHTML = `<header class="top"><button class="back" data-a="close">‹</button>${chat.type === "dm" ? avatar(o, cname(chat)) : `<div class="av">${chat.type === "group" ? "👥" : "📢"}</div>`}<b>${esc(chat.type === "channel" ? "24PCM Updates" : cname(chat))}<small>${esc(sub)}</small></b>${chat.type === "group" ? `<button class="ic" data-a="ginfo">⋯</button>` : ""}</header>
   <div class="msgs" id="ml"></div>
-  ${canPost ? `<div class="comp"><label class="ic" style="margin:0;border-radius:50%;width:46px;height:46px">📷<input type="file" accept="image/*" id="pic" hidden></label><textarea id="tx" rows="1" placeholder="Message"></textarea><button class="send" data-a="send">➤</button></div>` : `<div class="comp" style="justify-content:center"><span class="mut small">Only 24PCM can post here.</span></div>`}`;
+  ${canPost ? `<div class="comp"><label class="cb">📷<input type="file" accept="image/*" id="pic" hidden></label><button class="cb" data-a="cardpick">🔗</button><textarea id="tx" rows="1" placeholder="Message"></textarea><button class="cb" id="mic" data-a="mic">🎤</button><button class="send" data-a="send">➤</button></div>` : `<div class="comp" style="justify-content:center"><span class="mut small">Only 24PCM can post here.</span></div>`}`;
   const tx = $("#tx"); if (tx) tx.addEventListener("input", () => { tx.style.height = "auto"; tx.style.height = Math.min(120, tx.scrollHeight) + "px"; });
   const pic = $("#pic"); if (pic) pic.onchange = async () => { const f = pic.files[0]; pic.value = ""; if (!f) return; try { const img = await shrinkFile(f, 900, 0.7); if (img.length > 280000) return toast("Picture is too big"); await post({ img }); } catch (e) { console.error(e); toast("Could not send the picture"); } };
   if (S.openUnsub) S.openUnsub();
@@ -195,22 +251,23 @@ function paintMsgs(){
   const ml = $("#ml"); if (!ml || !S.open) return; const near = ml.scrollHeight - ml.scrollTop - ml.clientHeight < 140; let day = "", h = "";
   const ch = S.open.type === "channel", g = S.open.type === "group";
   S.msgs.forEach(m => { const d = fday(m.at); if (d !== day) { day = d; h += `<div class="day">${d}</div>`; }
-    const me = m.uid === S.user.uid; h += `<div class="m ${me ? "me" : ""} ${ch ? "ann" : ""}" data-id="${esc(m.id)}" data-own="${me || isAdmin() ? 1 : 0}">${g && !me ? `<div class="who">${esc(m.name || "")}</div>` : ""}${m.img ? `<img src="${esc(m.img)}" data-a="zoom">` : ""}${m.text ? esc(m.text) : ""}<div class="t">${ftime(m.at)}</div></div>`; });
+    const me = m.uid === S.user.uid; h += `<div class="m ${me ? "me" : ""} ${ch ? "ann" : ""}" data-id="${esc(m.id)}" data-own="${me || isAdmin() ? 1 : 0}">${g && !me ? `<div class="who">${esc(m.name || "")}</div>` : ""}${m.card ? `<a class="lk" href="${esc(m.card.u)}" target="_blank" rel="noopener">${m.card.i ? `<img src="${esc(m.card.i)}" alt="">` : `<span style="font-size:28px">🔗</span>`}<span><b>${esc(m.card.t)}</b><small>${esc((m.card.u.split("/")[2] || ""))}</small></span></a>` : ""}${m.img ? `<img src="${esc(m.img)}" data-a="zoom">` : ""}${m.aud ? `<audio controls preload="none" src="${esc(m.aud)}"></audio>` : ""}${m.text ? linkify(m.text) : ""}<div class="t">${ftime(m.at)}</div></div>`; });
   ml.innerHTML = h || `<p class="mut" style="text-align:center;margin-top:30px">No messages yet. Say hello 👋</p>`;
   if (near || S.justSent) { ml.scrollTop = ml.scrollHeight; S.justSent = false; }
 }
 async function post(p){
   const c = S.open, cid = c.id, now = Date.now(), msg = { uid: S.user.uid, name: S.me.name, at: now, ...p };
   await addDoc(collection(db, "chats", cid, "msgs"), msg);
-  const meta = { lastMsg: (p.text ? p.text : "📷 Photo").slice(0, 60), lastAt: now, lastBy: S.me.name, lastUid: S.user.uid };
+  const meta = { lastMsg: lastTxt(p).slice(0, 60), lastAt: now, lastBy: S.me.name, lastUid: S.user.uid };
   if (cid === "announce") await setDoc(doc(db, "chats", "announce"), { type: "channel", title: "24PCM Updates", ...meta }, { merge: true });
   else await updateDoc(doc(db, "chats", cid), meta);
   S.justSent = true;
 }
 async function sendMsg(){ const tx = $("#tx"); if (!tx) return; const text = tx.value.trim(); if (!text) return; tx.value = ""; tx.style.height = "auto"; try { await post({ text: text.slice(0, 2000) }); } catch (e) { console.error(e); tx.value = text; toast("Could not send. Check your internet."); } }
-async function startDM(id){
+async function startDM(id, extra){
   const a = S.user.uid, cid = [a, id].sort().join("_"); let c = S.chats.find(x => x.id === cid);
-  if (!c) { const p = S.people[id]; const d = { type: "dm", members: [a, id], names: { [a]: S.me.name, [id]: p ? p.name : "Chat" }, createdBy: a, lastMsg: "", lastAt: 0, lastBy: "", lastUid: "", at: Date.now() }; try { const ex = await getDoc(doc(db, "chats", cid)); if (!ex.exists()) await setDoc(doc(db, "chats", cid), d); c = { id: cid, ...(ex.exists() ? ex.data() : d) }; } catch (e) { console.error(e); return toast("Could not open this chat"); } }
+  if (!S.people[id]) { try { const pd = await getDoc(doc(db, "chatUsers", id)); if (pd.exists()) S.people[id] = { id, ...pd.data() }; } catch {} }
+  if (!c) { const p = S.people[id]; const d = { type: "dm", members: [a, id], names: { [a]: S.me.name, [id]: p ? p.name : "Chat" }, createdBy: a, lastMsg: "", lastAt: 0, lastBy: "", lastUid: "", at: Date.now(), ...(extra || {}) }; try { const ex = await getDoc(doc(db, "chats", cid)); if (!ex.exists()) await setDoc(doc(db, "chats", cid), d); c = { id: cid, ...(ex.exists() ? ex.data() : d) }; } catch (e) { console.error(e); return toast("Could not open this chat"); } }
   openChat(cid, c);
 }
 function modal(html){ const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet">${html}</div>`; m.addEventListener("click", e => { if (e.target === m) m.remove(); }); document.body.appendChild(m); return m; }
@@ -221,14 +278,113 @@ async function newGroup(){
     const name = m.querySelector("#gn").value.trim(), ids = [...m.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value);
     if (!name) return m.querySelector("#ge").textContent = "Give the group a name."; if (!ids.length) return m.querySelector("#ge").textContent = "Pick at least one person.";
     const mem = [S.user.uid, ...ids], names = {}; mem.forEach(i => names[i] = (S.people[i] || {}).name || "");
-    const id = uid(), d = { type: "group", title: name, members: mem, names, createdBy: S.user.uid, lastMsg: "Group created", lastAt: Date.now(), lastBy: S.me.name, lastUid: S.user.uid, at: Date.now() };
+    const id = uid(), d = { type: "group", title: name, members: mem, names, createdBy: S.user.uid, inv: true, lastMsg: "Group created", lastAt: Date.now(), lastBy: S.me.name, lastUid: S.user.uid, at: Date.now() };
     try { await setDoc(doc(db, "chats", id), d); m.remove(); openChat(id, { id, ...d }); } catch (e) { console.error(e); m.querySelector("#ge").textContent = "Could not create the group."; }
   };
 }
-async function manageMembers(){
-  const c = S.open; await loadPeople(); const ppl = Object.values(S.people).filter(u => u.id !== S.user.uid).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-  const m = modal(`<h2>${esc(c.title)}</h2><label>Members</label>${ppl.map(u => `<label class="pick"><input type="checkbox" value="${esc(u.id)}" ${(c.members || []).includes(u.id) ? "checked" : ""}> ${avatar(u)}<span>${esc(u.name)}</span></label>`).join("")}<button class="btn gold full" id="ms" style="margin-top:12px">Save members</button>`);
-  m.querySelector("#ms").onclick = async () => { const ids = [S.user.uid, ...[...m.querySelectorAll("input:checked")].map(x => x.value)], names = { ...(c.names || {}) }; ids.forEach(i => names[i] = (S.people[i] || {}).name || names[i] || ""); try { await updateDoc(doc(db, "chats", c.id), { members: ids, names }); c.members = ids; toast("Members saved"); m.remove(); } catch (e) { console.error(e); toast("Could not save"); } };
+const inviteLink = () => location.origin + location.pathname + "?inv=" + S.user.uid;
+async function copyText(t){ try { await navigator.clipboard.writeText(t); toast("Link copied"); } catch { window.prompt("Copy this link", t); } }
+const waShare = text => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+async function groupInfo(){
+  const c = S.open, link = location.origin + location.pathname + "?join=" + c.id, creator = c.createdBy === S.user.uid;
+  if (creator) await loadPeople();
+  const ppl = creator ? Object.values(S.people).filter(u => u.id !== S.user.uid).sort((a, b) => (a.name || "").localeCompare(b.name || "")) : [];
+  const m = modal(`<h2>${esc(c.title)}</h2><p class="mut small" style="margin:0 0 8px">${(c.members || []).length} members</p><label>Invite link</label><input readonly value="${esc(link)}"><button class="btn gold full" data-s="w">Share on WhatsApp</button><button class="btn full" style="margin-top:8px" data-s="c">Copy link</button>
+  ${creator ? `<label style="margin-top:14px">Members</label>${ppl.map(u => `<label class="pick"><input type="checkbox" value="${esc(u.id)}" ${(c.members || []).includes(u.id) ? "checked" : ""}> ${avatar(u)}<span>${esc(u.name)}</span></label>`).join("")}<button class="btn gold full" id="ms" style="margin-top:12px">Save members</button>` : ""}`);
+  m.querySelector("[data-s=w]").onclick = () => waShare("Join our group " + c.title + " on 24PCM Chat: " + link);
+  m.querySelector("[data-s=c]").onclick = () => copyText(link);
+  const ms = m.querySelector("#ms"); if (ms) ms.onclick = async () => { const ids = [S.user.uid, ...[...m.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value)], names = { ...(c.names || {}) }; ids.forEach(i => names[i] = (S.people[i] || {}).name || names[i] || ""); try { await updateDoc(doc(db, "chats", c.id), { members: ids, names }); c.members = ids; toast("Members saved"); m.remove(); } catch (e) { console.error(e); toast("Could not save"); } };
+}
+async function processPending(isNew){
+  const p = lsGet("pend", null); if (!p) return; try { localStorage.removeItem("pend"); } catch {}
+  const me = S.user.uid;
+  try {
+    if (p.join) {
+      const r = doc(db, "chats", p.join), g = await getDoc(r);
+      if (!g.exists() || g.data().type !== "group" || !g.data().inv) return toast("This group link is not valid");
+      const d = g.data(); let members = d.members || [];
+      if (!members.includes(me)) { members = [...members, me]; await updateDoc(r, { members, names: { ...(d.names || {}), [me]: S.me.name } }); toast("You joined " + d.title); }
+      openChat(p.join, { id: p.join, ...d, members });
+    } else if (p.support) await openSupport();
+    else if (p.inv && p.inv !== me) {
+      await startDM(p.inv);
+      if (isNew && S.open) { try { await post({ text: "Hi 👋 I joined from your invite." }); } catch {} }
+    }
+  } catch (e) { console.error(e); toast("Could not open the link"); }
+}
+async function openSupport(){
+  try { const a = await getDoc(doc(db, "chatMeta", "admin")); if (!a.exists()) return toast("Support is not ready yet. Use the WhatsApp button."); if (a.data().uid === S.user.uid) return toast("This is your own support inbox"); S.people[a.data().uid] = S.people[a.data().uid] || { id: a.data().uid, name: a.data().name }; await startDM(a.data().uid, { support: true }); } catch (e) { console.error(e); toast("Could not open support"); }
+}
+async function changePhoto(f){ try { const img = await shrinkFile(f, 256, 0.72); if (img.length > 55000) return toast("Picture is too big"); await updateDoc(doc(db, "chatUsers", S.user.uid), { photo: img }); S.me.photo = img; S.people[S.user.uid] = S.me; toast("Photo saved"); render(); } catch (e) { console.error(e); toast("Could not save the photo"); } }
+
+/* ---------- status ---------- */
+function contacts(){ const set = new Set(); S.chats.forEach(c => (c.members || []).forEach(m => { if (m !== S.user.uid) set.add(m); })); return [...set].slice(0, 300); }
+async function saveStatus(item){
+  const items = [...activeItems(S.myStatus), item].slice(-5), d = { uid: S.user.uid, name: S.me.name, items, viewers: contacts(), at: Date.now() };
+  await setDoc(doc(db, "chatStatus", S.user.uid), d); S.myStatus = d;
+}
+function newStatus(){
+  const cols = ["#10306b", "#7a1f3d", "#1f6b4a", "#6b4a10", "#3b1f6b"]; let bg = cols[0], img = "";
+  const m = modal(`<h2>New status</h2><div class="spv" id="sv" style="background:${bg}"><textarea id="st" maxlength="300" placeholder="Type a status"></textarea></div><div class="dots">${cols.map(c => `<i data-c="${c}" style="background:${c}"></i>`).join("")}</div>
+  <label class="btn full" style="margin:0 0 10px;color:var(--ink)">📷 Add a picture<input type="file" accept="image/*" id="sf" hidden></label><div class="err" id="se"></div><button class="btn gold full" id="ss">Post status</button><p class="mut small" style="text-align:center">Visible for 24 hours to people you have chatted with.</p>`);
+  m.querySelectorAll("[data-c]").forEach(d => d.onclick = () => { bg = d.dataset.c; m.querySelector("#sv").style.background = bg; });
+  m.querySelector("#sf").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await shrinkFile(f, 800, 0.7); if (img.length > 230000) { img = ""; m.querySelector("#se").textContent = "Picture is too big."; return; } m.querySelector("#sv").innerHTML = `<img src="${img}"><textarea id="st" maxlength="300" placeholder="Add a caption" style="min-height:60px;font-size:16px"></textarea>`; } catch { m.querySelector("#se").textContent = "Could not read the picture."; } };
+  m.querySelector("#ss").onclick = async () => { const text = m.querySelector("#st").value.trim(); if (!text && !img) return m.querySelector("#se").textContent = "Type something or add a picture."; const it = { id: uid(), at: Date.now(), bg }; if (text) it.text = text; if (img) it.img = img; try { m.querySelector("#ss").disabled = true; await saveStatus(it); m.remove(); toast("Status posted"); render(); } catch (e) { console.error(e); m.querySelector("#se").textContent = "Could not post. Try again."; m.querySelector("#ss").disabled = false; } };
+}
+async function viewStatus(ownerId){
+  const own = ownerId === S.user.uid, src = own ? S.myStatus : S.status[ownerId]; let items = activeItems(src); if (!items.length) return toast("No updates");
+  let i = 0; if (!own) { const last = lsGet(seenKey(ownerId), 0), k = items.findIndex(x => x.at > last); i = k < 0 ? 0 : k; }
+  const who = own ? S.me : (S.people[ownerId] || { name: src.name }), ov = document.createElement("div"); ov.className = "stat"; document.body.appendChild(ov); let t, seen = [];
+  if (own) { try { const r = await getDocs(collection(db, "chatStatus", S.user.uid, "seen")); seen = r.docs.map(d => d.data()); } catch {} }
+  const close = () => { clearTimeout(t); ov.remove(); render(); };
+  const go = d => { i += d; if (i < 0) i = 0; if (i >= items.length) return close(); show(); };
+  function show(){
+    clearTimeout(t); const it = items[i];
+    ov.innerHTML = `<div class="bars">${items.map((_, k) => `<i class="${k <= i ? "c" : ""}"></i>`).join("")}</div><div class="shd">${avatar(who)}<b>${esc(who.name)}<small>${ftime(it.at)}</small></b>${own ? `<button class="ic" data-x="del">🗑</button>` : ""}<button class="ic" data-x="x">✕</button></div>
+    <div class="sbody" style="background:${it.img ? "#000" : esc(it.bg || "#10306b")}">${it.img ? `<img src="${esc(it.img)}">` : ""}${it.text ? `<div class="stx">${esc(it.text)}</div>` : ""}</div><div class="tap l" data-x="p"></div><div class="tap r" data-x="n"></div>
+    ${own ? `<div class="seenb" data-x="seen">👁 Seen by ${seen.filter(v => v.at >= it.at).length}</div>` : ""}`;
+    if (!own) { lsSet(seenKey(ownerId), it.at); setDoc(doc(db, "chatStatus", ownerId, "seen", S.user.uid), { name: S.me.name, at: Date.now(), item: it.id }).catch(() => {}); }
+    t = setTimeout(() => go(1), 5500);
+  }
+  ov.onclick = async e => { const x = e.target.closest("[data-x]"); if (!x) return; const k = x.dataset.x;
+    if (k === "x") close(); else if (k === "n") go(1); else if (k === "p") go(-1);
+    else if (k === "seen") { clearTimeout(t); const list = seen.filter(v => v.at >= items[i].at).map(v => v.name); toast(list.length ? list.join(", ") : "Nobody yet"); t = setTimeout(() => go(1), 5500); }
+    else if (k === "del") { clearTimeout(t); if (!confirm("Delete this update?")) { t = setTimeout(() => go(1), 5500); return; } const rest = items.filter((_, j) => j !== i); try { if (rest.length) { const d = { ...S.myStatus, items: rest }; await setDoc(doc(db, "chatStatus", S.user.uid), d); S.myStatus = d; } else { await deleteDoc(doc(db, "chatStatus", S.user.uid)); S.myStatus = null; } } catch { toast("Could not delete"); } close(); } };
+  show();
+}
+
+/* ---------- voice notes ---------- */
+async function micToggle(){
+  const btn = $("#mic");
+  if (S.rec) { S.rec.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) return toast("This phone cannot record here");
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return toast("Allow the microphone to record"); }
+  const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 }), chunks = [], t0 = Date.now();
+  S.rec = { stop: () => { try { rec.stop(); } catch {} }, cancel: false };
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  let tick = setInterval(() => { const b = $("#mic"); const s = Math.round((Date.now() - t0) / 1000); if (b) b.textContent = "■ " + s + "s"; if (s >= 60) S.rec && S.rec.stop(); }, 500);
+  rec.onstop = async () => {
+    clearInterval(tick); stream.getTracks().forEach(x => x.stop()); const cancelled = S.rec && S.rec.cancel, dur = Math.round((Date.now() - t0) / 1000); S.rec = null;
+    const b = $("#mic"); if (b) { b.classList.remove("rec"); b.textContent = "🎤"; } const cx = $("#micx"); if (cx) cx.remove();
+    if (cancelled || !chunks.length || dur < 1) return;
+    const blob = new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" });
+    const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+    if (url.length > 290000) return toast("Voice note is too long. Keep it under 1 minute.");
+    try { await post({ aud: url, dur }); } catch (e) { console.error(e); toast("Could not send the voice note"); }
+  };
+  rec.start(); btn.classList.add("rec"); btn.textContent = "■ 0s";
+  const x = document.createElement("button"); x.className = "cb"; x.id = "micx"; x.textContent = "✕"; x.onclick = () => { if (S.rec) { S.rec.cancel = true; S.rec.stop(); } }; btn.after(x);
+}
+
+/* ---------- share links as cards ---------- */
+async function cardPick(){
+  const apps = [["24PCM Market: apps for your business", SITE + "market.html"], ["24PCM Series: watch series", SITE + "watch.html"], ["24PCM Chat: join me", inviteLink()]];
+  const m = modal(`<h2>Share a link</h2><label>Apps</label>${apps.map((a, i) => `<div class="lrow" data-k="a${i}"><span style="font-size:26px">🔗</span><div class="sp"><b>${esc(a[0])}</b></div></div>`).join("")}<label style="margin-top:12px">Series</label><div id="sl" class="mut small">Loading…</div><label style="margin-top:12px">Any link</label><input id="cu" placeholder="https://…"><input id="ct" placeholder="Title (optional)"><button class="btn gold full" id="cs">Send link</button>`);
+  const send = async (t, u, i) => { try { m.remove(); const card = { t: String(t).slice(0, 80), u: String(u).slice(0, 400) }; if (i) card.i = i; await post({ card }); } catch (e) { console.error(e); toast("Could not send"); } };
+  m.querySelectorAll("[data-k^=a]").forEach(el => el.onclick = () => { const a = apps[+el.dataset.k.slice(1)]; send(a[0], a[1]); });
+  m.querySelector("#cs").onclick = () => { const u = m.querySelector("#cu").value.trim(); if (!/^https?:\/\//i.test(u)) return toast("Type a link that starts with https://"); send(m.querySelector("#ct").value.trim() || u.split("/")[2], u); };
+  try { const r = await getDocs(collection(db, "series")); const list = r.docs.filter(d => d.id !== "_cfg" && (d.data().title || "")).map(d => ({ id: d.id, ...d.data() })).slice(0, 30); const sl = m.querySelector("#sl"); sl.className = ""; sl.innerHTML = list.map(x => `<div class="lrow" data-s="${esc(x.id)}">${/^https?:/.test(x.cover || "") && x.cover.length < 400 ? `<img src="${esc(x.cover)}">` : `<span style="font-size:26px">🎬</span>`}<div class="sp"><b>${esc(x.title)}</b></div></div>`).join("") || `<span class="mut small">No series yet.</span>`; sl.querySelectorAll("[data-s]").forEach(el => el.onclick = () => { const x = list.find(v => v.id === el.dataset.s); send(x.title, SITE + "watch.html#" + x.id, /^https?:/.test(x.cover || "") && x.cover.length < 400 ? x.cover : ""); }); } catch { const sl = m.querySelector("#sl"); if (sl) sl.textContent = "Could not load series."; }
 }
 
 const actions = {
@@ -250,12 +406,21 @@ const actions = {
   dm(d){ startDM(d.id); },
   send(){ sendMsg(); },
   plus(){ const m = modal(`<h2>Start</h2><button class="btn gold full" data-s="p">👤 Chat with a person</button><button class="btn full" style="margin-top:10px" data-s="g">👥 New group</button>`); m.querySelector("[data-s=p]").onclick = () => { m.remove(); S.tab = "people"; S.q = ""; render(); }; m.querySelector("[data-s=g]").onclick = () => { m.remove(); newGroup(); }; },
-  members(){ manageMembers(); },
+  ginfo(){ groupInfo(); },
+  support(){ openSupport(); },
+  stnew(d, a, e){ e.stopPropagation(); newStatus(); },
+  stview(d){ viewStatus(d.id); },
+  mic(){ micToggle(); },
+  cardpick(){ cardPick(); },
+  invwa(){ waShare(S.me.name + " invited you to 24PCM Chat. Join here: " + inviteLink()); },
+  invcopy(){ copyText(inviteLink()); },
+  async alerts(){ try { await Notification.requestPermission(); } catch {} render(); },
   zoom(d, a){ const m = modal(`<img class="big" src="${a.src}"><button class="btn full" style="margin-top:10px" data-s="x">Close</button>`); m.querySelector("[data-s=x]").onclick = () => m.remove(); },
   async savename(){ const n = ($("#mn").value || "").trim().slice(0, 40); if (!n) return toast("Type a name"); try { await updateDoc(doc(db, "chatUsers", S.user.uid), { name: n }); S.me.name = n; S.people[S.user.uid] = S.me; toast("Name saved"); render(); } catch { toast("Could not save"); } },
   async install(){ if (S.deferred) { const d = S.deferred; d.prompt(); try { await d.userChoice; } catch {} S.deferred = null; render(); } else toast(standalone() ? "Already installed" : "Open this page in Chrome and wait a few seconds, then tap Install again"); }
 };
 document.addEventListener("click", async e => { const a = e.target.closest("[data-a]"); if (!a || !actions[a.dataset.a]) return; try { await actions[a.dataset.a](a.dataset, a, e); } catch (err) { console.error(err); toast("Something went wrong. Try again."); } });
+document.addEventListener("change", e => { if (e.target && e.target.id === "myph" && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ""; changePhoto(f); } });
 document.addEventListener("keydown", e => { if (e.target && e.target.id === "tx" && e.key === "Enter" && !e.shiftKey && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { e.preventDefault(); sendMsg(); } });
 let pressT; document.addEventListener("contextmenu", e => { const m = e.target.closest(".m[data-own='1']"); if (m && S.open) { e.preventDefault(); delMsg(m.dataset.id); } });
 document.addEventListener("touchstart", e => { const m = e.target.closest(".m[data-own='1']"); if (m && S.open) pressT = setTimeout(() => delMsg(m.dataset.id), 650); }, { passive: true });
