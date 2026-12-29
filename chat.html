@@ -197,7 +197,7 @@ if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = { apiKey: "AIzaSyBRIl7bHMTLbjMkKJvVuvuU8E0YCE6Aa2Y", authDomain: "pcm-control-panel.firebaseapp.com", projectId: "pcm-control-panel", storageBucket: "pcm-control-panel.appspot.com", messagingSenderId: "", appId: "" };
@@ -216,6 +216,11 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 try { const _a = JSON.parse(localStorage.getItem("ap") || "{}"); document.documentElement.dataset.theme = _a.theme === "light" ? "light" : "dark"; } catch {}
 const S = { status: {}, myStatus: null, notified: {}, gotChats: false, rec: null, user: null, me: null, admin: false, chats: [], ann: null, tab: "chats", open: null, msgs: [], people: {}, peopleAll: false, q: "", mode: "google", signup: false, msg: "", unsubs: [], openUnsub: null, deferred: null, beatT: null };
+const DEF = { voice: 60, tr: 4000, groups: 99, gsize: 256, chans: 99, stday: 10, stpic: true, ttl: true, hide: true, pin: true };
+const isPrem = () => !!(S.prem && S.prem.until > Date.now());
+const LIM = () => Object.assign({}, DEF, ((isPrem() ? (S.cfg || {}).prem : (S.cfg || {}).free) || {}));
+const premMsg = () => toast("This is a Premium feature. Message 24PCM on WhatsApp to get Premium.");
+document.addEventListener("click", e => { const a = e.target && e.target.closest && e.target.closest("a.lk"); if (!a || !S.user) return; const u = a.getAttribute("href") || "", t = ((a.querySelector("b") || {}).textContent || u).slice(0, 80), key = "l_" + u.replace(/[^a-z0-9]/gi, "").toLowerCase().slice(-60); if (!key || key === "l_") return; (async () => { const r = doc(db, "chatClicks", key); try { await updateDoc(r, { n: increment(1) }); } catch { try { await setDoc(r, { n: 1, label: t, url: u.slice(0, 300) }); } catch {} } })(); }, true);
 const isAdmin = () => !!S.admin;
 const initial = n => (String(n || "?").trim()[0] || "?").toUpperCase();
 const online = u => u && !u.hideSeen && u.lastSeen && Date.now() - u.lastSeen < 130000;
@@ -276,6 +281,8 @@ async function enter(u){
   try { await getDoc(doc(db, "chatAdmin", "check")); S.admin = true; } catch { S.admin = false; }
   if (S.admin) { try { await setDoc(doc(db, "chatMeta", "admin"), { uid: u.uid, name: S.me.name }); } catch {} }
   try { const st = await getDoc(doc(db, "chatStatus", u.uid)); S.myStatus = st.exists() ? st.data() : null; } catch {}
+  try { const c = await getDoc(doc(db, "chatConfig", "main")); S.cfg = c.exists() ? c.data() : null; } catch {}
+  try { const pr = await getDoc(doc(db, "chatPremium", u.uid)); S.prem = pr.exists() ? pr.data() : null; } catch {}
   listen(); render(); if (hasPin()) showLock(); if (S.me.lang && window.__pcmSetLang && S.me.lang !== curLang() && !lsGet("langset", false)) { window.__pcmSetLang(S.me.lang); lsSet("langset", true); }
   if (!S.me.country || !S.me.lang) profileSetup(true);
   processPending(isNew);
@@ -380,6 +387,7 @@ function vUpdates(){
 function vMe(){
   const m = S.me, link = inviteLink(), perm = "Notification" in window ? Notification.permission : "none", pin = hasPin();
   return `<div class="item" style="text-align:center"><div style="display:grid;place-items:center">${avatar(m)}</div><label class="btn sm" style="display:inline-flex;margin:8px 0 0;color:var(--ink)">📷 Change photo<input type="file" accept="image/*" id="myph" hidden></label><h2 style="margin:10px 0 0">${esc(m.name)}</h2><div class="mut small">${m.username ? "@" + esc(m.username) : "Signed in with Google"}</div></div>
+  <div class="item"><b>Your plan</b><p class="mut small" style="margin:6px 0 0">${isPrem() ? "Premium until " + new Date(S.prem.until).toLocaleDateString() : "Free plan"}</p></div>
   <div class="item"><b>Your name</b><input id="mn" value="${esc(m.name)}" maxlength="40"><button class="btn gold full" data-a="savename">Save name</button></div>
   <div class="item"><b>About</b><input id="ab" maxlength="100" placeholder="Hey there! I am using 24PCM Chat." value="${esc(m.about || "")}"><button class="btn gold full" data-a="saveabout">Save about</button></div>
   ${lookCard()}
@@ -459,6 +467,7 @@ async function newGroup(){
   m.querySelector("#gs").onclick = async () => {
     const name = m.querySelector("#gn").value.trim(), ids = [...m.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value);
     if (!name) return m.querySelector("#ge").textContent = "Give the group a name."; if (!ids.length) return m.querySelector("#ge").textContent = "Pick at least one person.";
+    { const L = LIM(), mineG = S.chats.filter(c => c.type === "group" && c.createdBy === S.user.uid).length; if (mineG >= L.groups) return m.querySelector("#ge").textContent = "You reached your group limit (" + L.groups + "). Premium allows more."; if (ids.length + 1 > L.gsize) return m.querySelector("#ge").textContent = "A group can have up to " + L.gsize + " people."; }
     const mem = [S.user.uid, ...ids], names = {}; mem.forEach(i => names[i] = (S.people[i] || {}).name || "");
     const id = uid(), d = { type: "group", title: name, members: mem, names, createdBy: S.user.uid, inv: true, lastMsg: "Group created", lastAt: Date.now(), lastBy: S.me.name, lastUid: S.user.uid, at: Date.now() };
     try { await setDoc(doc(db, "chats", id), d); m.remove(); openChat(id, { id, ...d }); } catch (e) { console.error(e); m.querySelector("#ge").textContent = "Could not create the group."; }
@@ -510,8 +519,8 @@ function newStatus(){
   const m = modal(`<h2>New status</h2><div class="spv" id="sv" style="background:${bg}"><textarea id="st" maxlength="300" placeholder="Type a status"></textarea></div><div class="dots">${cols.map(c => `<i data-c="${c}" style="background:${c}"></i>`).join("")}</div>
   <label class="btn full" style="margin:0 0 10px;color:var(--ink)">📷 Add a picture<input type="file" accept="image/*" id="sf" hidden></label><label class="pick" style="margin-bottom:10px"><input type="checkbox" id="sdl" checked> Let others save my status</label><div class="err" id="se"></div><button class="btn gold full" id="ss">Post status</button><p class="mut small" style="text-align:center">Visible for 24 hours to people you have chatted with.</p>`);
   m.querySelectorAll("[data-c]").forEach(d => d.onclick = () => { bg = d.dataset.c; m.querySelector("#sv").style.background = bg; });
-  m.querySelector("#sf").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await prepImage(f, 1080, 150000); if (!img) { img = ""; m.querySelector("#se").textContent = "Picture is too big."; return; } m.querySelector("#sv").innerHTML = `<img src="${img}"><textarea id="st" maxlength="300" placeholder="Add a caption" style="min-height:60px;font-size:16px"></textarea>`; } catch { m.querySelector("#se").textContent = "Could not read the picture."; } };
-  m.querySelector("#ss").onclick = async () => { const text = m.querySelector("#st").value.trim(); if (!text && !img) return m.querySelector("#se").textContent = "Type something or add a picture."; const it = { id: uid(), at: Date.now(), bg, dl: m.querySelector("#sdl").checked }; if (text) it.text = text; if (img) it.img = img; try { m.querySelector("#ss").disabled = true; await saveStatus(it); m.remove(); toast("Status posted"); render(); } catch (e) { console.error(e); m.querySelector("#se").textContent = "Could not post. Try again."; m.querySelector("#ss").disabled = false; } };
+  m.querySelector("#sf").onchange = async e => { const f = e.target.files[0]; if (!f) return; if (!LIM().stpic) { m.querySelector("#se").textContent = "Picture status is a Premium feature."; return; } try { img = await prepImage(f, 1080, 150000); if (!img) { img = ""; m.querySelector("#se").textContent = "Picture is too big."; return; } m.querySelector("#sv").innerHTML = `<img src="${img}"><textarea id="st" maxlength="300" placeholder="Add a caption" style="min-height:60px;font-size:16px"></textarea>`; } catch { m.querySelector("#se").textContent = "Could not read the picture."; } };
+  m.querySelector("#ss").onclick = async () => { const text = m.querySelector("#st").value.trim(); if (!text && !img) return m.querySelector("#se").textContent = "Type something or add a picture."; { const L = LIM(); if (img && !L.stpic) return m.querySelector("#se").textContent = "Picture status is a Premium feature."; if (activeItems(S.myStatus).length >= L.stday) return m.querySelector("#se").textContent = "You reached the status limit for today (" + L.stday + "). Premium allows more."; } const it = { id: uid(), at: Date.now(), bg, dl: m.querySelector("#sdl").checked }; if (text) it.text = text; if (img) it.img = img; try { m.querySelector("#ss").disabled = true; await saveStatus(it); m.remove(); toast("Status posted"); render(); } catch (e) { console.error(e); m.querySelector("#se").textContent = "Could not post. Try again."; m.querySelector("#ss").disabled = false; } };
 }
 async function viewStatus(ownerId){
   const own = ownerId === S.user.uid, src = own ? S.myStatus : S.status[ownerId]; let items = activeItems(src); if (!items.length) return toast("No updates");
@@ -555,7 +564,7 @@ async function micToggle(){
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 }), chunks = [], t0 = Date.now();
   S.rec = { stop: () => { try { rec.stop(); } catch {} }, cancel: false };
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-  let tick = setInterval(() => { const b = $("#mic"); const s = Math.round((Date.now() - t0) / 1000); if (b) b.textContent = "■ " + s + "s"; if (s >= 60) S.rec && S.rec.stop(); }, 500);
+  let tick = setInterval(() => { const b = $("#mic"); const s = Math.round((Date.now() - t0) / 1000); if (b) b.textContent = "■ " + s + "s"; if (s >= LIM().voice) S.rec && S.rec.stop(); }, 500);
   rec.onstop = async () => {
     clearInterval(tick); stream.getTracks().forEach(x => x.stop()); const cancelled = S.rec && S.rec.cancel, dur = Math.round((Date.now() - t0) / 1000); S.rec = null;
     const b = $("#mic"); if (b) { b.classList.remove("rec"); b.textContent = "🎤"; } const cx = $("#micx"); if (cx) cx.remove();
@@ -610,7 +619,7 @@ function detectLang(t){
 }
 async function translateText(text, dst){
   const src = detectLang(text); if (src === dst) return { same: true, text, src };
-  const day = new Date().toDateString(), q = lsGet("trq", {}); const used = q.d === day ? q.n : 0; if (used + Math.min(text.length, 450) > 4000) throw new Error("limit");
+  const day = new Date().toDateString(), q = lsGet("trq", {}); const used = q.d === day ? q.n : 0; if (used + Math.min(text.length, 450) > LIM().tr) throw new Error("limit");
   const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text.slice(0, 450)) + "&langpair=" + src + "|" + dst);
   const j = await r.json(); const out = j && j.responseData && j.responseData.translatedText;
   if (!out || /MYMEMORY WARNING|INVALID/i.test(out) || (j.responseStatus && +j.responseStatus !== 200)) throw new Error("limit");
@@ -646,6 +655,7 @@ function showLock(onOk, closable){
     if (buf.length === 4) { const h = await sha(buf); if (h === lsGet("pin_" + S.user.uid, null)) { el.remove(); if (onOk) onOk(); } else { buf = ""; tries++; if (tries >= 5) { wait = Date.now() + 30000; tries = 0; draw("Too many tries. Wait 30 seconds."); } else draw("Wrong PIN"); } } };
 }
 function setPinFlow(){
+  if (!LIM().pin && !hasPin()) return premMsg();
   const m = modal(`<h2>${hasPin() ? "Change PIN" : "Set a PIN"}</h2><label>New 4-digit PIN</label><input id="p1" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><label>Repeat the PIN</label><input id="p2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><div class="err" id="pe"></div><button class="btn gold full" id="ps">Save PIN</button><p class="mut small">The PIN locks the app on this phone. If you forget it, sign out and sign in again.</p>`);
   m.querySelector("#ps").onclick = async () => { const a = m.querySelector("#p1").value, b = m.querySelector("#p2").value, e = m.querySelector("#pe"); if (!/^\d{4}$/.test(a)) return e.textContent = "Use exactly 4 numbers."; if (a !== b) return e.textContent = "The two PINs are different."; lsSet("pin_" + S.user.uid, await sha(a)); m.remove(); toast("PIN saved"); render(); };
 }
@@ -665,8 +675,8 @@ function chatMenu(){
   on("pin", () => { toggleLs("pc_", c.id); toast(pinned ? "Unpinned" : "Pinned"); });
   on("mute", () => { toggleLs("mu_", c.id); toast(mu ? "Notifications on" : "Notifications muted"); });
   on("auto", () => { toggleLs("at_", c.id); toast(au ? "Auto-translate off" : "Auto-translate on"); S.trTried = {}; paintMsgs(); });
-  on("hide", () => { if (!hasPin()) { toast("Set an app PIN first"); return setPinFlow(); } lsSet("hid_" + S.user.uid, [...new Set([...hidList(), c.id])]); toast("Chat hidden. Find it in Me, Hidden chats."); actions.close(); });
-  on("ttl", () => { const t = modal(`<h2>Disappearing messages</h2>${[[0, "Off"], [86400000, "24 hours"], [604800000, "7 days"]].map(([v, l]) => `<button class="mi" data-v="${v}">${c.ttl === v || (!c.ttl && !v) ? "✓ " : ""}${l}</button>`).join("")}<p class="mut small">New messages in this chat disappear after the time you pick.</p>`); t.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { const v = +b.dataset.v; try { await updateDoc(doc(db, "chats", c.id), { ttl: v }); c.ttl = v; t.remove(); paintMsgs(); toast(v ? "Disappearing messages on" : "Disappearing messages off"); } catch (e) { console.error(e); toast("Could not change"); } }); });
+  on("hide", () => { if (!LIM().hide) return premMsg(); if (!hasPin()) { toast("Set an app PIN first"); return setPinFlow(); } lsSet("hid_" + S.user.uid, [...new Set([...hidList(), c.id])]); toast("Chat hidden. Find it in Me, Hidden chats."); actions.close(); });
+  on("ttl", () => { if (!LIM().ttl) return premMsg(); const t = modal(`<h2>Disappearing messages</h2>${[[0, "Off"], [86400000, "24 hours"], [604800000, "7 days"]].map(([v, l]) => `<button class="mi" data-v="${v}">${c.ttl === v || (!c.ttl && !v) ? "✓ " : ""}${l}</button>`).join("")}<p class="mut small">New messages in this chat disappear after the time you pick.</p>`); t.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { const v = +b.dataset.v; try { await updateDoc(doc(db, "chats", c.id), { ttl: v }); c.ttl = v; t.remove(); paintMsgs(); toast(v ? "Disappearing messages on" : "Disappearing messages off"); } catch (e) { console.error(e); toast("Could not change"); } }); });
   on("gi", groupInfo);
   on("share", () => { const link = location.origin + location.pathname + "?join=" + c.id; waShare("Follow " + c.title + " on 24PCM Chat: " + link); });
   on("unf", () => followChannel(c, false));
@@ -676,7 +686,7 @@ function chatMenu(){
 async function refreshViewers(){
   const st = S.myStatus; if (!st || !activeItems(st).length || !S.gotChats) return;
   const v = contacts(), cur = st.viewers || []; if (v.length === cur.length && v.every(x => cur.includes(x))) return;
-  try { await updateDoc(doc(db, "chatStatus", S.user.uid), { viewers: v }); st.viewers = v; } catch {}
+  st.viewers = v; try { await updateDoc(doc(db, "chatStatus", S.user.uid), { viewers: v }); } catch { st.viewers = cur; }
 }
 async function showProfile(id){
   let u = S.people[id]; if (!u) { try { const d = await getDoc(doc(db, "chatUsers", id)); if (d.exists()) u = S.people[id] = { id, ...d.data() }; } catch {} } if (!u) return toast("Could not open profile");
@@ -691,7 +701,7 @@ async function loadChannels(){
 }
 function newChannel(){
   const m = modal(`<h2>New channel</h2><p class="mut small" style="margin:0 0 6px">People follow your channel and read what you post. Only you can post.</p><label>Channel name</label><input id="cn" maxlength="40" placeholder="Amani's tips"><label>About this channel</label><input id="cd" maxlength="120" placeholder="What will you share?"><div class="err" id="ce"></div><button class="btn gold full" id="cs">Create channel</button>`);
-  m.querySelector("#cs").onclick = async () => { const title = m.querySelector("#cn").value.trim(), desc = m.querySelector("#cd").value.trim(); if (!title) return m.querySelector("#ce").textContent = "Type a name"; const id = uid(), d = { type: "pchannel", pub: true, inv: true, title, desc, members: [S.user.uid], names: { [S.user.uid]: S.me.name }, createdBy: S.user.uid, lastMsg: "Channel created", lastAt: Date.now(), lastBy: S.me.name, lastUid: S.user.uid, at: Date.now() }; try { await setDoc(doc(db, "chats", id), d); m.remove(); S.channels = [{ id, ...d }, ...(S.channels || [])]; openChat(id, { id, ...d }); } catch (e) { console.error(e); m.querySelector("#ce").textContent = "Could not create the channel."; } };
+  m.querySelector("#cs").onclick = async () => { const title = m.querySelector("#cn").value.trim(), desc = m.querySelector("#cd").value.trim(); if (!title) return m.querySelector("#ce").textContent = "Type a name"; { const L = LIM(), mineC = (S.channels || []).filter(c => c.createdBy === S.user.uid).length; if (mineC >= L.chans) return m.querySelector("#ce").textContent = "You reached your channel limit (" + L.chans + "). Premium allows more."; } const id = uid(), d = { type: "pchannel", pub: true, inv: true, title, desc, members: [S.user.uid], names: { [S.user.uid]: S.me.name }, createdBy: S.user.uid, lastMsg: "Channel created", lastAt: Date.now(), lastBy: S.me.name, lastUid: S.user.uid, at: Date.now() }; try { await setDoc(doc(db, "chats", id), d); m.remove(); S.channels = [{ id, ...d }, ...(S.channels || [])]; openChat(id, { id, ...d }); } catch (e) { console.error(e); m.querySelector("#ce").textContent = "Could not create the channel."; } };
 }
 async function followChannel(c, on){
   const me = S.user.uid; let members = c.members || [];
