@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4b">
+<title>24PCM Chat</title>
+<link rel="manifest" href="chat.webmanifest">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAG5klEQVR42u3deWxTdQDA8d97vdaVbt3RbSzDyTAkmogCchkg/mOCAjHAMAE8SDzihcaoCYjDMDF4RIiIBoNCMgmDQRQFIiJyNpKBBiHhGiNcsxtQtnXraNf18A8TQuC9twva99rv98/1tWv7Pvv93tVOcpROFURKybwFBA4CB4GDwEHgIHAQOAgcBA4CBxE4CBwEDgIHgYPAQeAgcBA4CBxE4CBwEDgIHAQOAgeBg8BB4CBwEJl18jxqPznHyrjRmPmD9fA0pOR+eQsm9AwlOTgwYQgiicYBCwMRSSgOZBiLiIwMw5WwdzIRIwcsDDp+yMhg/EgODmQY+u3lCCk+koGDYcPoPmRk4COhOJAhOCtLqT14yAwb+GDkIHCQbnEwp6TSzMLIQeCg5OJgTkmxmYWRg8BB4CBwkEijDzX1v2hMOlSfUVtnP+21XfRZAkE5EhPOjJjTHit0RYaVdj58b+iRIUGZP4e0whGOSOsPZG/6M8vXbrrlppYOU0uH6aLPcrjeLoQYmBOZNd4/bUy71Rxn3ac+juOXbAvXFzS29OiFNLaYl23N23FkwNJnrhS5Iv3/7TuODPhwo1tjgb2VF+zWGNscSchzMvOVbwf2UMaNTjTY5q4s7u29bs/Xbvpiax4bpDodM95fXxCOSH24b0vA9G5VYTAs9ecJLP0xv+26DA7dFQxLiza4O7v6vnbrG63r9rv6fPdtfzk9JzPZldVjGzzZDdcs/XyQ6gNZ7cG+vANX/Obl23I5zqHT3ZNqT7b2MjmOaFFORHvHtaNT3n+iL3/9SzbnB0Iyeyt67HC93a8+2ZcVhitm+h4o6RRC+K/L3+zI3XLIqbZw7Rn75JGBXv32n2qdtWfsgiOk+uxgneq6cdpjK19s+l+GECI7M7Zguu/BezrVlq/z2nr1qxtbzF9uzxWCw+d6rb7RqnbTjLFtec7oLT+cM9GvtnxrRy/egXhcfLTZHQzL4NBvGpui44YGFScateXbe7PpsOlg1t9nMxRvkiRw6KNASHVVlOR33f5DlyOqMQ31XOTXvypPKE+Nas+wxNkg1UUvP94aV1kX2ZkKK7s5YFJ7qFx1NzcXi4vKmvyQ0mGVIlfkrSnNO48OAIcumj3B36vlj13IULtpUH6PzrBUe7KPKj2IJImF5T6HLSYE04ox++OYQ+2mUfcFu737+auWVb/lKN40bXT76B48Ajh0Wp3XqnFYYuzQblZtLCYqa9yKZ3CKcyNvTm5mb8WoxePi859VT5yOKAuV5HVpP0LVPtfxSzbFCeWDGVeNezoeHKJqr0tjg+P5x1q17372svW7Xcon58rHtY0cEuI4h1E7WGdftTNH7dZhpSHtOSUSlRZvdHdFFSaUkryu1yc1C8FBMGPWcM1SUV0QU9njzbDEF830aT/C2j2u016r8oRS7rNb4+AwZE2t5nnfF2mcjp/3ZPOgfK2tjdNe69rdyid+n360bfjgkBBcQ2pEGS3mV1cP9DarvrQpIwPl49o0HqErKi2ucUdjktJxkbSYUFITh7fZ/NpqratKR5SFFkzvZkJZvct1tklhQpElUTHTZ7PEwWG8Tv1re3ttocbB8qHF4c+evWw2xbUvTf1hn/Ieyqzx/odKQ0Lw0QSjdeBkZkV1gcY1w0MKw1+90NTtmbbKGndMZZE9xx2eU8pXjoVUrmZ9bkXxzSdsa95pAEeiq/Zkr9ieG1MfEcoKwytfanL14DTb+asWjTmrt0/sos/CyJG0IlHp0y15vxx2aiwzrDS0bO7lnp+dp1TA0dJhmr+u4J9zGRrLTLj/+sezr6TPViQ4hBCizmt9r6qwqVXrJcyZ6H/jiWZZYkWnE47fjzqWbHaH1D/UZDXHF87wTRoeYB2nF47l2/I2eLK0l7Ga42t2u9bs7v4zbcbagwCH6O7jblmi++tM5XT43BE4hM6/jU/j363xFQwkOCtL4CACB4GD0mlvhS9ZBwdYmVYIHAQOAgeBg8BBBA4CB4GDjIND45oXSlh3cC0wchA4CBykXxxsdqTMBgcjByUWB4NHagwbjByUcBwMHikwbDByUDJwMHgYfdi4uyMHPgwt465PK/gwroxEbHPgw7jvrZwCrwEZxj63gg8jvp9yir0eZNzBJEfpVMGHB2GhExz4MMq4mxwcKDHEdJxkHCjR8/aZXnAkXgwbyJx4QwY4kAEOZIADGeBABjiQAQ5kgAMZ4EAGycigtMOBDHAgAxzIAAcywIEMcCADHMgABzLAgQxKDRzIAAcywIEMcCADHMgABzLAgQxwIIOMhgMZ4EAGOJBhkHT9FQzEyEHgIHAQOAgcBA4icBA4CBwEDgIHgYPAQeAgcBA4iMBB4CBwEDgosf0Hnx4w0V/EXlIAAAAASUVORK5CYII=">
+<style>
+:root{--navy:#0b1f4b;--navy2:#10306b;--gold:#c9a227;--gold2:#e3b94a;--bg:#000;--card:#0b0b0d;--card2:#141418;--line:#24242b;--ink:#fff;--mut:#9a9aa6;--ok:#2fbf71;--bad:#ff6b6b;--me:#12306b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+button,input,textarea,select{font:inherit;color:inherit}
+#app{height:100%;display:flex;flex-direction:column}
+.center{min-height:100%;display:grid;place-items:center;padding:20px;overflow:auto}
+.box{width:100%;max-width:380px;text-align:center}
+.logo{width:74px;height:74px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:var(--navy);border:2px solid var(--gold2);color:var(--gold2);font-weight:800;font-size:26px}
+h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 8px;font-size:18px}
+.mut{color:var(--mut)}.small{font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0b1f4b;border-color:transparent}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}.btn.full{width:100%}
+input,textarea{width:100%;background:#0f0f13;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;margin:4px 0 10px;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}
+label{font-size:13px;color:var(--mut);display:block;margin-top:4px;text-align:left}
+.err{color:var(--bad);min-height:20px;font-size:13.5px;margin:6px 0}
+.seg{display:flex;gap:8px;margin:12px 0}.seg button{flex:1}
+header.top{background:rgba(0,0,0,.95);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px;flex:none}
+header.top b{flex:1;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header.top b small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.ic{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;cursor:pointer;font-size:17px;flex:none}
+.back{background:none;border:0;color:var(--gold2);font-size:26px;padding:0 6px 0 0;cursor:pointer;line-height:1}
+main{flex:1;overflow:auto;padding:0 0 8px}
+nav{flex:none;background:rgba(0,0,0,.97);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:8px 2px 7px;color:var(--mut);font-size:11px;cursor:pointer;position:relative}
+nav button span{display:block;font-size:21px}nav button.on{color:var(--gold2)}
+.dot{position:absolute;top:6px;left:56%;width:10px;height:10px;border-radius:50%;background:var(--gold2)}
+.sp{flex:1;min-width:0}
+.li{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #121216;cursor:pointer}
+.li:active{background:#101014}
+.av{width:46px;height:46px;border-radius:50%;background:var(--navy2);border:1.5px solid var(--gold);display:grid;place-items:center;font-weight:700;color:var(--gold2);flex:none;position:relative;overflow:hidden;font-size:17px}
+.av img{width:100%;height:100%;object-fit:cover}
+.on-dot{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid #000}
+.li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li .last{color:var(--mut);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .tm{font-size:11.5px;color:var(--mut);flex:none;text-align:right}.badge{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold2);margin-top:6px}
+.srch{padding:10px 14px 0}
+.fab{position:fixed;right:16px;bottom:78px;z-index:26;width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0b1f4b;font-size:28px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
+.msgs{flex:1;overflow:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:4px}
+.m{max-width:80%;padding:8px 11px;border-radius:16px;background:var(--card2);border:1px solid var(--line);align-self:flex-start;word-break:break-word;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--me);border-color:#1b4590;border-bottom-right-radius:5px}.m:not(.me){border-bottom-left-radius:5px}
+.m .who{font-size:12px;font-weight:700;color:var(--gold2);margin-bottom:2px}.m .t{font-size:10.5px;color:#9aa;margin-top:3px;text-align:right}
+.m img{max-width:100%;border-radius:10px;display:block;margin:2px 0;cursor:pointer}
+.day{align-self:center;font-size:11.5px;color:var(--mut);background:#101014;padding:2px 10px;border-radius:99px;margin:8px 0 4px}
+.ann{align-self:stretch;max-width:100%;background:linear-gradient(135deg,var(--navy),var(--navy2));border-color:var(--gold)}
+.comp{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#000}
+.comp textarea{margin:0;min-height:44px;max-height:120px;resize:none;border-radius:22px;padding:11px 16px}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0b1f4b;font-size:20px;cursor:pointer;flex:none}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#0e0e12;border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px 22px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#222;border:1px solid var(--line);padding:9px 16px;border-radius:99px;z-index:90;font-size:14px}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:9px 14px}
+.wa{display:flex;align-items:center;gap:12px;margin:12px 14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--ok);color:#fff;text-decoration:none;background:#0d2619}
+.pick{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #15151a;color:var(--ink);font-size:15px;margin:0}.pick input{width:auto;margin:0}
+.big{max-width:100%;max-height:78vh;border-radius:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = { apiKey: "AIzaSyBRIl7bHMTLbjMkKJvVuvuU8E0YCE6Aa2Y", authDomain: "pcm-control-panel.firebaseapp.com", projectId: "pcm-control-panel", storageBucket: "pcm-control-panel.appspot.com", messagingSenderId: "", appId: "" };
+const BRAND = "24PCM Chat", WA = "254740185347", FAKE = "@chat.24pcm.app";
+const fapp = initializeApp(firebaseConfig), auth = getAuth(fapp), db = getFirestore(fapp);
+const $ = s => document.querySelector(s), app = $("#app");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+function toast(m){ const d = document.createElement("div"); d.className = "toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const S = { user: null, me: null, admin: false, chats: [], ann: null, tab: "chats", open: null, msgs: [], people: {}, peopleAll: false, q: "", mode: "google", signup: false, msg: "", unsubs: [], openUnsub: null, deferred: null, beatT: null };
+const isAdmin = () => !!S.admin;
+const initial = n => (String(n || "?").trim()[0] || "?").toUpperCase();
+const online = u => u && u.lastSeen && Date.now() - u.lastSeen < 130000;
+const readKey = c => "rd_" + S.user.uid + "_" + c;
+const isUnread = c => !!(c && c.lastAt && c.lastAt > lsGet(readKey(c.id), 0) && c.lastUid !== S.user.uid);
+function ftime(t){ if (!t) return ""; const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" }); }
+function fday(t){ const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? "Today" : d.toDateString() === new Date(Date.now() - 864e5).toDateString() ? "Yesterday" : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }); }
+const avatar = (u, name) => `<div class="av">${u && u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(initial(name || (u && u.name)))}${online(u) ? `<span class="on-dot"></span>` : ""}</div>`;
+const other = c => (c.members || []).find(m => m !== S.user.uid);
+const cname = c => c.type === "group" ? (c.title || "Group") : ((S.people[other(c)] && S.people[other(c)].name) || (c.names || {})[other(c)] || "Chat");
+
+async function shrinkFile(file, maxW, q){
+  const url = URL.createObjectURL(file);
+  try { const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); const s = Math.min(1, maxW / im.width), c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", q); }
+  finally { URL.revokeObjectURL(url); }
+}
+async function enter(u){
+  const ref = doc(db, "chatUsers", u.uid); let snap = await getDoc(ref);
+  if (!snap.exists()) {
+    const em = (u.email || ""), isFake = em.endsWith(FAKE), uname = isFake ? em.slice(0, -FAKE.length) : "";
+    const m = { name: String(u.displayName || uname || em.split("@")[0] || "Friend").slice(0, 40), username: uname, photo: isFake ? "" : String(u.photoURL || "").slice(0, 400), about: "", at: Date.now(), lastSeen: Date.now() };
+    await setDoc(ref, m); S.me = { id: u.uid, ...m };
+  } else S.me = { id: u.uid, ...snap.data() };
+  S.people[u.uid] = S.me;
+  // The rules only let the owner read this document, so a successful read means admin.
+  try { await getDoc(doc(db, "chatAdmin", "check")); S.admin = true; } catch { S.admin = false; }
+  listen(); render();
+  clearInterval(S.beatT); S.beatT = setInterval(beat, 60000); beat();
+}
+function beat(){ if (!S.user || document.hidden) return; updateDoc(doc(db, "chatUsers", S.user.uid), { lastSeen: Date.now() }).catch(() => {}); }
+function listen(){
+  S.unsubs.forEach(f => f()); S.unsubs = [];
+  S.unsubs.push(onSnapshot(query(collection(db, "chats"), where("members", "array-contains", S.user.uid)), snap => { S.chats = snap.docs.map(d => ({ id: d.id, ...d.data() })); loadMissing(); paintLists(); }, e => console.error(e)));
+  S.unsubs.push(onSnapshot(query(collection(db, "chats", "announce", "msgs"), orderBy("at", "desc"), limit(1)), snap => { const m = snap.docs[0] && snap.docs[0].data(); S.ann = m ? { id: "announce", lastAt: m.at, lastMsg: m.text || "📷 Photo", lastUid: m.uid } : null; paintLists(); }, e => console.error(e)));
+}
+async function loadMissing(){ const ids = [...new Set(S.chats.filter(c => c.type === "dm").map(other))].filter(x => x && !S.people[x]); for (const id of ids) { try { const d = await getDoc(doc(db, "chatUsers", id)); if (d.exists()) S.people[id] = { id, ...d.data() }; } catch {} } if (ids.length) paintLists(); }
+function paintLists(){ if (S.open || !S.me) return; const typing = document.activeElement && document.activeElement.id === "q"; if (["chats", "updates"].includes(S.tab) && !typing) render(); else { const n = document.querySelector("nav"); if (n) n.outerHTML = navHtml(); } }
+
+function render(){
+  if (!S.user) return login();
+  if (!S.me) return app.innerHTML = `<div class="center"><div class="box mut">Loading…</div></div>`;
+  if (S.open) return;
+  const T = { chats: vChats, people: vPeople, updates: vUpdates, me: vMe }[S.tab]();
+  app.innerHTML = `<header class="top"><div class="ic" style="background:var(--navy);color:var(--gold2);font-weight:800;font-size:13px">24</div><b>${BRAND}<small>${esc(S.me.name)}</small></b>${S.deferred && !standalone() ? `<button class="btn sm gold" data-a="install">⬇ Install</button>` : ""}</header><main id="main">${T}</main>${navHtml()}${S.tab === "chats" ? `<button class="fab" data-a="plus">+</button>` : ""}`;
+  const q = $("#q"); if (q) q.oninput = () => { S.q = q.value; const p = q.selectionStart; render(); const q2 = $("#q"); if (q2) { q2.focus(); q2.setSelectionRange(p, p); } };
+}
+const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+function navHtml(){
+  const un = S.chats.some(c => (c.lastMsg || c.type === "group") && isUnread(c)), ua = isUnread(S.ann);
+  return `<nav>${[["chats", "💬", "Chats", un], ["people", "👥", "People", 0], ["updates", "📢", "Updates", ua], ["me", "👤", "Me", 0]].map(n => `<button class="${S.tab === n[0] ? "on" : ""}" data-a="tab" data-v="${n[0]}"><span>${n[1]}</span>${n[2]}${n[3] ? `<i class="dot"></i>` : ""}</button>`).join("")}</nav>`;
+}
+function login(){
+  const user = S.mode === "user";
+  app.innerHTML = `<div class="center"><div class="box"><div class="logo">24</div><h1>${BRAND}</h1><p class="mut">Chat with 24PCM, partners and friends.</p>
+  <div class="seg"><button class="btn ${!user ? "gold" : ""}" data-a="mode" data-v="google">Google</button><button class="btn ${user ? "gold" : ""}" data-a="mode" data-v="user">Username</button></div>
+  <div class="err">${esc(S.msg)}</div>
+  ${!user ? `<button class="btn gold full" data-a="google">Continue with Google</button>` : `
+  ${S.signup ? `<label>Your name</label><input id="nm" placeholder="Amani" autocomplete="name" value="${esc(S.nm || "")}">` : ""}
+  <label>Username (letters, numbers, _)</label><input id="un" placeholder="amani_24" autocapitalize="none" autocomplete="username" value="${esc(S.un || "")}">
+  <label>Password (at least 6)</label><input id="pw" type="password" autocomplete="${S.signup ? "new-password" : "current-password"}">
+  <button class="btn gold full" data-a="${S.signup ? "signup" : "signin"}">${S.signup ? "Create my account" : "Log in"}</button>
+  <p class="mut small" style="margin-top:12px"><a href="#" data-a="swap" style="color:var(--gold2)">${S.signup ? "I already have an account" : "New here? Create an account"}</a></p>
+  <p class="mut small">Keep your password safe. It cannot be reset by email.</p>`}
+  </div></div>`;
+}
+function chatRow(c){
+  const g = c.type === "group", o = g ? null : S.people[other(c)], nm = cname(c);
+  return `<div class="li" data-a="open" data-id="${esc(c.id)}"><div class="av">${g ? "👥" : (o && o.photo ? `<img src="${esc(o.photo)}">` : esc(initial(nm)))}${!g && online(o) ? `<span class="on-dot"></span>` : ""}</div><div class="sp"><b>${esc(nm)}</b><div class="last">${c.lastBy && g ? esc(c.lastBy) + ": " : ""}${esc(c.lastMsg || "")}</div></div><div class="tm">${ftime(c.lastAt)}${isUnread(c) ? `<br><span class="badge"></span>` : ""}</div></div>`;
+}
+function vChats(){
+  const l = S.chats.filter(c => c.lastMsg || c.type === "group").sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0)).filter(c => !S.q || cname(c).toLowerCase().includes(S.q.toLowerCase()));
+  return `<div class="srch"><input id="q" placeholder="Search chats…" value="${esc(S.q)}"></div>
+  <a class="wa" href="https://wa.me/${WA}" target="_blank" rel="noopener"><span style="font-size:26px">💬</span><div class="sp"><b>Chat with 24PCM on WhatsApp</b><div class="small mut">Prefer WhatsApp? Message us there.</div></div><span class="mut">›</span></a>
+  <div class="li" data-a="open" data-id="announce"><div class="av" style="background:var(--navy)">📢</div><div class="sp"><b>24PCM Updates</b><div class="last">${esc(S.ann ? S.ann.lastMsg : "News and announcements")}</div></div><div class="tm">${S.ann ? ftime(S.ann.lastAt) : ""}${isUnread(S.ann) ? `<br><span class="badge"></span>` : ""}</div></div>
+  ${l.map(chatRow).join("") || `<p class="mut" style="padding:20px 18px">No chats yet. Tap + to find a person or start a group.</p>`}`;
+}
+function vPeople(){
+  if (!S.peopleAll) loadPeople();
+  const all = Object.values(S.people).filter(u => u.id !== S.user.uid && (!S.q || ((u.name || "") + " " + (u.username || "")).toLowerCase().includes(S.q.toLowerCase()))).sort((a, b) => (online(b) ? 1 : 0) - (online(a) ? 1 : 0) || (a.name || "").localeCompare(b.name || ""));
+  return `<div class="srch"><input id="q" placeholder="Search people by name or username…" value="${esc(S.q)}"></div>
+  ${all.map(u => `<div class="li" data-a="dm" data-id="${esc(u.id)}">${avatar(u)}<div class="sp"><b>${esc(u.name)}</b><div class="last">${u.username ? "@" + esc(u.username) + " · " : ""}${online(u) ? "online" : "last seen " + ftime(u.lastSeen)}</div></div></div>`).join("") || `<p class="mut" style="padding:20px 18px">${S.peopleAll ? "Nobody else has joined yet. Share the app with friends." : "Loading…"}</p>`}`;
+}
+async function loadPeople(){ if (S.loadingP) return; S.loadingP = true; try { const r = await getDocs(query(collection(db, "chatUsers"), limit(300))); r.docs.forEach(d => S.people[d.id] = { id: d.id, ...d.data() }); S.peopleAll = true; } catch (e) { console.error(e); } S.loadingP = false; if (!S.open && S.tab === "people") render(); }
+function vUpdates(){ return `<div style="padding:16px"><div class="item" style="margin:0"><b>📢 24PCM Updates</b><p class="mut small" style="margin:4px 0 12px">News, new apps and new episodes from Developer 24PCM.</p><button class="btn gold full" data-a="open" data-id="announce">Open updates</button></div></div>`; }
+function vMe(){
+  const m = S.me;
+  return `<div class="item" style="text-align:center"><div style="display:grid;place-items:center">${avatar(m)}</div><h2 style="margin:10px 0 0">${esc(m.name)}</h2><div class="mut small">${m.username ? "@" + esc(m.username) : "Signed in with Google"}</div></div>
+  <div class="item"><b>Your name</b><input id="mn" value="${esc(m.name)}" maxlength="40"><button class="btn gold full" data-a="savename">Save name</button></div>
+  ${standalone() ? `<div class="item"><b>Installed ✓</b><p class="mut small" style="margin:4px 0 0">You are using it as an app.</p></div>` : `<div class="item"><b>Install on your phone</b><p class="mut small" style="margin:4px 0 10px">Opens like a real app from your home screen.</p><button class="btn gold full" data-a="install">⬇ Install app</button></div>`}
+  <a class="wa" href="https://wa.me/${WA}" target="_blank" rel="noopener"><span style="font-size:26px">💬</span><div class="sp"><b>Chat with 24PCM on WhatsApp</b></div><span class="mut">›</span></a>
+  <div class="item"><p class="mut small" style="margin:0">Your chats are private between the people in them. Do not share passwords or PINs in chat.</p></div>
+  <div style="padding:6px 14px"><button class="btn full" data-a="out">Sign out</button></div>`;
+}
+
+function openChat(cid, c){
+  const chat = c || (cid === "announce" ? { id: "announce", type: "channel", title: "24PCM Updates" } : S.chats.find(x => x.id === cid)); if (!chat) return;
+  S.open = chat; S.msgs = [];
+  const canPost = cid !== "announce" || isAdmin(), o = chat.type === "dm" ? S.people[other(chat)] : null;
+  const sub = chat.type === "group" ? (chat.members || []).length + " members" : chat.type === "channel" ? "Official announcements" : (online(o) ? "online" : "");
+  app.innerHTML = `<header class="top"><button class="back" data-a="close">‹</button>${chat.type === "dm" ? avatar(o, cname(chat)) : `<div class="av">${chat.type === "group" ? "👥" : "📢"}</div>`}<b>${esc(chat.type === "channel" ? "24PCM Updates" : cname(chat))}<small>${esc(sub)}</small></b>${chat.type === "group" && chat.createdBy === S.user.uid ? `<button class="ic" data-a="members">⋯</button>` : ""}</header>
+  <div class="msgs" id="ml"></div>
+  ${canPost ? `<div class="comp"><label class="ic" style="margin:0;border-radius:50%;width:46px;height:46px">📷<input type="file" accept="image/*" id="pic" hidden></label><textarea id="tx" rows="1" placeholder="Message"></textarea><button class="send" data-a="send">➤</button></div>` : `<div class="comp" style="justify-content:center"><span class="mut small">Only 24PCM can post here.</span></div>`}`;
+  const tx = $("#tx"); if (tx) tx.addEventListener("input", () => { tx.style.height = "auto"; tx.style.height = Math.min(120, tx.scrollHeight) + "px"; });
+  const pic = $("#pic"); if (pic) pic.onchange = async () => { const f = pic.files[0]; pic.value = ""; if (!f) return; try { const img = await shrinkFile(f, 900, 0.7); if (img.length > 280000) return toast("Picture is too big"); await post({ img }); } catch (e) { console.error(e); toast("Could not send the picture"); } };
+  if (S.openUnsub) S.openUnsub();
+  S.openUnsub = onSnapshot(query(collection(db, "chats", cid, "msgs"), orderBy("at", "desc"), limit(80)), snap => { S.msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse(); paintMsgs(); const last = S.msgs[S.msgs.length - 1]; if (last) lsSet(readKey(cid), last.at); }, e => { console.error(e); toast("Cannot load this chat"); });
+}
+function paintMsgs(){
+  const ml = $("#ml"); if (!ml || !S.open) return; const near = ml.scrollHeight - ml.scrollTop - ml.clientHeight < 140; let day = "", h = "";
+  const ch = S.open.type === "channel", g = S.open.type === "group";
+  S.msgs.forEach(m => { const d = fday(m.at); if (d !== day) { day = d; h += `<div class="day">${d}</div>`; }
+    const me = m.uid === S.user.uid; h += `<div class="m ${me ? "me" : ""} ${ch ? "ann" : ""}" data-id="${esc(m.id)}" data-own="${me || isAdmin() ? 1 : 0}">${g && !me ? `<div class="who">${esc(m.name || "")}</div>` : ""}${m.img ? `<img src="${esc(m.img)}" data-a="zoom">` : ""}${m.text ? esc(m.text) : ""}<div class="t">${ftime(m.at)}</div></div>`; });
+  ml.innerHTML = h || `<p class="mut" style="text-align:center;margin-top:30px">No messages yet. Say hello 👋</p>`;
+  if (near || S.justSent) { ml.scrollTop = ml.scrollHeight; S.justSent = false; }
+}
+async function post(p){
+  const c = S.open, cid = c.id, now = Date.now(), msg = { uid: S.user.uid, name: S.me.name, at: now, ...p };
+  await addDoc(collection(db, "chats", cid, "msgs"), msg);
+  const meta = { lastMsg: (p.text ? p.text : "📷 Photo").slice(0, 60), lastAt: now, lastBy: S.me.name, lastUid: S.user.uid };
+  if (cid === "announce") await setDoc(doc(db, "chats", "announce"), { type: "channel", title: "24PCM Updates", ...meta }, { merge: true });
+  else await updateDoc(doc(db, "chats", cid), meta);
+  S.justSent = true;
+}
+async function sendMsg(){ const tx = $("#tx"); if (!tx) return; const text = tx.value.trim(); if (!text) return; tx.value = ""; tx.style.height = "auto"; try { await post({ text: text.slice(0, 2000) }); } catch (e) { console.error(e); tx.value = text; toast("Could not send. Check your internet."); } }
+async function startDM(id){
+  const a = S.user.uid, cid = [a, id].sort().join("_"); let c = S.chats.find(x => x.id === cid);
+  if (!c) { const p = S.people[id]; const d = { type: "dm", members: [a, id], names: { [a]: S.me.name, [id]: p ? p.name : "Chat" }, createdBy: a, lastMsg: "", lastAt: 0, lastBy: "", lastUid: "", at: Date.now() }; try { const ex = await getDoc(doc(db, "chats", cid)); if (!ex.exists()) await setDoc(doc(db, "chats", cid), d); c = { id: cid, ...(ex.exists() ? ex.data() : d) }; } catch (e) { console.error(e); return toast("Could not open this chat"); } }
+  openChat(cid, c);
+}
+function modal(html){ const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet">${html}</div>`; m.addEventListener("click", e => { if (e.target === m) m.remove(); }); document.body.appendChild(m); return m; }
+async function newGroup(){
+  await loadPeople(); const ppl = Object.values(S.people).filter(u => u.id !== S.user.uid).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  const m = modal(`<h2>New group</h2><label>Group name</label><input id="gn" maxlength="40" placeholder="24PCM partners"><label>Add people</label>${ppl.map(u => `<label class="pick"><input type="checkbox" value="${esc(u.id)}"> ${avatar(u)}<span>${esc(u.name)}</span></label>`).join("") || `<p class="mut small">Nobody else has joined yet.</p>`}<div class="err" id="ge"></div><button class="btn gold full" id="gs">Create group</button>`);
+  m.querySelector("#gs").onclick = async () => {
+    const name = m.querySelector("#gn").value.trim(), ids = [...m.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value);
+    if (!name) return m.querySelector("#ge").textContent = "Give the group a name."; if (!ids.length) return m.querySelector("#ge").textContent = "Pick at least one person.";
+    const mem = [S.user.uid, ...ids], names = {}; mem.forEach(i => names[i] = (S.people[i] || {}).name || "");
+    const id = uid(), d = { type: "group", title: name, members: mem, names, createdBy: S.user.uid, lastMsg: "Group created", lastAt: Date.now(), lastBy: S.me.name, lastUid: S.user.uid, at: Date.now() };
+    try { await setDoc(doc(db, "chats", id), d); m.remove(); openChat(id, { id, ...d }); } catch (e) { console.error(e); m.querySelector("#ge").textContent = "Could not create the group."; }
+  };
+}
+async function manageMembers(){
+  const c = S.open; await loadPeople(); const ppl = Object.values(S.people).filter(u => u.id !== S.user.uid).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  const m = modal(`<h2>${esc(c.title)}</h2><label>Members</label>${ppl.map(u => `<label class="pick"><input type="checkbox" value="${esc(u.id)}" ${(c.members || []).includes(u.id) ? "checked" : ""}> ${avatar(u)}<span>${esc(u.name)}</span></label>`).join("")}<button class="btn gold full" id="ms" style="margin-top:12px">Save members</button>`);
+  m.querySelector("#ms").onclick = async () => { const ids = [S.user.uid, ...[...m.querySelectorAll("input:checked")].map(x => x.value)], names = { ...(c.names || {}) }; ids.forEach(i => names[i] = (S.people[i] || {}).name || names[i] || ""); try { await updateDoc(doc(db, "chats", c.id), { members: ids, names }); c.members = ids; toast("Members saved"); m.remove(); } catch (e) { console.error(e); toast("Could not save"); } };
+}
+
+const actions = {
+  mode(d){ S.mode = d.v; S.msg = ""; S.nm = ""; S.un = ""; login(); },
+  swap(d, a, e){ e.preventDefault(); S.signup = !S.signup; S.msg = ""; login(); },
+  async google(){ try { S.msg = ""; await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { S.msg = "Sign in was cancelled or failed."; login(); } },
+  async signup(){
+    S.nm = $("#nm").value; S.un = $("#un").value;
+    const name = ($("#nm").value || "").trim(), un = ($("#un").value || "").trim().toLowerCase(), pw = $("#pw").value;
+    if (!name) { S.msg = "Type your name."; return login(); } if (!/^[a-z0-9_]{3,20}$/.test(un)) { S.msg = "Username: 3 to 20 letters, numbers or _."; return login(); } if (pw.length < 6) { S.msg = "Password needs at least 6 characters."; return login(); }
+    try { const r = await createUserWithEmailAndPassword(auth, un + FAKE, pw); await updateProfile(r.user, { displayName: name }); }
+    catch (e) { S.msg = e.code === "auth/email-already-in-use" ? "That username is taken. Try another." : e.code === "auth/operation-not-allowed" ? "Username sign-in is not switched on yet." : "Could not create the account."; login(); }
+  },
+  async signin(){ S.un = $("#un").value; const un = ($("#un").value || "").trim().toLowerCase(), pw = $("#pw").value; try { await signInWithEmailAndPassword(auth, un + FAKE, pw); } catch (e) { S.msg = "Wrong username or password."; login(); } },
+  async out(){ S.unsubs.forEach(f => f()); if (S.openUnsub) S.openUnsub(); clearInterval(S.beatT); S.me = null; S.admin = false; S.chats = []; S.open = null; S.people = {}; S.peopleAll = false; S.signup = false; S.msg = ""; S.nm = ""; S.un = ""; S.tab = "chats"; await signOut(auth); },
+  tab(d){ S.tab = d.v; S.q = ""; render(); },
+  open(d){ openChat(d.id); },
+  close(){ if (S.openUnsub) S.openUnsub(); S.openUnsub = null; S.open = null; render(); },
+  dm(d){ startDM(d.id); },
+  send(){ sendMsg(); },
+  plus(){ const m = modal(`<h2>Start</h2><button class="btn gold full" data-s="p">👤 Chat with a person</button><button class="btn full" style="margin-top:10px" data-s="g">👥 New group</button>`); m.querySelector("[data-s=p]").onclick = () => { m.remove(); S.tab = "people"; S.q = ""; render(); }; m.querySelector("[data-s=g]").onclick = () => { m.remove(); newGroup(); }; },
+  members(){ manageMembers(); },
+  zoom(d, a){ const m = modal(`<img class="big" src="${a.src}"><button class="btn full" style="margin-top:10px" data-s="x">Close</button>`); m.querySelector("[data-s=x]").onclick = () => m.remove(); },
+  async savename(){ const n = ($("#mn").value || "").trim().slice(0, 40); if (!n) return toast("Type a name"); try { await updateDoc(doc(db, "chatUsers", S.user.uid), { name: n }); S.me.name = n; S.people[S.user.uid] = S.me; toast("Name saved"); render(); } catch { toast("Could not save"); } },
+  async install(){ if (S.deferred) { const d = S.deferred; d.prompt(); try { await d.userChoice; } catch {} S.deferred = null; render(); } else toast(standalone() ? "Already installed" : "Open this page in Chrome and wait a few seconds, then tap Install again"); }
+};
+document.addEventListener("click", async e => { const a = e.target.closest("[data-a]"); if (!a || !actions[a.dataset.a]) return; try { await actions[a.dataset.a](a.dataset, a, e); } catch (err) { console.error(err); toast("Something went wrong. Try again."); } });
+document.addEventListener("keydown", e => { if (e.target && e.target.id === "tx" && e.key === "Enter" && !e.shiftKey && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { e.preventDefault(); sendMsg(); } });
+let pressT; document.addEventListener("contextmenu", e => { const m = e.target.closest(".m[data-own='1']"); if (m && S.open) { e.preventDefault(); delMsg(m.dataset.id); } });
+document.addEventListener("touchstart", e => { const m = e.target.closest(".m[data-own='1']"); if (m && S.open) pressT = setTimeout(() => delMsg(m.dataset.id), 650); }, { passive: true });
+["touchend", "touchmove", "touchcancel"].forEach(t => document.addEventListener(t, () => clearTimeout(pressT), { passive: true }));
+async function delMsg(id){ if (!confirm("Delete this message?")) return; try { await deleteDoc(doc(db, "chats", S.open.id, "msgs", id)); } catch (e) { console.error(e); toast("Could not delete"); } }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.deferred = e; if (S.me && !S.open) render(); });
+window.addEventListener("appinstalled", () => { S.deferred = null; toast("Installed"); if (S.me && !S.open) render(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
+
+onAuthStateChanged(auth, async u => {
+  S.user = u; S.me = null; S.open = null; S.admin = false;
+  if (!u) { S.unsubs.forEach(f => f()); return login(); }
+  render();
+  try { await enter(u); } catch (e) { console.error(e); app.innerHTML = `<div class="center"><div class="box"><div class="logo">⚠️</div><h1>Could not load</h1><p class="mut">Check your internet and that the new Firebase rules are published.</p><button class="btn gold full" onclick="location.reload()">Try again</button></div></div>`; }
+});
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw-chat.js").catch(() => {}));
+</script>
+</body>
+</html>
