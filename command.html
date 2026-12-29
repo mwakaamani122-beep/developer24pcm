@@ -241,10 +241,10 @@ function render(){
   if (!S.ok) return denied();
   if (!S.ready) return app.innerHTML = `<div class="center"><div class="box mut">Loading…</div></div>`;
   if (!S.unlocked) return pinScreen();
-  const T = { map: viewMap, studio: viewStudio, tools: viewTools, partners: viewPartners, notes: viewNotes, plans: viewPlans, vault: viewVault, more: viewMore }[S.tab]();
+  const T = { map: viewMap, chat: viewChat, studio: viewStudio, tools: viewTools, partners: viewPartners, notes: viewNotes, plans: viewPlans, vault: viewVault, more: viewMore }[S.tab]();
   app.innerHTML = `<header><div class="hd"><div class="ic" style="background:var(--navy);color:var(--gold2);font-weight:800;font-size:13px">24</div><b>Command Center<small>Developer 24PCM</small></b><span id="hdrInst" style="margin-left:auto;margin-right:8px">${instBtn()}</span><button class="ic" data-a="lock" title="Lock">🔒</button></div></header>
   <div class="wrap">${T}</div>
-  <nav><div>${[["map", "🏛️", "Company"], ["plans", "🎯", "Plans"], ["notes", "📝", "Notes"], ["studio", "🎬", "Studio"], ["tools", "🧰", "Tools"], ["partners", "🤝", "Partners"], ["vault", "🗂️", "Info"], ["more", "⚙️", "More"]].map(n => `<button class="${S.tab === n[0] ? "on" : ""}" data-a="tab" data-v="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join("")}</div></nav>`;
+  <nav><div>${[["map", "🏛️", "Company"], ["plans", "🎯", "Plans"], ["notes", "📝", "Notes"], ["studio", "🎬", "Studio"], ["chat", "💬", "Chat"], ["tools", "🧰", "Tools"], ["partners", "🤝", "Partners"], ["vault", "🗂️", "Info"], ["more", "⚙️", "More"]].map(n => `<button class="${S.tab === n[0] ? "on" : ""}" data-a="tab" data-v="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join("")}</div></nav>`;
   const q = $("#q"); if (q) { q.oninput = () => { S.q = q.value; const p = q.selectionStart; render(); const q2 = $("#q"); if (q2) { q2.focus(); q2.setSelectionRange(p, p); } }; }
 }
 function login(){
@@ -312,6 +312,51 @@ function viewVault(){
   ${v.map(x => `<div class="item"><div class="row"><div class="sp" data-a="vault" data-id="${x.id}"><div class="small mut">${esc(x.label)}</div><div class="t" style="word-break:break-word">${esc(x.value)}</div></div><button class="btn sm" data-a="copy" data-v="${esc(x.value)}">Copy</button></div></div>`).join("") || `<p class="mut">Nothing here yet.</p>`}
   <button class="fab" data-a="vault" data-id="">+</button>`;
 }
+
+/* ---------- chat statistics, limits and premium ---------- */
+const CHLIMS = [["voice", "Voice note length (seconds)", 60], ["tr", "Translation letters per day", 4000], ["groups", "Groups one person can create", 99], ["gsize", "People in one group", 256], ["chans", "Channels one person can create", 99], ["stday", "Status updates per day", 10]];
+const CHTOGS = [["stpic", "Picture status"], ["ttl", "Disappearing messages"], ["hide", "Hidden chats"], ["pin", "App PIN lock"]];
+const CHLANG = { en: "English", sw: "Kiswahili", fr: "Français", pt: "Português", ar: "العربية" };
+async function loadChat(){
+  S.chat = S.chat || {}; S.chat.busy = true; S.chat.err = ""; if (S.tab === "chat") render();
+  try {
+    const [u, c, cf, pr] = await Promise.all([getDocs(collection(db, "chatUsers")), getDocs(collection(db, "chatClicks")), getDoc(doc(db, "chatConfig", "main")), getDocs(collection(db, "chatPremium"))]);
+    S.chat.users = u.docs.map(d => ({ id: d.id, ...d.data() })); S.chat.clicks = c.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.n || 0) - (a.n || 0));
+    S.chat.cfg = cf.exists() ? cf.data() : {}; S.chat.prem = pr.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.until || 0) - (a.until || 0)); S.chat.loaded = true;
+  } catch (e) { console.error(e); S.chat.err = "Could not load the numbers. Publish the new Firestore rules first, then tap Refresh."; }
+  S.chat.busy = false; if (S.tab === "chat") render();
+}
+function viewChat(){
+  const c = S.chat || {};
+  const head = `<h2>Chat</h2><div class="row" style="margin-bottom:6px"><span class="mut small sp">${c.busy ? "Loading…" : c.loaded ? "Numbers are live from the chat app." : ""}</span><button class="btn sm" data-a="chatrefresh">↻ Refresh</button></div>`;
+  if (c.err) return head + `<div class="item"><b>Not ready</b><p class="mut small" style="margin:6px 0 0">${esc(c.err)}</p></div>`;
+  if (!c.loaded) return head + `<div class="item mut">Loading the chat numbers…</div>`;
+  const U = c.users, now = Date.now(), t0 = new Date().setHours(0, 0, 0, 0);
+  const total = U.length, today = U.filter(u => u.at >= t0).length, wk = U.filter(u => u.at >= now - 7 * 864e5).length, online = U.filter(u => u.lastSeen && u.lastSeen > now - 3 * 6e4).length, invited = U.filter(u => u.invitedBy).length;
+  const count = f => { const m = {}; U.forEach(u => { const k = f(u); m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const bars = (rows, max) => rows.map(([k, n]) => `<div style="margin:7px 0"><div class="row" style="font-size:14px"><span class="sp">${esc(k)}</span><b>${n}</b></div><div style="height:7px;border-radius:99px;background:var(--card2);margin-top:3px"><div style="height:7px;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));width:${Math.max(3, Math.round(n / max * 100))}%"></div></div></div>`).join("");
+  const countries = count(u => u.country || "Not set"), langs = count(u => CHLANG[u.lang] || "Not set");
+  const tile = (n, l) => `<div class="item" style="margin:0;text-align:center"><div style="font-size:26px;font-weight:800;color:var(--gold2)">${n}</div><div class="mut small">${l}</div></div>`;
+  const cfg = c.cfg || {}, F = cfg.free || {}, P = cfg.prem || {};
+  const val = (o, k, d) => (o[k] === undefined ? d : o[k]);
+  const limRows = CHLIMS.map(([k, l, d]) => `<div class="row" style="gap:8px;margin:2px 0"><span class="sp small">${l}</span><input style="width:86px;margin:4px 0" type="number" min="0" id="lf_${k}" value="${val(F, k, d)}"><input style="width:86px;margin:4px 0" type="number" min="0" id="lp_${k}" value="${val(P, k, d)}"></div>`).join("");
+  const togRows = CHTOGS.map(([k, l]) => `<div class="row" style="gap:8px;margin:8px 0"><span class="sp small">${l}</span><span style="width:86px;text-align:center"><input type="checkbox" style="width:22px;margin:0" id="lf_${k}" ${val(F, k, true) ? "checked" : ""}></span><span style="width:86px;text-align:center"><input type="checkbox" style="width:22px;margin:0" id="lp_${k}" ${val(P, k, true) ? "checked" : ""}></span></div>`).join("");
+  const prem = c.prem.map(x => { const left = Math.ceil((x.until - now) / 864e5), on = left > 0; return `<div class="item" style="margin:6px 0"><div class="row"><div class="sp"><b>${esc(x.name || "")}</b> <span class="mut small">${x.username ? "@" + esc(x.username) : ""}</span><div class="small ${on ? "" : "mut"}" style="color:${on ? "var(--ok)" : "var(--bad)"}">${on ? left + " days left · until " + new Date(x.until).toLocaleDateString() : "Ended " + new Date(x.until).toLocaleDateString()}</div></div><button class="btn sm" data-a="premext" data-id="${esc(x.id)}">+30 days</button><button class="btn sm bad" data-a="premoff" data-id="${esc(x.id)}">✕</button></div></div>`; }).join("");
+  const clicks = c.clicks.slice(0, 15).map(x => `<div class="row" style="margin:7px 0;font-size:14px"><span class="sp" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.label || x.url)}</span><b>${x.n || 0}</b></div>`).join("");
+  return head + `
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">${tile(total, "People in chat")}${tile(today, "New today")}${tile(wk, "New in 7 days")}${tile(online, "Online now")}</div>
+  <p class="mut small" style="margin:8px 2px 0">${invited} people joined from an invite link.</p>
+  <div class="item"><b>Countries</b>${bars(countries.slice(0, 12), countries[0] ? countries[0][1] : 1) || `<p class="mut small">No people yet.</p>`}${countries.length > 12 ? `<p class="mut small">+ ${countries.length - 12} more countries</p>` : ""}</div>
+  <div class="item"><b>Languages</b>${bars(langs, langs[0] ? langs[0][1] : 1) || `<p class="mut small">No people yet.</p>`}</div>
+  <div class="item"><b>Link clicks</b><p class="mut small" style="margin:4px 0 6px">How many times people opened a link card (a Series, an app, any link) inside chats.</p>${clicks || `<p class="mut small">No clicks yet.</p>`}</div>
+  <div class="item"><b>Limits</b><p class="mut small" style="margin:4px 0 8px">Change a number and tap Save. Premium people use the right-hand column.</p>
+  <div class="row" style="gap:8px"><span class="sp"></span><b class="small" style="width:86px;text-align:center">Free</b><b class="small" style="width:86px;text-align:center;color:var(--gold2)">Premium</b></div>
+  ${limRows}${togRows}<button class="btn gold full" style="margin-top:8px" data-a="limsave">Save limits</button></div>
+  <div class="item"><b>Premium people</b><p class="mut small" style="margin:4px 0 8px">After they pay you, type their username (or exact name) and choose the days.</p>
+  <input id="pu" placeholder="Username or name" autocapitalize="none"><select id="pd"><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">1 year</option></select><button class="btn gold full" data-a="premset">Make Premium</button>
+  <div style="margin-top:12px">${prem || `<p class="mut small">No Premium people yet.</p>`}</div></div>`;
+}
+
 function viewMore(){
   return `<h2>More</h2>
   ${standalone() ? `<div class="item"><b>Installed ✓</b><p class="mut small" style="margin:4px 0 0">You are using it as an app.</p></div>` : `<div class="item"><b>Install on your phone</b><p class="mut small" style="margin:4px 0 10px">Installs like a real app, not a shortcut.</p><button class="btn gold full" data-a="install">⬇ Install app</button></div>`}
@@ -668,7 +713,12 @@ const actions = {
     if (await sha(S.cfg.salt, v) === S.cfg.pinHash) { S.unlocked = true; S.tries = 0; S.msg = ""; S.last = Date.now(); render(); }
     else { S.tries++; if (S.tries >= 5) { S.lockedUntil = Date.now() + 60000; S.tries = 0; } S.msg = "Wrong PIN."; pinScreen(); }
   },
-  tab(d){ S.tab = d.v; S.q = ""; S.div = null; S.edit = false; render(); scrollTo(0, 0); },
+  tab(d){ S.tab = d.v; S.q = ""; S.div = null; S.edit = false; if (d.v === "chat" && !S.chat) loadChat(); render(); scrollTo(0, 0); },
+  chatrefresh(){ loadChat(); },
+  async limsave(){ const num = (id, def) => { const v = parseInt(($(id) || {}).value, 10); return isFinite(v) && v >= 0 ? v : def; }, out = { free: {}, prem: {} }; for (const [k, , def] of CHLIMS) { out.free[k] = num("#lf_" + k, def); out.prem[k] = num("#lp_" + k, def); } for (const [k] of CHTOGS) { out.free[k] = !!($("#lf_" + k) || {}).checked; out.prem[k] = !!($("#lp_" + k) || {}).checked; } try { await setDoc(doc(db, "chatConfig", "main"), out); S.chat.cfg = out; toast("Saved. People get it the next time they open the chat."); } catch (e) { toast("Could not save. Publish the new rules first."); } },
+  async premset(){ const c = S.chat; if (!c || !c.loaded) return toast("Wait for the numbers to load"); const q = (($("#pu") || {}).value || "").trim().toLowerCase().replace(/^@/, ""), days = +($("#pd") || {}).value || 30; if (!q) return toast("Type the username or name"); const hit = c.users.filter(u => (u.username || "").toLowerCase() === q || (u.name || "").toLowerCase() === q); if (!hit.length) return toast("No one found with that username or name"); if (hit.length > 1) return toast("Two people have that name. Use the username."); const u = hit[0], cur = (c.prem || []).find(x => x.id === u.id), until = Math.max(Date.now(), (cur && cur.until) || 0) + days * 86400000; try { await setDoc(doc(db, "chatPremium", u.id), { until, name: u.name || q, username: u.username || "" }); toast(u.name + " is Premium for " + days + " days"); await loadChat(); } catch (e) { toast("Could not save. Publish the new rules first."); } },
+  async premext(d){ const x = (S.chat.prem || []).find(y => y.id === d.id); if (!x) return; try { await setDoc(doc(db, "chatPremium", d.id), { until: Math.max(Date.now(), x.until || 0) + 30 * 86400000, name: x.name || "", username: x.username || "" }); toast("Added 30 days"); await loadChat(); } catch { toast("Could not save"); } },
+  async premoff(d){ if (!confirm("Remove Premium from this person?")) return; try { await deleteDoc(doc(db, "chatPremium", d.id)); toast("Premium removed"); await loadChat(); } catch { toast("Could not remove"); } },
   div(d){ S.div = d.id; S.q = ""; render(); scrollTo(0, 0); },
   back(){ S.div = null; render(); },
   edit(){ S.edit = !S.edit; render(); },
