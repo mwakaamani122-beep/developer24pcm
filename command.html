@@ -424,7 +424,7 @@ function promoMeta(id){
   const k = KINDS[pr.kind];
   return { id, type: "promo", name: pr.name, em: pr.em, kind: pr.kind, link: pr.link, badge: k[0], cta: k[1], tag: pr.tag, hash: pr.hash, steps: pr.steps.map(s => ({ t: s[0], d: s[1], off: 0 })), nshots: 0 };
 }
-function viewStudio(){
+function viewApps(){
   const saved = of("promo"), customs = saved.filter(x => !PRESETS.some(p => p.id === x.id));
   const rows = [...PRESETS.map(p => saved.find(x => x.id === p.id) || { ...p, steps: p.steps, nshots: 0, _preset: 1 }), ...customs].filter(x => matches(x.name) || matches(x.tag));
   const row = x => `<div class="pf" data-a="studio" data-id="${x.id}"><div class="srow"><div class="em">${esc(x.em || "📱")}</div><div class="sp"><b>${esc(x.name)}</b><small>${x.nshots ? `<span class="ok">✓ ${x.nshots} screenshot${x.nshots === 1 ? "" : "s"}</span> · saved` : "No screenshots yet"}</small></div><span class="mut">›</span></div></div>`;
@@ -517,6 +517,108 @@ async function openStudio(id, fresh){
   }
   draw();
 }
+/* ---------- series announcer: status posters and posting plan ---------- */
+const ytIdOf = u => (String(u || "").match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+const serCover = s => s.cover || (() => { const e = (s.eps || [])[0], id = e && ytIdOf(e.u); return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ""; })();
+const epCover = (s, e) => { const id = e && ytIdOf(e.u); return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : serCover(s); };
+const SER_LINK = M + "watch.html#";
+async function loadSeries(){ if (S.series) return; const r = await getDocs(collection(db, "series")); S.series = r.docs.filter(d => d.id !== "_cfg").map(d => ({ id: d.id, ...d.data() })).filter(s => s.live !== false && (s.eps || []).length); }
+const pad2 = n => String(n).padStart(2, "0");
+const toLocalInput = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+function whenText(v){
+  if (!v) return ""; const d = new Date(v); if (isNaN(d)) return "";
+  const t = new Date(), tm = new Date(Date.now() + 864e5), same = (a, b) => a.toDateString() === b.toDateString();
+  const hm = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return same(d, t) ? "Today " + hm : same(d, tm) ? "Tomorrow " + hm : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + " " + hm;
+}
+function annCaption(a){
+  const nx = whenText(a.nextAt);
+  return `🎬 ${a.title}\n${a.headline || "Episode " + (a.ep + 1) + " is out now!"}\n\n${a.desc ? a.desc.slice(0, 160) + (a.desc.length > 160 ? "…" : "") + "\n\n" : ""}${nx ? "⏭ Next episode: " + nx + "\n\n" : ""}▶ Watch all episodes and more series free in the 24PCM Series app:\n${SER_LINK}${a.sid}\n\n#24PCM #24PCMSeries #Kenya`;
+}
+async function drawStatus(a, coverSrc){
+  await fontsReady();
+  const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const NAVY = "#0b1f4b", GOLD = "#d4a72c";
+  const rr = (p, q, w, h, r) => { x.beginPath(); x.roundRect(p, q, w, h, r); };
+  const wrap = (t, font, mw, max) => { x.font = font; const out = []; let cur = ""; for (const w of String(t || "").split(/\s+/).filter(Boolean)) { const tt = (cur + " " + w).trim(); if (x.measureText(tt).width <= mw) cur = tt; else { out.push(cur); cur = w; } } if (cur) out.push(cur); return out.slice(0, max); };
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#10306b"); g.addColorStop(1, "#050d24"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  let ok = false;
+  if (coverSrc) { try { const im = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = rej; i.src = coverSrc; }); const s = Math.max(W / im.width, 1100 / im.height); x.drawImage(im, (W - im.width * s) / 2, 120 + (1100 - im.height * s) / 2, im.width * s, im.height * s); ok = true; } catch {} }
+  const sh = x.createLinearGradient(0, 100, 0, 1300); sh.addColorStop(0, "rgba(5,13,36,.55)"); sh.addColorStop(.45, "rgba(5,13,36,.05)"); sh.addColorStop(1, "rgba(5,13,36,.97)"); x.fillStyle = sh; x.fillRect(0, 100, W, 1200);
+  x.fillStyle = "rgba(11,31,77,.95)"; x.fillRect(0, 0, W, 110);
+  x.fillStyle = GOLD; rr(30, 20, 74, 70, 14); x.fill(); x.fillStyle = NAVY; x.font = FN(700, 40); x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("24", 67, 56);
+  x.textAlign = "left"; x.fillStyle = "#fff"; x.fillText("Developer ", 122, 56); x.fillStyle = GOLD; x.fillText("24PCM", 122 + x.measureText("Developer ").width, 56);
+  const tag = a.tag || "NEW EPISODE"; x.font = FN(700, 22); const tw = x.measureText(tag).width + 50; x.fillStyle = GOLD; rr(W - 30 - tw, 30, tw, 50, 25); x.fill(); x.fillStyle = NAVY; x.textAlign = "center"; x.fillText(tag, W - 30 - tw / 2, 56); x.textAlign = "left";
+  // episode badge + title
+  const eb = "EPISODE " + (a.ep + 1); x.font = FN(700, 44); const ew = x.measureText(eb).width + 64; x.fillStyle = GOLD; rr(60, 1010, ew, 80, 40); x.fill(); x.fillStyle = NAVY; x.textBaseline = "middle"; x.fillText(eb, 92, 1052);
+  x.fillStyle = "#fff"; let fs = 92; const tl = (f) => wrap(a.title, FN(700, f), W - 120, 3); let ls = tl(fs); while (ls.length > 2 && fs > 56) { fs -= 6; ls = tl(fs); }
+  x.font = FN(700, fs); x.textBaseline = "alphabetic"; ls.forEach((l, i) => x.fillText(l, 60, 1190 + i * (fs + 10)));
+  let y = 1190 + ls.length * (fs + 10) + 10; x.fillStyle = GOLD; x.font = FN(700, 56); wrap(a.headline || "Out now!", FN(700, 56), W - 120, 2).forEach((l, i) => x.fillText(l, 60, y + i * 66)); y += 80;
+  const nx = whenText(a.nextAt); if (nx) { x.font = FN(700, 38); const txt = "⏭  Next episode: " + nx, w = x.measureText(txt).width + 60; x.strokeStyle = GOLD; x.lineWidth = 4; rr(60, y + 10, Math.min(w, W - 120), 84, 42); x.stroke(); x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(txt, 90, y + 52); x.textBaseline = "alphabetic"; }
+  // footer card
+  const FY = 1500; x.fillStyle = NAVY; rr(30, FY, W - 60, 370, 40); x.fill(); x.strokeStyle = GOLD; x.lineWidth = 5; x.stroke();
+  const Q = 230, qx = W - 30 - 40 - Q, qy = FY + 70; x.fillStyle = "#fff"; rr(qx - 10, qy - 10, Q + 20, Q + 20, 16); x.fill();
+  try { const q = qrcode(0, "M"); q.addData(SER_LINK + a.sid); q.make(); const n = q.getModuleCount(), cs = Q / n; x.fillStyle = NAVY; for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (q.isDark(r, cc)) x.fillRect(qx + cc * cs, qy + r * cs, Math.ceil(cs), Math.ceil(cs)); } catch {}
+  x.fillStyle = "#fff"; x.font = FN(700, 46); x.fillText("Watch all episodes", 70, FY + 100); x.fillStyle = GOLD; x.font = FN(700, 40); x.fillText("FREE in 24PCM Series", 70, FY + 156);
+  x.fillStyle = "#fff"; x.font = FN(500, 28); wrap("More series are waiting. Scan the code or use the link in my post.", FN(500, 28), qx - 120, 3).forEach((l, i) => x.fillText(l, 70, FY + 214 + i * 36));
+  return { c, ok };
+}
+function viewSeriesPosts(){
+  if (!S.series) { loadSeries().then(() => { if (S.tab === "studio") render(); }).catch(e => { console.error(e); S.series = []; render(); }); return `<p class="mut">Loading your series…</p>`; }
+  const plans = of("annc"), now = new Date(), key = v => v ? new Date(v).getTime() : 0;
+  const day = v => { const d = new Date(v); return isNaN(d) ? "Later" : d.toDateString() === now.toDateString() ? "Today" : d.toDateString() === new Date(Date.now() + 864e5).toDateString() ? "Tomorrow" : d < now ? "Overdue" : "Later"; };
+  const open = plans.filter(p => !p.done).sort((a, b) => key(a.when) - key(b.when)), done = plans.filter(p => p.done).sort((a, b) => b.at - a.at).slice(0, 5);
+  const prow = p => `<div class="item ${p.done ? "done" : ""}"><div class="row"><button class="chk ${p.done ? "on" : ""}" data-a="anndone" data-id="${p.id}">${p.done ? "✓" : ""}</button><div class="sp" data-a="annedit" data-id="${p.id}"><div class="t">Ep ${p.ep + 1} · ${esc(p.title)}</div><div class="small mut">${p.when ? "🕒 " + esc(whenText(p.when)) : "No time set"}${p.nextAt ? " · next: " + esc(whenText(p.nextAt)) : ""}</div></div><span class="mut">›</span></div></div>`;
+  const groups = ["Overdue", "Today", "Tomorrow", "Later"].map(g => { const l = open.filter(p => day(p.when) === g); return l.length ? `<h3>${g} (${l.length})</h3>` + l.map(prow).join("") : ""; }).join("");
+  return `<h3 style="margin-top:6px">Posting plan</h3>${groups || `<p class="mut small">Nothing planned yet. Pick a series below, choose an episode and tap “Save to plan”.</p>`}
+  ${done.length ? `<h3>Posted</h3>${done.map(prow).join("")}` : ""}
+  <h3>Make a new post</h3>${S.series.map(s => `<div class="pf" data-a="annnew" data-id="${s.id}"><div class="srow"><div class="em">🎬</div><div class="sp"><b>${esc(s.title)}</b><small>${(s.eps || []).length} episode${(s.eps || []).length === 1 ? "" : "s"}</small></div><span class="mut">›</span></div></div>`).join("") || `<p class="mut">No live series found.</p>`}`;
+}
+function openAnnounce(sid, plan){
+  const s = S.series.find(x => x.id === sid); if (!s) return toast("Series not found");
+  const a = plan ? { ...plan } : { id: uid(), type: "annc", sid, title: s.title, desc: s.desc || "", ep: (() => { const u = of("annc").filter(p => p.sid === sid).map(p => p.ep); return u.length ? Math.min((s.eps || []).length - 1, Math.max(...u) + 1) : 0; })(), headline: "", nextAt: "", when: toLocalInput(new Date(Date.now() + 3600e3)), done: false };
+  if (!plan) a.headline = "Episode " + (a.ep + 1) + " is out now!";
+  let myPic = "", dirty = false, timer = null;
+  const el = document.createElement("div"); el.className = "studio"; document.body.appendChild(el);
+  const cover = () => myPic || epCover(s, s.eps[a.ep]);
+  const redraw = () => { clearTimeout(timer); timer = setTimeout(async () => { const pv = el.querySelector("#pv"); if (!pv) return; const r = await drawStatus(a, cover()); pv.width = r.c.width; pv.height = r.c.height; pv.getContext("2d").drawImage(r.c, 0, 0); const n = el.querySelector("#cn"); if (n) n.textContent = r.ok ? "" : "The picture from the site could not be used. Tap “Use my own picture” and choose a screenshot or cover."; }, 250); };
+  const draw = () => {
+    el.innerHTML = `<div class="sbar"><button class="back" data-x="back">‹ Back</button><b>${esc(s.title)}</b><button class="btn sm gold" data-x="save">Save to plan</button></div><div class="wrap">
+    <canvas id="pv" class="pv" width="1080" height="1920" style="max-width:340px;margin:0 auto"></canvas><p class="small" id="cn" style="color:var(--bad);text-align:center"></p>
+    <div class="row" style="margin:10px 0"><button class="btn gold full" data-x="dl">⬇ Download status picture</button></div>
+    <div class="row"><button class="btn full" data-x="pic">🖼 Use my own picture</button><input type="file" accept="image/*" hidden data-x="picfile"></div>
+    <h3>What you are announcing</h3>
+    <label>Episode</label><select data-m="ep">${s.eps.map((e, i) => `<option value="${i}" ${i === a.ep ? "selected" : ""}>${i + 1}. ${esc(String(e.t || "Episode " + (i + 1)).slice(0, 50))}</option>`).join("")}</select>
+    <label>Big words on the picture</label><input data-m="headline" value="${esc(a.headline)}">
+    <label>Top badge</label><input data-m="tag" placeholder="NEW EPISODE" value="${esc(a.tag || "")}">
+    <label>Next episode comes (leave empty to hide)</label><input type="datetime-local" data-m="nextAt" value="${esc(a.nextAt || "")}">
+    <label>I will post this at</label><input type="datetime-local" data-m="when" value="${esc(a.when || "")}">
+    <h3>Caption (for your status or post)</h3><textarea class="tx" id="cap" data-m="cap"></textarea>
+    <div class="row"><button class="btn sm" data-x="cc">Copy caption</button><button class="btn sm" data-x="rc">Rebuild from the fields above</button></div>
+    ${plan ? `<button class="btn bad full" style="margin-top:14px" data-x="del">Delete this plan</button>` : ""}</div>`;
+    el.querySelector("#cap").value = a.cap || annCaption(a); redraw();
+  };
+  el.addEventListener("input", e => { const t = e.target, k = t.dataset.m; if (!k) return; dirty = true;
+    if (k === "ep") { a.ep = +t.value; a.headline = "Episode " + (a.ep + 1) + " is out now!"; el.querySelector("[data-m=headline]").value = a.headline; a.cap = ""; el.querySelector("#cap").value = annCaption(a); redraw(); }
+    else if (k === "cap") a.cap = t.value;
+    else { a[k] = t.value; if (k !== "when") { a.cap = ""; el.querySelector("#cap").value = annCaption(a); } redraw(); } });
+  el.addEventListener("change", async e => { const t = e.target; if (t.dataset.x === "picfile" && t.files[0]) { try { myPic = await fileToData(t.files[0], 1100, 0.85); redraw(); } catch { toast("Could not read that picture"); } } });
+  el.addEventListener("click", async e => {
+    const b = e.target.closest("[data-x]"); if (!b) return; const x = b.dataset.x;
+    if (x === "pic") el.querySelector("[data-x=picfile]").click();
+    else if (x === "dl") { const r = await drawStatus(a, cover()); try { r.c.toBlob(bl => { const l = document.createElement("a"); l.href = URL.createObjectURL(bl); l.download = slugOf(s.title) + "-ep" + (a.ep + 1) + "-status.jpg"; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); }, "image/jpeg", 0.92); } catch { toast("Use “Use my own picture” first, then download"); } }
+    else if (x === "cc") { try { await navigator.clipboard.writeText(el.querySelector("#cap").value); toast("Caption copied"); } catch { toast("Press and hold the text to copy"); } }
+    else if (x === "rc") { a.cap = ""; el.querySelector("#cap").value = annCaption(a); toast("Caption rebuilt"); }
+    else if (x === "save") { try { a.cap = el.querySelector("#cap").value; await saveItem({ ...a, type: "annc" }); dirty = false; toast("Saved to your plan ✓"); } catch (err) { console.error(err); toast("Could not save"); } }
+    else if (x === "back") { if (dirty && !confirm("Leave without saving?")) return; clearTimeout(timer); el.remove(); render(); }
+    else if (x === "del") { if (!confirm("Delete this plan?")) return; await delItem(a.id); el.remove(); render(); }
+  });
+  draw();
+}
+function viewStudio(){
+  const sub = S.sub || "apps";
+  return `<div class="tabs" style="margin-top:12px"><button class="btn ${sub === "apps" ? "gold" : ""}" data-a="studiotab" data-v="apps">Apps</button><button class="btn ${sub === "series" ? "gold" : ""}" data-a="studiotab" data-v="series">Series posts</button></div>` + (sub === "series" ? viewSeriesPosts() : viewApps());
+}
 /* ---------- tools tab ---------- */
 function viewTools(){
   const T = S.cfg.tools || [], groups = [...new Set(T.map(t => t.grp))];
@@ -541,6 +643,10 @@ const instBtn = () => (deferred && !standalone()) ? `<button class="btn gold" da
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if (!(S.user && S.ok && S.ready && !S.unlocked)) render(); });
 window.addEventListener("appinstalled", () => { deferred = null; toast("Command Center installed on your phone"); render(); });
 const actions = {
+  studiotab(d){ S.sub = d.v; S.q = ""; render(); },
+  annnew(d){ openAnnounce(d.id); },
+  annedit(d){ const p = of("annc").find(x => x.id === d.id); if (p) openAnnounce(p.sid, p); },
+  async anndone(d){ const p = of("annc").find(x => x.id === d.id); p.done = !p.done; await saveItem(p); render(); },
   studio(d){ openStudio(d.id); },
   newpromo(){ formModal("Add another app", [{ k: "name", label: "App name", req: 1 }, { k: "link", label: "Link people open", req: 1, ph: "https://…" }, { k: "tag", label: "Short line about it", req: 1 }, { k: "kind", label: "Type", type: "select", opts: [["free", "Free app"], ["rent", "Rented system"], ["other", "Other"]] }], { kind: "free" }, async o => { const id = "c-" + uid(), k = KINDS[o.kind] || KINDS.other, m = { id, type: "promo", name: o.name, em: "📱", kind: o.kind, link: safeUrl(o.link), badge: k[0], cta: k[1], tag: o.tag, hash: slugOf(o.name), steps: [["Open the app", ""], ["Use it", ""], ["Get your result", ""], ["Share it", ""]].map(s => ({ t: s[0], d: s[1], off: 0 })), nshots: 0 }; setTimeout(() => openStudio(id, { ...m, _custom: 1 }), 0); }); },
   edittool(d){ const T = S.cfg.tools, x = T.find(y => y.id === d.id); formModal("Edit link", [{ k: "label", label: "Name", req: 1 }, { k: "url", label: "Link", ph: "https://…" }, { k: "em", label: "Emoji icon", ph: "🔗" }, { k: "note", label: "Note (optional)" }], x, async o => { Object.assign(x, o); await saveCfg(); }, `<button class="btn bad full" style="margin-top:8px" id="dx">Delete this link</button>`); setTimeout(() => { const b = $("#dx"); if (b) b.onclick = async () => { if (!confirm("Delete this link?")) return; S.cfg.tools = T.filter(y => y.id !== d.id); await saveCfg(); document.querySelector(".modal").remove(); render(); }; }, 0); },
