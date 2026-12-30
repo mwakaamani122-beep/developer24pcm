@@ -76,6 +76,15 @@ nav button span{display:block;font-size:21px}nav button.on{color:var(--gold2)}
 .av.ring{box-shadow:0 0 0 2px #000,0 0 0 4px var(--gold2)}.av.ring.seen{box-shadow:0 0 0 2px #000,0 0 0 4px #4a4a52}
 .plus{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--gold2);color:#0b1f4b;font-weight:800;display:grid;place-items:center;font-size:14px;border:2px solid #000}
 .stat{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}
+.call{position:fixed;inset:0;z-index:95;background:#050b1a;display:flex;flex-direction:column;align-items:center;color:#fff}
+.call video#rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.call video#lv{position:absolute;right:12px;top:12px;width:96px;height:132px;object-fit:cover;border-radius:12px;border:2px solid #fff3;z-index:2;background:#000}
+.cinfo{position:relative;z-index:2;text-align:center;margin-top:16vh;margin-bottom:auto}.cinfo .cav .av{width:110px;height:110px;font-size:42px;margin:0 auto 14px}
+.cinfo b{display:block;font-size:22px}.cinfo small{display:block;margin-top:6px;opacity:.85;font-size:15px}
+.cinfo.mini{margin-top:14px;align-self:flex-start;margin-left:14px;text-align:left;text-shadow:0 1px 4px #000}
+.cbar{position:relative;z-index:2;display:flex;gap:22px;margin-bottom:max(34px,env(safe-area-inset-bottom))}
+.cb2{width:64px;height:64px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:26px;cursor:pointer}
+.cb2.on{background:#fff;color:#000}.cb2.red{background:#e53935}.cb2.green{background:#1fa968}.cb2.hang{transform:rotate(135deg)}
 .bars{display:flex;gap:4px;padding:10px 10px 4px}.bars i{flex:1;height:3px;border-radius:2px;background:#444;overflow:hidden;position:relative}.bars i.d{background:#fff}.bars i.c{background:#fff}
 .shd{display:flex;align-items:center;gap:10px;padding:6px 12px}.shd b{flex:1;font-size:15px}.shd small{display:block;color:var(--mut);font-weight:400;font-size:11.5px}
 .sbody{flex:1;display:grid;place-items:center;position:relative;overflow:hidden;margin:6px 0}
@@ -216,7 +225,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 try { const _a = JSON.parse(localStorage.getItem("ap") || "{}"); document.documentElement.dataset.theme = _a.theme === "light" ? "light" : "dark"; } catch {}
 const S = { status: {}, myStatus: null, notified: {}, gotChats: false, rec: null, user: null, me: null, admin: false, chats: [], ann: null, tab: "chats", open: null, msgs: [], people: {}, peopleAll: false, q: "", mode: "google", signup: false, msg: "", unsubs: [], openUnsub: null, deferred: null, beatT: null };
-const DEF = { voice: 60, tr: 4000, groups: 99, gsize: 256, chans: 99, stday: 10, stpic: true, ttl: true, hide: true, pin: true };
+const DEF = { voice: 60, tr: 4000, groups: 99, gsize: 256, chans: 99, stday: 10, stpic: true, ttl: true, hide: true, pin: true, call: true, video: true, callmin: 60 };
 const isPrem = () => !!(S.prem && S.prem.until > Date.now());
 const LIM = () => Object.assign({}, DEF, ((isPrem() ? (S.cfg || {}).prem : (S.cfg || {}).free) || {}));
 const premMsg = () => toast("This is a Premium feature. Message 24PCM on WhatsApp to get Premium.");
@@ -283,6 +292,9 @@ async function enter(u){
   try { const st = await getDoc(doc(db, "chatStatus", u.uid)); S.myStatus = st.exists() ? st.data() : null; } catch {}
   try { const c = await getDoc(doc(db, "chatConfig", "main")); S.cfg = c.exists() ? c.data() : null; } catch {}
   try { const pr = await getDoc(doc(db, "chatPremium", u.uid)); S.prem = pr.exists() ? pr.data() : null; } catch {}
+  try { const bn = await getDoc(doc(db, "chatBans", u.uid)); S.ban = bn.exists() ? bn.data() : null; } catch {}
+  if (S.ban && S.ban.until > Date.now()) return showBanned();
+  markActive();
   listen(); render(); if (hasPin()) showLock(); if (S.me.lang && window.__pcmSetLang && S.me.lang !== curLang() && !lsGet("langset", false)) { window.__pcmSetLang(S.me.lang); lsSet("langset", true); }
   if (!S.me.country || !S.me.lang) profileSetup(true);
   processPending(isNew);
@@ -295,6 +307,7 @@ function listen(){
     S.chats.forEach(c => { if (!c.lastAt) return; const prev = S.notified[c.id] || 0; S.notified[c.id] = Math.max(prev, c.lastAt); if (!first && c.lastUid !== S.user.uid && c.lastAt > prev && (document.hidden || !(S.open && S.open.id === c.id))) (mutedIn(c.id) ? 0 : hidden(c.id) ? notify("24PCM Chat", "New message", c.id) : notify(cname(c), (c.type === "group" && c.lastBy ? c.lastBy + ": " : "") + c.lastMsg, c.id)); });
     if (S.open) { const oc = S.chats.find(x => x.id === S.open.id); if (oc) { Object.assign(S.open, oc); paintMsgs(); } }
     loadMissing(); paintLists(); setBadge(); refreshViewers(); }, e => console.error(e)));
+  S.unsubs.push(onSnapshot(doc(db, "chatCalls", S.user.uid), sn => { const d = sn.exists() ? sn.data() : null; if (!d) return; const c = S.call; if (d.state === "ringing" && Date.now() - d.at < 60000 && !(c && c.id === d.id)) incoming(d); else if (c && c.id === d.id && c.role === "callee" && d.state === "ended") finishCall(null, true); }, e => console.error(e)));
   S.unsubs.push(onSnapshot(query(collection(db, "chatStatus"), where("viewers", "array-contains", S.user.uid)), snap => { S.status = {}; snap.docs.forEach(d => S.status[d.id] = d.data()); paintLists(); }, e => console.error(e)));
   S.unsubs.push(onSnapshot(query(collection(db, "chats", "announce", "msgs"), orderBy("at", "desc"), limit(1)), snap => { const m = snap.docs[0] && snap.docs[0].data(); const prevA = S.annAt || 0; S.ann = m ? { id: "announce", lastAt: m.at, lastMsg: lastTxt(m), lastUid: m.uid } : null; if (m) { S.annAt = m.at; if (prevA && m.at > prevA && m.uid !== S.user.uid && (document.hidden || !(S.open && S.open.id === "announce"))) notify("24PCM Updates", lastTxt(m), "announce"); } paintLists(); setBadge(); }, e => console.error(e)));
 }
@@ -416,7 +429,7 @@ function openChat(cid, c){
   S.open = chat; S.msgs = []; S.reply = null;
   const canPost = cid === "announce" ? isAdmin() : chat.type === "pchannel" ? chat.createdBy === S.user.uid : true, o = chat.type === "dm" ? S.people[other(chat)] : null;
   const sub = chat.type === "group" ? (chat.members || []).length + " members" : chat.type === "pchannel" ? Math.max(0, (chat.members || []).length - 1) + " followers" : chat.type === "channel" ? "Official announcements" : (online(o) ? "online" : "");
-  app.innerHTML = `<header class="top"><button class="back" data-a="close">‹</button>${chat.type === "dm" ? avatar(o, cname(chat), undefined, true) : `<div class="av">${chat.type === "group" ? "👥" : "📢"}</div>`}<b>${esc(chat.type === "channel" ? "24PCM Updates" : cname(chat))}<small>${esc(sub)}</small></b>${chat.type !== "channel" ? `<button class="ic" data-a="cmenu">⋯</button>` : ""}</header>
+  app.innerHTML = `<header class="top"><button class="back" data-a="close">‹</button>${chat.type === "dm" ? avatar(o, cname(chat), undefined, true) : `<div class="av">${chat.type === "group" ? "👥" : "📢"}</div>`}<b>${esc(chat.type === "channel" ? "24PCM Updates" : cname(chat))}<small>${esc(sub)}</small></b>${chat.type === "dm" ? `<button class="ic" data-a="callvoice" title="Voice call">📞</button><button class="ic" data-a="callvideo" title="Video call">🎥</button>` : ""}${chat.type !== "channel" ? `<button class="ic" data-a="cmenu">⋯</button>` : ""}</header>
   <div class="msgs" id="ml"></div>
   <div id="rbar"></div>
   ${canPost ? `<div class="comp"><label class="cb">📷<input type="file" accept="image/*" id="pic" hidden></label><button class="cb" data-a="cardpick">🔗</button><textarea id="tx" rows="1" placeholder="Message"></textarea><button class="cb" id="mic" data-a="mic">🎤</button><button class="send" data-a="send">➤</button></div>` : `<div class="comp" style="justify-content:center"><span class="mut small">${chat.type === "pchannel" ? "Only the channel owner can post here." : "Only 24PCM can post here."}</span></div>`}`;
@@ -441,8 +454,9 @@ function paintMsgs(){
 async function post(p){
   const c = S.open, cid = c.id, now = Date.now(), msg = { uid: S.user.uid, name: S.me.name, at: now, ...p };
   if (c.ttl && cid !== "announce") msg.exp = now + c.ttl;
+  if (p.text || p.tx) msg.lg = S.me.lang || curLang();
   if (S.reply) { msg.re = { n: String(S.reply.n).slice(0, 40), t: String(S.reply.t).slice(0, 80) }; S.reply = null; const rb = $("#rbar"); if (rb) rb.innerHTML = ""; }
-  await addDoc(collection(db, "chats", cid, "msgs"), msg);
+  await addDoc(collection(db, "chats", cid, "msgs"), msg); bump("msgs");
   const meta = { lastMsg: lastTxt(p).slice(0, 60), lastAt: now, lastBy: S.me.name, lastUid: S.user.uid };
   if (cid === "announce") await setDoc(doc(db, "chats", "announce"), { type: "channel", title: "24PCM Updates", ...meta }, { merge: true });
   else await updateDoc(doc(db, "chats", cid), meta);
@@ -547,8 +561,89 @@ async function viewStatus(ownerId){
   show();
 }
 
+
+/* ---------- daily counters (for the owner statistics) ---------- */
+const dayKey = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+function bump(k){ S.cnt = S.cnt || { msgs: 0, calls: 0 }; S.cnt[k]++; if (S.cnt.msgs >= 10) flushCnt(); }
+async function flushCnt(){
+  const c = S.cnt; if (!c || !(c.msgs || c.calls) || !S.user) return; S.cnt = { msgs: 0, calls: 0 };
+  const r = doc(db, "chatDaily", dayKey()), inc = {}; if (c.msgs) inc.msgs = increment(c.msgs); if (c.calls) inc.calls = increment(c.calls);
+  try { await updateDoc(r, inc); } catch { try { await setDoc(r, { msgs: c.msgs, calls: c.calls }, { merge: true }); } catch {} }
+}
+async function markActive(){
+  if (!S.user || lsGet("act_" + S.user.uid, "") === dayKey()) return; lsSet("act_" + S.user.uid, dayKey()); const r = doc(db, "chatDaily", dayKey());
+  try { await updateDoc(r, { active: increment(1) }); } catch { try { await setDoc(r, { active: 1 }, { merge: true }); } catch {} }
+}
+setInterval(flushCnt, 5 * 60000);
+function showBanned(){
+  const b = S.ban || {}; app.innerHTML = `<div class="center"><div class="box"><div class="logo">⛔</div><h1>Account suspended</h1><p class="mut">${b.until > Date.now() + 3650 * 864e5 ? "Your account is suspended." : "Your account is suspended until " + new Date(b.until).toLocaleDateString() + "."}</p>${b.reason ? `<p class="mut small">Reason: ${esc(b.reason)}</p>` : ""}<a class="btn gold full" target="_blank" rel="noopener" href="https://wa.me/254740185347">Contact 24PCM on WhatsApp</a><button class="btn full" style="margin-top:10px" data-a="out">Sign out</button></div></div>`;
+}
+
+/* ---------- voice and video calls (1 to 1, WebRTC, signals go through Firestore) ---------- */
+const ICE = () => [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }, ...(((S.cfg || {}).turn) || [])];
+function ringStart(){ stopRing(); try { const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(); const beep = () => { try { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 480; g.gain.value = 0.08; o.connect(g); g.connect(ac.destination); o.start(); setTimeout(() => o.stop(), 450); } catch {} if (navigator.vibrate) navigator.vibrate([300, 150, 300]); }; beep(); S.ring = { ac, t: setInterval(beep, 2000) }; } catch {} }
+function stopRing(){ if (S.ring) { clearInterval(S.ring.t); try { S.ring.ac.close(); } catch {} S.ring = null; } }
+function waitIce(pc, ms){ return new Promise(res => { if (pc.iceGatheringState === "complete") return res(); let done = false; const fin = () => { if (done) return; done = true; clearTimeout(t); pc.removeEventListener("icegatheringstatechange", chk); res(); }, chk = () => { if (pc.iceGatheringState === "complete") fin(); }, t = setTimeout(fin, ms); pc.addEventListener("icegatheringstatechange", chk); }); }
+async function getMedia(video){ try { return await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } : false }); } catch (e) { toast(video ? "Allow the camera and microphone" : "Allow the microphone"); return null; } }
+const fmtDur = n => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
+function setCst(t){ const e = $("#cst"); if (e) e.textContent = t; }
+function paintCall(){
+  const c = S.call, old = $("#callov");
+  if (!c) { if (old) old.remove(); return; }
+  const p = S.people[c.peer] || { name: c.peerName }, inc = c.state === "incoming", live = c.video && c.state === "active";
+  const st = inc ? (c.video ? "Incoming video call" : "Incoming voice call") : c.state === "calling" ? "Calling…" : c.state === "connecting" ? "Connecting…" : c.t0 ? fmtDur(Math.round((Date.now() - c.t0) / 1000)) : "";
+  const o = old || document.createElement("div"); o.id = "callov"; o.className = "call"; if (!old) document.body.appendChild(o);
+  o.innerHTML = `${c.video ? `<video id="rv" autoplay playsinline></video><video id="lv" autoplay muted playsinline ${c.local ? "" : "hidden"}></video>` : `<audio id="rv" autoplay></audio>`}<div class="cinfo ${live ? "mini" : ""}">${live ? "" : `<div class="cav">${avatar({ id: "", name: p.name, photo: p.photo })}</div>`}<b>${esc(p.name || c.peerName || "")}</b><small id="cst">${st}</small></div>
+  <div class="cbar">${inc ? `<button class="cb2 red" data-a="cdec">✕</button><button class="cb2 green" data-a="cacc">${c.video ? "🎥" : "📞"}</button>` : `<button class="cb2 ${c.muted ? "on" : ""}" data-a="cmute">${c.muted ? "🔇" : "🎙"}</button>${c.video ? `<button class="cb2 ${c.camoff ? "on" : ""}" data-a="ccam">${c.camoff ? "🚫" : "📷"}</button>` : ""}<button class="cb2 red hang" data-a="cend">📞</button>`}</div>`;
+  const rv = $("#rv"); if (rv && c.remote) { rv.srcObject = c.remote; rv.play && rv.play().catch(() => {}); } const lv = $("#lv"); if (lv && c.local) lv.srcObject = c.local;
+}
+function wirePc(pc){
+  pc.ontrack = e => { const c = S.call; if (!c || c.pc !== pc) return; (e.streams[0] ? e.streams[0].getTracks() : [e.track]).forEach(t => { if (!c.remote.getTracks().includes(t)) c.remote.addTrack(t); }); const rv = $("#rv"); if (rv) { rv.srcObject = c.remote; rv.play && rv.play().catch(() => {}); } };
+  pc.onconnectionstatechange = () => { const c = S.call; if (!c || c.pc !== pc) return; if (pc.connectionState === "connected" && c.state !== "active") { c.state = "active"; c.t0 = Date.now(); clearTimeout(c.ringT); stopRing(); paintCall(); clearInterval(c.tick); c.tick = setInterval(() => { if (!S.call) return; const n = Math.round((Date.now() - c.t0) / 1000); setCst(fmtDur(n)); if (n >= LIM().callmin * 60) { toast("Call time limit reached"); endCall(); } }, 1000); } if (pc.connectionState === "failed") { toast("The call lost connection"); endCall(); } };
+}
+async function logCall(c, text){ const cid = [S.user.uid, c.peer].sort().join("_"), now = Date.now(); try { await addDoc(collection(db, "chats", cid, "msgs"), { uid: S.user.uid, name: S.me.name, at: now, text }); await updateDoc(doc(db, "chats", cid), { lastMsg: text, lastAt: now, lastBy: S.me.name, lastUid: S.user.uid }); } catch {} }
+function finishCall(label){
+  const c = S.call; if (!c) return; S.call = null; stopRing(); clearTimeout(c.ringT); clearInterval(c.tick); if (c.unsub) c.unsub();
+  try { c.local && c.local.getTracks().forEach(t => t.stop()); } catch {} try { c.pc && c.pc.close(); } catch {}
+  paintCall();
+  if (c.role === "caller") { const n = c.t0 ? Math.round((Date.now() - c.t0) / 1000) : 0; logCall(c, n ? (c.video ? "📹 Video call · " : "📞 Voice call · ") + fmtDur(n) : (c.video ? "📹 " : "📞 ") + (label || "Missed call")); }
+}
+function incoming(d){
+  if (S.call) { updateDoc(doc(db, "chatCalls", S.user.uid), { state: "ended", by: S.user.uid }).catch(() => {}); return; }
+  S.call = { id: d.id, role: "callee", video: !!d.video, peer: d.from, peerName: d.fromName, state: "incoming", offer: d.offer, muted: false, camoff: false };
+  ringStart(); paintCall(); if (document.hidden) notify("Incoming " + (d.video ? "video" : "voice") + " call", d.fromName || "", "call");
+  const id = d.id; S.call.ringT = setTimeout(() => { if (S.call && S.call.id === id && S.call.state === "incoming") finishCall(); }, 45000);
+}
+async function acceptCall(){
+  const c = S.call; if (!c || c.state !== "incoming") return; stopRing(); const stream = await getMedia(c.video);
+  if (!stream) { updateDoc(doc(db, "chatCalls", S.user.uid), { state: "ended", by: S.user.uid }).catch(() => {}); return finishCall(); }
+  c.local = stream; c.remote = new MediaStream(); const pc = c.pc = new RTCPeerConnection({ iceServers: ICE() }); stream.getTracks().forEach(t => pc.addTrack(t, stream)); wirePc(pc); c.state = "connecting"; clearTimeout(c.ringT); paintCall();
+  try { await pc.setRemoteDescription(c.offer); const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); await waitIce(pc, 3000); await updateDoc(doc(db, "chatCalls", S.user.uid), { answer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, state: "active", by: S.user.uid }); }
+  catch (e) { console.error(e); toast("Could not connect the call"); endCall(); }
+}
+function declineCall(){ const c = S.call; if (!c) return; updateDoc(doc(db, "chatCalls", S.user.uid), { state: "ended", by: S.user.uid }).catch(() => {}); finishCall(); }
+function endCall(){ const c = S.call; if (!c) return; const ref = doc(db, "chatCalls", c.role === "caller" ? c.peer : S.user.uid); updateDoc(ref, { state: "ended", by: S.user.uid }).catch(() => {}); finishCall(c.state === "calling" ? "Missed call" : ""); }
+async function startCall(video){
+  const ch = S.open; if (!ch || ch.type !== "dm") return; if (S.call) return toast("You are already in a call");
+  const L = LIM(); if (!L.call || (video && !L.video)) return premMsg();
+  if (!window.RTCPeerConnection || !navigator.mediaDevices) return toast("This phone cannot make calls here");
+  const peer = other(ch), pr = S.people[peer] || { name: cname(ch) }, stream = await getMedia(video); if (!stream) return;
+  const id = uid(), pc = new RTCPeerConnection({ iceServers: ICE() });
+  S.call = { id, role: "caller", video: !!video, peer, peerName: pr.name || "", state: "calling", pc, local: stream, remote: new MediaStream(), muted: false, camoff: false };
+  stream.getTracks().forEach(t => pc.addTrack(t, stream)); wirePc(pc); paintCall();
+  try {
+    await pc.setLocalDescription(await pc.createOffer()); await waitIce(pc, 3000);
+    await setDoc(doc(db, "chatCalls", peer), { id, from: S.user.uid, fromName: S.me.name, video: !!video, state: "ringing", at: Date.now(), offer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+  } catch (e) { console.error(e); toast("Could not start the call"); return finishCall(); }
+  if (!S.call || S.call.id !== id) return; bump("calls");
+  S.call.unsub = onSnapshot(doc(db, "chatCalls", peer), async sn => { const d = sn.exists() ? sn.data() : null, c = S.call; if (!d || !c || c.id !== id || d.id !== id) return;
+    if (d.answer && !c.answered) { c.answered = true; clearTimeout(c.ringT); try { await pc.setRemoteDescription(d.answer); if (c.state === "calling") { c.state = "connecting"; setCst("Connecting…"); } } catch (e) { console.error(e); } }
+    if (d.state === "ended" && !d.answer) { toast("Call declined"); finishCall("Declined"); } else if (d.state === "ended") finishCall(""); });
+  S.call.ringT = setTimeout(() => { const c = S.call; if (c && c.id === id && c.state === "calling") { updateDoc(doc(db, "chatCalls", peer), { state: "ended", by: S.user.uid }).catch(() => {}); toast("No answer"); finishCall("Missed call"); } }, 45000);
+}
+
 /* ---------- reports ---------- */
-async function sendReport(r){ if (!confirm("Report this to 24PCM?")) return; try { await addDoc(collection(db, "chatReports"), { by: S.user.uid, byName: S.me.name, at: Date.now(), ...r }); toast("Thank you. We will check it."); } catch (e) { console.error(e); toast("Could not send the report"); } }
+async function sendReport(r){ if (!confirm("Report this to 24PCM? Only this message and the 5 messages before it are sent, so we can check it.")) return; try { const d = { by: S.user.uid, byName: S.me.name, at: Date.now(), ...r }; if (r.type === "message" && S.open && S.open.id === r.chat) { const i = S.msgs.findIndex(x => x.id === r.mid), upto = i < 0 ? S.msgs : S.msgs.slice(0, i + 1); d.ctx = upto.slice(-6).map(x => ({ n: String(x.name || "").slice(0, 40), t: String(x.text || x.tx || (x.img ? "[picture]" : x.aud ? "[voice note]" : x.card ? "[link]" : "")).slice(0, 200), at: x.at })); } delete d.mid; await addDoc(collection(db, "chatReports"), d); toast("Thank you. We will check it."); } catch (e) { console.error(e); toast("Could not send the report"); } }
 async function viewReports(){
   const m = modal(`<h2>🚩 Reports</h2><div id="rl" class="mut small">Loading…</div>`);
   try { const r = await getDocs(query(collection(db, "chatReports"), orderBy("at", "desc"), limit(50))); const l = r.docs.map(d => ({ id: d.id, ...d.data() })); m.querySelector("#rl").className = ""; m.querySelector("#rl").innerHTML = l.map(x => `<div class="item" style="margin:8px 0"><b>${esc(x.type)}</b> · ${esc(x.byName || "")} reported ${esc(x.ownerName || "")}<div class="small mut">${esc(x.text || "")}</div><div class="small mut">${ftime(x.at)} · ${esc(x.chat || "")}</div><button class="btn sm" data-d="${esc(x.id)}" style="margin-top:6px">Done</button></div>`).join("") || `<p class="mut small">No reports.</p>`; m.querySelectorAll("[data-d]").forEach(b => b.onclick = async () => { await deleteDoc(doc(db, "chatReports", b.dataset.d)).catch(() => {}); b.closest(".item").remove(); }); } catch { m.querySelector("#rl").textContent = "Could not load."; }
@@ -607,7 +702,7 @@ function msgMenu(id){
   on("tr", () => translateMenu({ ...m0, text: tt }));
   on("cp", () => copyText(tt));
   on("ed", () => { const e = modal(`<h2>Edit message</h2><textarea id="et" rows="4" maxlength="2000">${esc(m0.text)}</textarea><button class="btn gold full" id="es">Save</button>`); e.querySelector("#es").onclick = async () => { const t = e.querySelector("#et").value.trim(); if (!t) return; try { await updateDoc(doc(db, "chats", S.open.id, "msgs", id), { text: t.slice(0, 2000), ed: true }); e.remove(); } catch (er) { console.error(er); toast("Could not edit"); } }; });
-  on("rp", () => sendReport({ type: "message", owner: m0.uid, ownerName: m0.name || "", chat: S.open.id, text: (m0.text || (m0.img ? "[picture]" : m0.aud ? "[voice note]" : "[link]")).slice(0, 300) }));
+  on("rp", () => sendReport({ type: "message", mid: id, owner: m0.uid, ownerName: m0.name || "", chat: S.open.id, text: (m0.text || (m0.img ? "[picture]" : m0.aud ? "[voice note]" : "[link]")).slice(0, 300) }));
   on("del", () => delMsg(id));
 }
 function detectLang(t){
@@ -616,6 +711,13 @@ function detectLang(t){
   const w = t.toLowerCase().match(/[a-zàâçéèêëîïôûùüÿœáãõíóúñ']+/g) || []; let best = "en", n = 0;
   for (const k in W) { const set = new Set(W[k].split(" ")); const c = w.filter(x => set.has(x)).length; if (c > n) { n = c; best = k; } }
   return best;
+}
+async function cachedTr(cid, m, dst){
+  const r = doc(db, "chats", cid, "msgs", m.id, "tr", dst);
+  try { const sn = await getDoc(r); if (sn.exists() && sn.data().text) return { text: sn.data().text, src: "" }; } catch {}
+  const t = await translateText(m.text, dst); if (t.same) return t;
+  try { await setDoc(r, { text: String(t.text).slice(0, 700), by: S.user.uid, at: Date.now() }); } catch {}
+  return t;
 }
 async function translateText(text, dst){
   const src = detectLang(text); if (src === dst) return { same: true, text, src };
@@ -629,7 +731,7 @@ function translateMenu(m0){
   const cur = curLang(), m = modal(`<h2>Translate to</h2><div data-notr="1">${Object.entries(LN).map(([k, v]) => `<button class="mi" data-l="${k}">${k === cur ? "⭐ " : "🌐 "}${v}</button>`).join("")}</div><div id="tro" class="mut small" style="margin-top:8px"></div>`);
   m.querySelectorAll("[data-l]").forEach(b => b.onclick = async () => {
     const dst = b.dataset.l, o = m.querySelector("#tro"); o.textContent = "Translating…";
-    try { const r = await translateText(m0.text, dst); if (r.same) { o.textContent = "This message is already in " + LN[dst] + "."; return; } S.tr = S.tr || {}; S.tr[m0.id] = { lang: dst, text: r.text }; m.remove(); paintMsgs(); }
+    try { const r = await cachedTr(S.open.id, m0, dst); if (r.same) { o.textContent = "This message is already in " + LN[dst] + "."; return; } S.tr = S.tr || {}; S.tr[m0.id] = { lang: dst, text: r.text }; m.remove(); paintMsgs(); }
     catch (e) { o.innerHTML = (e.message === "limit" ? "Free translation limit reached for today. " : "Could not translate right now. ") + `<a class="u" target="_blank" rel="noopener" href="https://translate.google.com/?sl=auto&tl=${dst}&text=${encodeURIComponent(m0.text)}&op=translate">Open Google Translate</a>`; }
   });
 }
@@ -666,7 +768,7 @@ function openHidden(){
   m.querySelectorAll("[data-open]").forEach(r => r.onclick = e => { if (e.target.closest("[data-un]")) return; m.remove(); openChat(r.dataset.open); });
   m.querySelectorAll("[data-un]").forEach(b => b.onclick = () => { lsSet("hid_" + S.user.uid, hidList().filter(x => x !== b.dataset.un)); m.remove(); toast("Chat is back in your list"); render(); });
 }
-const mutedIn = id => (lsGet("mu_" + S.user.uid, [])).includes(id), autoOn = id => (lsGet("at_" + S.user.uid, [])).includes(id);
+const mutedIn = id => (lsGet("mu_" + S.user.uid, [])).includes(id), autoOn = id => { const c = S.chats.find(x => x.id === id); return c && c.type === "group" ? !(lsGet("ao_" + S.user.uid, [])).includes(id) : (lsGet("at_" + S.user.uid, [])).includes(id); };
 function toggleLs(key, id){ const l = lsGet(key + S.user.uid, []); lsSet(key + S.user.uid, l.includes(id) ? l.filter(x => x !== id) : [...l, id]); }
 function chatMenu(){
   const c = S.open, pinned = pinList().includes(c.id), isG = c.type === "group", isP = c.type === "pchannel", mu = mutedIn(c.id), au = autoOn(c.id), mine = c.createdBy === S.user.uid;
@@ -674,7 +776,7 @@ function chatMenu(){
   const on = (k, f) => { const b = m.querySelector("[data-s=" + k + "]"); if (b) b.onclick = () => { m.remove(); f(); }; };
   on("pin", () => { toggleLs("pc_", c.id); toast(pinned ? "Unpinned" : "Pinned"); });
   on("mute", () => { toggleLs("mu_", c.id); toast(mu ? "Notifications on" : "Notifications muted"); });
-  on("auto", () => { toggleLs("at_", c.id); toast(au ? "Auto-translate off" : "Auto-translate on"); S.trTried = {}; paintMsgs(); });
+  on("auto", () => { toggleLs(c.type === "group" ? "ao_" : "at_", c.id); toast(au ? "Auto-translate off" : "Auto-translate on"); S.trTried = {}; paintMsgs(); });
   on("hide", () => { if (!LIM().hide) return premMsg(); if (!hasPin()) { toast("Set an app PIN first"); return setPinFlow(); } lsSet("hid_" + S.user.uid, [...new Set([...hidList(), c.id])]); toast("Chat hidden. Find it in Me, Hidden chats."); actions.close(); });
   on("ttl", () => { if (!LIM().ttl) return premMsg(); const t = modal(`<h2>Disappearing messages</h2>${[[0, "Off"], [86400000, "24 hours"], [604800000, "7 days"]].map(([v, l]) => `<button class="mi" data-v="${v}">${c.ttl === v || (!c.ttl && !v) ? "✓ " : ""}${l}</button>`).join("")}<p class="mut small">New messages in this chat disappear after the time you pick.</p>`); t.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { const v = +b.dataset.v; try { await updateDoc(doc(db, "chats", c.id), { ttl: v }); c.ttl = v; t.remove(); paintMsgs(); toast(v ? "Disappearing messages on" : "Disappearing messages off"); } catch (e) { console.error(e); toast("Could not change"); } }); });
   on("gi", groupInfo);
@@ -710,9 +812,9 @@ async function followChannel(c, on){
 }
 function autoTr(){
   if (!S.open || !autoOn(S.open.id)) return; S.trTried = S.trTried || {}; const dst = S.me.lang || curLang();
-  const todo = S.msgs.slice(-25).filter(m => m.uid !== S.user.uid && (m.text || m.tx) && !(S.tr && S.tr[m.id]) && !S.trTried[m.id]); if (!todo.length || S.trBusy) return;
+  const todo = S.msgs.slice(-25).filter(m => m.uid !== S.user.uid && (m.text || m.tx) && !/^[\u{1F4DE}\u{1F4F9}]/u.test(m.text || "") && m.lg !== dst && !(S.tr && S.tr[m.id]) && !S.trTried[m.id]); if (!todo.length || S.trBusy) return;
   S.trBusy = true;
-  (async () => { for (const m of todo.slice(0, 6)) { S.trTried[m.id] = 1; try { const r = await translateText(m.text || m.tx, dst); if (!r.same) { S.tr = S.tr || {}; S.tr[m.id] = { lang: dst, text: r.text }; } } catch (e) { if (e.message === "limit") { toast("Free translation limit reached for today"); break; } } } S.trBusy = false; paintMsgs(); })();
+  (async () => { for (const m of todo.slice(0, 6)) { S.trTried[m.id] = 1; try { const r = await cachedTr(S.open.id, { id: m.id, text: m.text || m.tx }, dst); if (!r.same) { S.tr = S.tr || {}; S.tr[m.id] = { lang: dst, text: r.text }; } } catch (e) { if (e.message === "limit") { toast("Free translation limit reached for today"); break; } } } S.trBusy = false; paintMsgs(); })();
 }
 const LOOKS = { gold: ["#e3b94a", "#c9a227"], green: ["#4ad98a", "#1fa968"], blue: ["#6fb1ff", "#2f7de1"], pink: ["#ff8ac1", "#e0489a"], purple: ["#b99bff", "#8456e6"] };
 function applyLook(){ const a = lsGet("ap", {}), r = document.documentElement, c = LOOKS[a.acc] || LOOKS.gold; r.dataset.theme = a.theme === "light" ? "light" : "dark"; r.style.setProperty("--gold2", c[0]); r.style.setProperty("--gold", c[1]); r.style.setProperty("--fs", { s: 0.92, n: 1, l: 1.12 }[a.fs] || 1); r.dataset.wp = a.wp || "none"; const tm = document.querySelector('meta[name=theme-color]'); if (tm) tm.content = a.theme === "light" ? "#f2f4f9" : "#0b1f4b"; }
@@ -742,7 +844,7 @@ const actions = {
     catch (e) { S.msg = e.code === "auth/email-already-in-use" ? "That username is taken. Try another." : e.code === "auth/operation-not-allowed" ? "Username sign-in is not switched on yet." : "Could not create the account."; login(); }
   },
   async signin(){ S.un = $("#un").value; const un = ($("#un").value || "").trim().toLowerCase(), pw = $("#pw").value; try { await signInWithEmailAndPassword(auth, un + FAKE, pw); } catch (e) { S.msg = "Wrong username or password."; login(); } },
-  async out(){ S.unsubs.forEach(f => f()); if (S.openUnsub) S.openUnsub(); clearInterval(S.beatT); S.me = null; S.admin = false; S.chats = []; S.open = null; S.people = {}; S.peopleAll = false; S.signup = false; S.msg = ""; S.nm = ""; S.un = ""; S.tab = "chats"; await signOut(auth); },
+  async out(){ if (S.call) endCall(); flushCnt(); S.unsubs.forEach(f => f()); if (S.openUnsub) S.openUnsub(); clearInterval(S.beatT); S.me = null; S.admin = false; S.chats = []; S.open = null; S.people = {}; S.peopleAll = false; S.signup = false; S.msg = ""; S.nm = ""; S.un = ""; S.tab = "chats"; await signOut(auth); },
   tab(d){ S.tab = d.v; S.q = ""; S.found = null; render(); },
   disc(){ lsSet("disc_" + S.user.uid, !lsGet("disc_" + S.user.uid, true)); render(); },
   open(d){ openChat(d.id); },
@@ -756,6 +858,9 @@ const actions = {
   prof(d){ showProfile(d.id); },
   look(d){ setLook(d.k, d.v); },
   chnew(){ newChannel(); },
+  callvoice(){ startCall(false); }, callvideo(){ startCall(true); }, cacc(){ acceptCall(); }, cdec(){ declineCall(); }, cend(){ endCall(); },
+  cmute(){ const c = S.call; if (!c || !c.local) return; c.muted = !c.muted; c.local.getAudioTracks().forEach(t => t.enabled = !c.muted); paintCall(); },
+  ccam(){ const c = S.call; if (!c || !c.local) return; c.camoff = !c.camoff; c.local.getVideoTracks().forEach(t => t.enabled = !c.camoff); paintCall(); },
   "open-ch"(d){ const c = (S.channels || []).find(x => x.id === d.id); if (c) openChat(c.id, c); },
   chfol(d, a, e){ e.stopPropagation(); const c = (S.channels || []).find(x => x.id === d.id); if (c) followChannel(c, !(c.members || []).includes(S.user.uid)); },
   async saveabout(){ const t = ($("#ab").value || "").trim().slice(0, 100); try { await updateDoc(doc(db, "chatUsers", S.user.uid), { about: t }); S.me.about = t; S.people[S.user.uid] = S.me; toast("Saved"); } catch { toast("Could not save"); } },
@@ -786,7 +891,7 @@ document.addEventListener("keydown", e => { if (e.target && e.target.id === "tx"
 async function delMsg(id){ if (!confirm("Delete this message?")) return; try { await deleteDoc(doc(db, "chats", S.open.id, "msgs", id)); } catch (e) { console.error(e); toast("Could not delete"); } }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.deferred = e; if (S.me && !S.open) render(); else if (!S.user) login(); });
 window.addEventListener("appinstalled", () => { S.deferred = null; toast("Installed"); if (S.me && !S.open) render(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden) { S.hiddenAt = Date.now(); return; } beat(); if (S.user && S.me && hasPin() && S.hiddenAt && Date.now() - S.hiddenAt > 30000) showLock(); markRead(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { S.hiddenAt = Date.now(); flushCnt(); return; } beat(); if (S.user && S.me && hasPin() && S.hiddenAt && Date.now() - S.hiddenAt > 30000) showLock(); markRead(); });
 document.addEventListener("click", e => { const m = e.target.closest(".m"); if (!m || !S.open || e.target.closest("a,audio,img,[data-a]")) return; msgMenu(m.dataset.id); });
 setInterval(() => { if (S.open && S.msgs.some(m => m.exp)) { purgeExpired(); paintMsgs(); } }, 30000);
 
