@@ -219,6 +219,15 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signO
 
 const firebaseConfig = { apiKey: "AIzaSyBRIl7bHMTLbjMkKJvVuvuU8E0YCE6Aa2Y", authDomain: "pcm-control-panel.firebaseapp.com", projectId: "pcm-control-panel", storageBucket: "pcm-control-panel.appspot.com", messagingSenderId: "", appId: "" };
 function showLocked(){ const t = (S.cfg.lock && S.cfg.lock.text) || "We are making the app better. Please come back in a few minutes."; app.innerHTML = `<div class="center"><div class="box"><div class="logo">🛠</div><h1>Back soon</h1><p class="mut">${esc(t)}</p><button class="btn gold full" onclick="location.reload()">Try again</button><button class="btn full" style="margin-top:10px" data-a="out">Sign out</button></div></div>`; }
+function applyCfg(){
+  const a = (S.cfg && S.cfg.app) || {}, nb = String(a.name || "").trim().slice(0, 24) || "24PCM Chat", nm = String(a.mark || "").trim().slice(0, 3) || "24";
+  if (nb === BRAND && nm === MARK) return false; BRAND = nb; MARK = nm;
+  try { localStorage.setItem("brand", nb); localStorage.setItem("mark", nm); } catch {} document.title = BRAND; return true;
+}
+function showUpdateBar(){
+  if (document.getElementById("updbar")) return; const d = document.createElement("div"); d.id = "updbar"; d.className = "notice"; d.style.top = "auto"; d.style.bottom = "calc(70px + env(safe-area-inset-bottom))";
+  d.innerHTML = `<span>A new version is ready.</span><button onclick="location.reload()" style="font-weight:700">Refresh</button>`; document.body.appendChild(d);
+}
 function paintNotice(){
   const old = document.getElementById("notice"); if (old) old.remove(); const n = S.cfg && S.cfg.notice; if (!n || !n.on || !n.text) return; if (n.until && n.until < Date.now()) return;
   const key = "nt_" + String(n.text).length + "_" + String(n.text).slice(0, 12); if (lsGet(key, false)) return;
@@ -239,7 +248,8 @@ function showPrivacy(){
   <p><b>Contact.</b> WhatsApp +254 740 185 347.</p></div><button class="btn gold full" id="pvx" style="margin-top:12px">Close</button>`);
   const pm = document.querySelector(".modal:last-of-type #pvx"); if (pm) pm.onclick = () => pm.closest(".modal").remove();
 }
-const BRAND = "24PCM Chat", WA = "254740185347", FAKE = "@chat.24pcm.app", DAY = 864e5;
+let BRAND = (() => { try { return localStorage.getItem("brand") || "24PCM Chat"; } catch { return "24PCM Chat"; } })(), MARK = (() => { try { return localStorage.getItem("mark") || "24"; } catch { return "24"; } })();
+const WA = "254740185347", FAKE = "@chat.24pcm.app", DAY = 864e5;
 const COUNTRIES = ["Kenya","Uganda","Tanzania","Rwanda","Burundi","DR Congo","Ethiopia","South Sudan","Somalia","Nigeria","Ghana","South Africa","Zambia","Zimbabwe","Malawi","Mozambique","Angola","Cameroon","Senegal","Côte d'Ivoire","Egypt","Morocco","Algeria","Tunisia","United Arab Emirates","Saudi Arabia","United Kingdom","United States","Canada","France","Germany","Portugal","Brazil","India","China","Other"];
 const SITE = "https://mwakaamani122-beep.github.io/24pcm-market/";
 try { const q = new URLSearchParams(location.search), p = {}; ["inv", "join", "support"].forEach(k => { const v = q.get(k); if (v && /^[\w-]{1,60}$/.test(v)) p[k] = v; }); if (Object.keys(p).length) { localStorage.setItem("pend", JSON.stringify(p)); history.replaceState(null, "", location.pathname); } } catch {}
@@ -254,7 +264,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 try { const _a = JSON.parse(localStorage.getItem("ap") || "{}"); document.documentElement.dataset.theme = _a.theme === "light" ? "light" : "dark"; } catch {}
 const S = { status: {}, myStatus: null, notified: {}, gotChats: false, rec: null, user: null, me: null, admin: false, chats: [], ann: null, tab: "chats", open: null, msgs: [], people: {}, peopleAll: false, q: "", mode: "google", signup: false, msg: "", unsubs: [], openUnsub: null, deferred: null, beatT: null };
-const DEF = { voice: 60, tr: 4000, groups: 99, gsize: 256, chans: 99, stday: 10, stpic: true, ttl: true, hide: true, pin: true, call: true, video: true, callmin: 60, vid: true, vidsec: 8 };
+const DEF = { voice: 60, tr: 4000, groups: 99, gsize: 256, chans: 99, stday: 10, stpic: true, ttl: true, hide: true, pin: true, call: true, video: true, callmin: 60, vid: true, vidsec: 8, vsec: 30, vmb: 25, amb: 15, music: true };
 const isPrem = () => !!(S.prem && S.prem.until > Date.now());
 const LIM = () => Object.assign({}, DEF, ((isPrem() ? (S.cfg || {}).prem : (S.cfg || {}).free) || {}));
 const premMsg = () => toast("This is a Premium feature. Message 24PCM on WhatsApp to get Premium.");
@@ -271,7 +281,7 @@ const avatar = (u, name, cls, tap) => `<div class="av ${cls || (u && u.id ? stRi
 const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a class="u" href="$1" target="_blank" rel="noopener">$1</a>');
 const activeItems = s => ((s && s.items) || []).filter(i => Date.now() - i.at < DAY);
 const seenKey = id => "st_" + S.user.uid + "_" + id;
-const lastTxt = p => p.text ? p.text : p.aud ? "🎤 Voice message" : p.vid ? "🎞 Video" : p.card ? "🔗 " + p.card.t : "📷 Photo";
+const lastTxt = p => p.text ? p.text : p.aud ? "🎤 Voice message" : p.mu ? (p.mk === "a" ? "🎵 Music" : "🎞 Video") : p.vid ? "🎞 Video" : p.card ? "🔗 " + p.card.t : "📷 Photo";
 const unreadCount = () => S.chats.filter(c => c.lastMsg && isUnread(c) && !hidden(c.id)).length;
 const unseenStatus = () => Object.entries(S.status).filter(([id, s]) => id !== S.user.uid && activeItems(s).some(i => i.at > lsGet(seenKey(id), 0))).length;
 function setBadge(){ const n = unreadCount() + (isUnread(S.ann) ? 1 : 0); document.title = (n ? "(" + n + ") " : "") + BRAND; try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch {} }
@@ -325,6 +335,7 @@ async function enter(u){
   if (S.admin) { try { await setDoc(doc(db, "chatMeta", "admin"), { uid: u.uid, name: S.me.name }); } catch {} }
   try { const st = await getDoc(doc(db, "chatStatus", u.uid)); S.myStatus = st.exists() ? st.data() : null; } catch {}
   try { const c = await getDoc(doc(db, "chatConfig", "main")); S.cfg = c.exists() ? c.data() : null; } catch {}
+  applyCfg(); S.ver0 = (S.cfg && S.cfg.ver) || 0;
   try { const pr = await getDoc(doc(db, "chatPremium", u.uid)); S.prem = pr.exists() ? pr.data() : null; } catch {}
   try { const bn = await getDoc(doc(db, "chatBans", u.uid)); S.ban = bn.exists() ? bn.data() : null; } catch {}
   if (S.ban && S.ban.until > Date.now()) return showBanned();
@@ -338,9 +349,16 @@ async function enter(u){
 }
 function beat(){ if (!S.user || document.hidden || (S.me && S.me.hideSeen)) return; updateDoc(doc(db, "chatUsers", S.user.uid), { lastSeen: Date.now() }).catch(() => {}); }
 function listen(){
-  S.unsubs.forEach(f => f()); S.unsubs = [];
+  S.unsubs.forEach(f => f()); S.unsubs = []; S.cfgLive = false;
+  S.unsubs.push(onSnapshot(doc(db, "chatConfig", "main"), sn => {
+    const d = sn.exists() ? sn.data() : null; if (!S.cfgLive) { S.cfgLive = true; return; }
+    S.cfg = d; const ch = applyCfg(); paintNotice();
+    if (d && d.lock && d.lock.on && !S.admin) return showLocked();
+    if (d && d.ver && d.ver > (S.ver0 || 0)) showUpdateBar();
+    if (ch) render();
+  }, () => {}));
   S.unsubs.push(onSnapshot(query(collection(db, "chats"), where("members", "array-contains", S.user.uid)), snap => { const first = !S.gotChats; S.gotChats = true; S.chats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    S.chats.forEach(c => { if (!c.lastAt) return; const prev = S.notified[c.id] || 0; S.notified[c.id] = Math.max(prev, c.lastAt); if (!first && c.lastUid !== S.user.uid && c.lastAt > prev && (document.hidden || !(S.open && S.open.id === c.id))) (mutedIn(c.id) ? 0 : hidden(c.id) ? notify("24PCM Chat", "New message", c.id) : notify(cname(c), (c.type === "group" && c.lastBy ? c.lastBy + ": " : "") + c.lastMsg, c.id)); });
+    S.chats.forEach(c => { if (!c.lastAt) return; const prev = S.notified[c.id] || 0; S.notified[c.id] = Math.max(prev, c.lastAt); if (!first && c.lastUid !== S.user.uid && c.lastAt > prev && (document.hidden || !(S.open && S.open.id === c.id))) (mutedIn(c.id) ? 0 : hidden(c.id) ? notify(BRAND, "New message", c.id) : notify(cname(c), (c.type === "group" && c.lastBy ? c.lastBy + ": " : "") + c.lastMsg, c.id)); });
     if (S.open) { const oc = S.chats.find(x => x.id === S.open.id); if (oc) { Object.assign(S.open, oc); paintMsgs(); } }
     loadMissing(); paintLists(); setBadge(); refreshViewers(); }, e => console.error(e)));
   S.unsubs.push(onSnapshot(doc(db, "chatCalls", S.user.uid), sn => { const d = sn.exists() ? sn.data() : null; if (!d) return; const c = S.call; if (d.state === "ringing" && Date.now() - d.at < 60000 && !(c && c.id === d.id)) incoming(d); else if (c && c.id === d.id && c.role === "callee" && d.state === "ended") finishCall(null, true); }, e => console.error(e)));
@@ -355,7 +373,7 @@ function render(){
   if (!S.me) return app.innerHTML = `<div class="center"><div class="box mut">Loading…</div></div>`;
   if (S.open) return;
   const T = { chats: vChats, people: vPeople, updates: vUpdates, me: vMe }[S.tab]();
-  app.innerHTML = `<header class="top"><div class="ic" style="background:var(--navy);color:var(--gold2);font-weight:800;font-size:13px">24</div><b>${BRAND}<small>${esc(S.me.name)}</small></b>${S.deferred && !standalone() ? `<button class="btn sm gold" data-a="install">⬇ Install</button>` : ""}</header><main id="main">${T}</main>${navHtml()}${S.tab === "chats" ? `<button class="fab" data-a="plus">+</button>` : ""}`;
+  app.innerHTML = `<header class="top"><div class="ic" style="background:var(--navy);color:var(--gold2);font-weight:800;font-size:13px">${esc(MARK)}</div><b>${BRAND}<small>${esc(S.me.name)}</small></b>${S.deferred && !standalone() ? `<button class="btn sm gold" data-a="install">⬇ Install</button>` : ""}</header><main id="main">${T}</main>${navHtml()}${S.tab === "chats" ? `<button class="fab" data-a="plus">+</button>` : ""}`;
   const q = $("#q"); if (q) q.oninput = () => { S.q = q.value; if (S.tab === "people") { clearTimeout(S.qt); S.qt = setTimeout(async () => { const f = await findByUsername(S.q); const id = (f && f.id) || null; if ((S.found && S.found.id) !== id) { S.found = f; if (S.tab === "people" && !S.open) { const qq = $("#q"), p2 = qq ? qq.selectionStart : 0; render(); const q3 = $("#q"); if (q3) { q3.focus(); q3.setSelectionRange(p2, p2); } } } }, 350); } const p = q.selectionStart; render(); const q2 = $("#q"); if (q2) { q2.focus(); q2.setSelectionRange(p, p); } };
 }
 const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
@@ -365,7 +383,7 @@ function navHtml(){
 }
 function login(){
   const user = S.mode === "user";
-  app.innerHTML = `<div class="center"><div class="box"><div class="logo">24</div><h1>${BRAND}</h1><p class="mut">Chat with 24PCM, partners and friends.</p><p class="mut small" style="margin-top:-6px"><a href="#" data-a="priv" style="color:var(--gold2)">Privacy and rules</a></p>
+  app.innerHTML = `<div class="center"><div class="box"><div class="logo">${esc(MARK)}</div><h1>${BRAND}</h1><p class="mut">Chat with 24PCM, partners and friends.</p><p class="mut small" style="margin-top:-6px"><a href="#" data-a="priv" style="color:var(--gold2)">Privacy and rules</a></p>
   <div class="seg"><button class="btn ${!user ? "gold" : ""}" data-a="mode" data-v="google">Google</button><button class="btn ${user ? "gold" : ""}" data-a="mode" data-v="user">Username</button></div>
   <div class="err">${esc(S.msg)}</div>
   ${!user ? `<button class="btn gold full" data-a="google">Continue with Google</button>` : `
@@ -439,7 +457,7 @@ function vMe(){
   <div class="item"><button class="mi" data-a="priv" style="width:100%;text-align:left">📄 Privacy and rules</button></div>
   <div class="item"><b>Your plan</b><p class="mut small" style="margin:6px 0 0">${isPrem() ? "Premium until " + new Date(S.prem.until).toLocaleDateString() : "Free plan"}</p></div>
   <div class="item"><b>Your name</b><input id="mn" value="${esc(m.name)}" maxlength="40"><button class="btn gold full" data-a="savename">Save name</button></div>
-  <div class="item"><b>About</b><input id="ab" maxlength="100" placeholder="Hey there! I am using 24PCM Chat." value="${esc(m.about || "")}"><button class="btn gold full" data-a="saveabout">Save about</button></div>
+  <div class="item"><b>About</b><input id="ab" maxlength="100" placeholder="Hey there! I am using ${BRAND}." value="${esc(m.about || "")}"><button class="btn gold full" data-a="saveabout">Save about</button></div>
   ${lookCard()}
   <div class="item"><b>Language</b>${langRow()}<p class="mut small" style="margin:10px 0 4px">Country: <b data-notr="1">${esc(m.country || "not set")}</b></p><button class="btn sm" data-a="profile">Change country</button></div>
   <div class="item"><b>Privacy and security</b>
@@ -469,9 +487,10 @@ function openChat(cid, c){
   app.innerHTML = `<header class="top"><button class="back" data-a="close">‹</button>${chat.type === "dm" ? avatar(o, cname(chat), undefined, true) : `<div class="av">${chat.type === "group" ? "👥" : "📢"}</div>`}<b>${esc(chat.type === "channel" ? "24PCM Updates" : cname(chat))}<small>${esc(sub)}</small></b>${chat.type === "dm" ? `<button class="ic" data-a="callvoice" title="Voice call">📞</button><button class="ic" data-a="callvideo" title="Video call">🎥</button>` : ""}${chat.type !== "channel" ? `<button class="ic" data-a="cmenu">⋯</button>` : ""}</header>
   <div class="msgs" id="ml"></div>
   <div id="rbar"></div>
-  ${canPost ? `<div class="comp"><label class="cb">📷<input type="file" accept="image/*" id="pic" hidden></label><label class="cb">🎞<input type="file" accept="video/*" id="vidf" hidden></label><button class="cb" data-a="cardpick">🔗</button><textarea id="tx" rows="1" placeholder="Message"></textarea><button class="cb" id="mic" data-a="mic">🎤</button><button class="send" data-a="send">➤</button></div>` : `<div class="comp" style="justify-content:center"><span class="mut small">${chat.type === "pchannel" ? "Only the channel owner can post here." : "Only 24PCM can post here."}</span></div>`}`;
+  ${canPost ? `<div class="comp"><label class="cb">📷<input type="file" accept="image/*" id="pic" hidden></label><label class="cb">🎞<input type="file" accept="video/*" id="vidf" hidden></label><label class="cb">🎵<input type="file" accept="audio/*" id="audf" hidden></label><button class="cb" data-a="cardpick">🔗</button><textarea id="tx" rows="1" placeholder="Message"></textarea><button class="cb" id="mic" data-a="mic">🎤</button><button class="send" data-a="send">➤</button></div>` : `<div class="comp" style="justify-content:center"><span class="mut small">${chat.type === "pchannel" ? "Only the channel owner can post here." : "Only 24PCM can post here."}</span></div>`}`;
   const tx = $("#tx"); if (tx) tx.addEventListener("input", () => { tx.style.height = "auto"; tx.style.height = Math.min(120, tx.scrollHeight) + "px"; });
-  const vf = $("#vidf"); if (vf) vf.onchange = async () => { const f = vf.files[0]; vf.value = ""; if (!f) return; const L = LIM(); if (!L.vid) return premMsg(); toast("Preparing the video…"); try { const v = await prepVideo(f, Math.min(10, L.vidsec), 400000); if (!v) return toast("Video is too big. Use a shorter clip."); await post({ vid: v }); } catch (e) { console.error(e); toast("Could not send this video"); } };
+  const vf = $("#vidf"); if (vf) vf.onchange = async () => { const f = vf.files[0]; vf.value = ""; if (f) await sendMedia(f, "v"); };
+  const af = $("#audf"); if (af) af.onchange = async () => { const f = af.files[0]; af.value = ""; if (f) await sendMedia(f, "a"); };
   const pic = $("#pic"); if (pic) pic.onchange = async () => { const f = pic.files[0]; pic.value = ""; if (!f) return; try { const img = await prepImage(f, 1280, 280000); if (!img) return toast("Picture is too big"); await post({ img }); } catch (e) { console.error(e); toast("Could not send the picture"); } };
   if (S.openUnsub) S.openUnsub();
   S.openUnsub = onSnapshot(query(collection(db, "chats", cid, "msgs"), orderBy("at", "desc"), limit(80)), snap => { S.msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse(); purgeExpired(); paintMsgs(); markRead(); const last = S.msgs[S.msgs.length - 1]; if (last) lsSet(readKey(cid), last.at); }, e => { console.error(e); toast("Cannot load this chat"); });
@@ -484,7 +503,7 @@ function paintMsgs(){
   if (S.open.ttl) h += `<div class="ttl">⏳ Messages disappear after ${S.open.ttl === 86400000 ? "24 hours" : "7 days"}</div>`;
   S.msgs.filter(m => !m.exp || m.exp > now).forEach(m => { const d = fday(m.at); if (d !== day) { day = d; h += `<div class="day">${d}</div>`; }
     const me = m.uid === S.user.uid, tr = S.tr && S.tr[m.id];
-    h += `<div class="m ${me ? "me" : ""} ${ch ? "ann" : ""}" data-id="${esc(m.id)}">${g && !me ? `<div class="who">${esc(m.name || "")}</div>` : ""}${m.re ? `<div class="qt"><b>${esc(m.re.n)}</b>${esc(m.re.t)}</div>` : ""}${m.card ? `<a class="lk" href="${esc(m.card.u)}" target="_blank" rel="noopener">${m.card.i ? `<img src="${esc(m.card.i)}" alt="">` : `<span style="font-size:28px">🔗</span>`}<span><b>${esc(m.card.t)}</b><small>${esc((m.card.u.split("/")[2] || ""))}</small></span></a>` : ""}${m.vid ? `<video class="vd" src="${esc(m.vid)}" controls playsinline preload="metadata"></video>` : ""}${m.img ? `<img src="${esc(m.img)}" data-a="zoom">` : ""}${m.aud ? `<audio controls preload="none" src="${esc(m.aud)}"></audio>${m.tx ? `<div class="vtx">${esc(m.tx)}</div>` : ""}` : ""}${m.text ? linkify(m.text) : ""}${tr ? `<div class="tr" data-notr="1">${esc(tr.text)}<small class="mut"> · ${esc(LN[tr.lang])}</small></div>` : ""}<div class="t">${m.ed ? `<span class="ed">edited</span>` : ""}${ftime(m.at)}${me && dm ? `<span class="tk ${oth >= m.at ? "sn" : ""}">${oth >= m.at ? "✓✓" : "✓"}</span>` : ""}</div></div>`; });
+    h += `<div class="m ${me ? "me" : ""} ${ch ? "ann" : ""}" data-id="${esc(m.id)}">${g && !me ? `<div class="who">${esc(m.name || "")}</div>` : ""}${m.re ? `<div class="qt"><b>${esc(m.re.n)}</b>${esc(m.re.t)}</div>` : ""}${m.card ? `<a class="lk" href="${esc(m.card.u)}" target="_blank" rel="noopener">${m.card.i ? `<img src="${esc(m.card.i)}" alt="">` : `<span style="font-size:28px">🔗</span>`}<span><b>${esc(m.card.t)}</b><small>${esc((m.card.u.split("/")[2] || ""))}</small></span></a>` : ""}${m.vid ? `<video class="vd" src="${esc(m.vid)}" controls playsinline preload="metadata"></video>` : ""}${mediaHtml(m)}${m.img ? `<img src="${esc(m.img)}" data-a="zoom">` : ""}${m.aud ? `<audio controls preload="none" src="${esc(m.aud)}"></audio>${m.tx ? `<div class="vtx">${esc(m.tx)}</div>` : ""}` : ""}${m.text ? linkify(m.text) : ""}${tr ? `<div class="tr" data-notr="1">${esc(tr.text)}<small class="mut"> · ${esc(LN[tr.lang])}</small></div>` : ""}<div class="t">${m.ed ? `<span class="ed">edited</span>` : ""}${ftime(m.at)}${me && dm ? `<span class="tk ${oth >= m.at ? "sn" : ""}">${oth >= m.at ? "✓✓" : "✓"}</span>` : ""}</div></div>`; });
   ml.innerHTML = h || `<p class="mut" style="text-align:center;margin-top:30px">No messages yet. Say hello 👋</p>`;
   if (near || S.justSent) { ml.scrollTop = ml.scrollHeight; S.justSent = false; }
   autoTr();
@@ -567,13 +586,13 @@ async function saveStatus(item){
   await setDoc(doc(db, "chatStatus", S.user.uid), d); S.myStatus = d;
 }
 function newStatus(){
-  const cols = ["#10306b", "#7a1f3d", "#1f6b4a", "#6b4a10", "#3b1f6b"]; let bg = cols[0], img = "", vid = "";
+  const cols = ["#10306b", "#7a1f3d", "#1f6b4a", "#6b4a10", "#3b1f6b"]; let bg = cols[0], img = "", vid = "", vfile = null, vdur = 0;
   const m = modal(`<h2>New status</h2><div class="spv" id="sv" style="background:${bg}"><textarea id="st" maxlength="300" placeholder="Type a status"></textarea></div><div class="dots">${cols.map(c => `<i data-c="${c}" style="background:${c}"></i>`).join("")}</div>
   <label class="btn full" style="margin:0 0 10px;color:var(--ink)">📷 Add a picture<input type="file" accept="image/*" id="sf" hidden></label><label class="btn full" style="margin:0 0 10px;color:var(--ink)">🎞 Add a short video<input type="file" accept="video/*" id="sfv" hidden></label><label class="pick" style="margin-bottom:10px"><input type="checkbox" id="sdl" checked> Let others save my status</label><div class="err" id="se"></div><button class="btn gold full" id="ss">Post status</button><p class="mut small" style="text-align:center">Visible for 24 hours to people you have chatted with.</p>`);
   m.querySelectorAll("[data-c]").forEach(d => d.onclick = () => { bg = d.dataset.c; m.querySelector("#sv").style.background = bg; });
   m.querySelector("#sf").onchange = async e => { const f = e.target.files[0]; if (!f) return; if (!LIM().stpic) { m.querySelector("#se").textContent = "Picture status is a Premium feature."; return; } try { img = await prepImage(f, 1080, 150000); if (!img) { img = ""; m.querySelector("#se").textContent = "Picture is too big."; return; } m.querySelector("#sv").innerHTML = `<img src="${img}"><textarea id="st" maxlength="300" placeholder="Add a caption" style="min-height:60px;font-size:16px"></textarea>`; } catch { m.querySelector("#se").textContent = "Could not read the picture."; } };
-  m.querySelector("#sfv").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const L = LIM(); if (!L.vid) { m.querySelector("#se").textContent = "Video status is a Premium feature."; return; } m.querySelector("#se").textContent = "Preparing the video…"; try { const v = await prepVideo(f, Math.min(10, L.vidsec), 300000); if (!v) { m.querySelector("#se").textContent = "Video is too big. Use a shorter clip."; return; } vid = v; img = ""; m.querySelector("#se").textContent = ""; const tx0 = m.querySelector("#st").value; m.querySelector("#sv").innerHTML = `<video src="${v}" autoplay muted loop playsinline></video><textarea id="st" maxlength="300" placeholder="Add a caption">${esc(tx0)}</textarea>`; } catch (err) { console.error(err); m.querySelector("#se").textContent = "Could not use this video."; } };
-  m.querySelector("#ss").onclick = async () => { const text = m.querySelector("#st").value.trim(); if (!text && !img && !vid) return m.querySelector("#se").textContent = "Type something or add a picture."; { const L = LIM(); if (img && !L.stpic) return m.querySelector("#se").textContent = "Picture status is a Premium feature."; if (activeItems(S.myStatus).length >= L.stday) return m.querySelector("#se").textContent = "You reached the status limit for today (" + L.stday + "). Premium allows more."; } const it = { id: uid(), at: Date.now(), bg, dl: m.querySelector("#sdl").checked }; if (text) it.text = text; if (img) it.img = img; if (vid) it.vid = vid; if (JSON.stringify([...activeItems(S.myStatus), it]).length > 900000) return m.querySelector("#se").textContent = "Too many big updates. Delete an old one first."; try { m.querySelector("#ss").disabled = true; await saveStatus(it); m.remove(); toast("Status posted"); render(); } catch (e) { console.error(e); m.querySelector("#se").textContent = "Could not post. Try again."; m.querySelector("#ss").disabled = false; } };
+  m.querySelector("#sfv").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const se = m.querySelector("#se"); se.textContent = "Checking the video…"; const c = await checkMedia(f, "v"); if (!c.ok) { se.textContent = c.premium ? "Video status is a Premium feature." : c.msg; return; } vfile = f; vdur = Math.round(c.dur || LIM().vsec); img = ""; vid = ""; se.textContent = ""; const tx0 = m.querySelector("#st").value, u = URL.createObjectURL(f); m.querySelector("#sv").innerHTML = `<video src="${u}" autoplay muted loop playsinline></video><textarea id="st" maxlength="300" placeholder="Add a caption">${esc(tx0)}</textarea>`; };
+  m.querySelector("#ss").onclick = async () => { const text = m.querySelector("#st").value.trim(); if (!text && !img && !vid && !vfile) return m.querySelector("#se").textContent = "Type something or add a picture."; { const L = LIM(); if (img && !L.stpic) return m.querySelector("#se").textContent = "Picture status is a Premium feature."; if (activeItems(S.myStatus).length >= L.stday) return m.querySelector("#se").textContent = "You reached the status limit for today (" + L.stday + "). Premium allows more."; } const it = { id: uid(), at: Date.now(), bg, dl: m.querySelector("#sdl").checked }; if (text) it.text = text; if (img) it.img = img; if (vid) it.vid = vid; if (vfile) { try { m.querySelector("#ss").disabled = true; const j = await cldUpload(vfile, "Posting video…"); it.vu = j.secure_url; it.vd = vdur; } catch (e) { m.querySelector("#ss").disabled = false; m.querySelector("#se").textContent = e && e.cancelled ? "Cancelled." : e && e.message === "network" ? "No connection. Please try again." : "Could not upload the video. Try again."; return; } } if (JSON.stringify([...activeItems(S.myStatus), it]).length > 900000) return m.querySelector("#se").textContent = "Too many big updates. Delete an old one first."; try { m.querySelector("#ss").disabled = true; await saveStatus(it); m.remove(); toast("Status posted"); render(); } catch (e) { console.error(e); m.querySelector("#se").textContent = "Could not post. Try again."; m.querySelector("#ss").disabled = false; } };
 }
 async function viewStatus(ownerId){
   const own = ownerId === S.user.uid, src = own ? S.myStatus : S.status[ownerId]; let items = activeItems(src); if (!items.length) return toast("No updates");
@@ -585,15 +604,15 @@ async function viewStatus(ownerId){
   function show(){
     clearTimeout(t); const it = items[i];
     ov.innerHTML = `<div class="bars">${items.map((_, k) => `<i class="${k <= i ? "c" : ""}"></i>`).join("")}</div><div class="shd">${avatar(who)}<b>${esc(who.name)}<small>${ftime(it.at)}</small></b>${own ? `<button class="ic" data-x="del">🗑</button>` : `<button class="ic" data-x="more">⋯</button>`}<button class="ic" data-x="x">✕</button></div>
-    <div class="sbody" style="background:${it.img || it.vid ? "#000" : esc(it.bg || "#10306b")}">${it.img ? `<img src="${esc(it.img)}">` : ""}${it.vid ? `<video id="svid" src="${esc(it.vid)}" autoplay playsinline></video>` : ""}${it.text ? `<div class="stx">${esc(it.text)}</div>` : ""}</div><div class="tap l" data-x="p"></div><div class="tap r" data-x="n"></div>
+    <div class="sbody" style="background:${it.img || it.vid || it.vu ? "#000" : esc(it.bg || "#10306b")}">${it.img ? `<img src="${esc(it.img)}">` : ""}${it.vid ? `<video id="svid" src="${esc(it.vid)}" autoplay playsinline></video>` : ""}${CLD.test(it.vu || "") ? vidTag(it.vu, it.vd, 'id="svid" autoplay').replace(" controls", "") : ""}${it.text ? `<div class="stx">${esc(it.text)}</div>` : ""}</div><div class="tap l" data-x="p"></div><div class="tap r" data-x="n"></div>
     ${own ? `<div class="seenb" data-x="seen">👁 Seen by ${seen.filter(v => v.at >= it.at).length}</div>` : ""}`;
     if (!own) { lsSet(seenKey(ownerId), it.at); setDoc(doc(db, "chatStatus", ownerId, "seen", S.user.uid), { name: S.me.name, at: Date.now(), item: it.id }).catch(() => {}); }
-    t = setTimeout(() => go(1), it.vid ? 11000 : 5500); const sv = ov.querySelector("#svid"); if (sv) { sv.onended = () => { clearTimeout(t); go(1); }; sv.play().catch(() => { sv.muted = true; sv.play().catch(() => {}); }); }
+    t = setTimeout(() => go(1), it.vu ? ((it.vd || 30) + 4) * 1000 : it.vid ? 11000 : 5500); const sv = ov.querySelector("#svid"); if (sv) { sv.onended = () => { clearTimeout(t); go(1); }; sv.play().catch(() => { sv.muted = true; sv.play().catch(() => {}); }); }
   }
   ov.onclick = async e => { const x = e.target.closest("[data-x]"); if (!x) return; const k = x.dataset.x;
     if (k === "x") close(); else if (k === "n") go(1); else if (k === "p") go(-1);
-    else if (k === "more") { clearTimeout(t); const it = items[i], sm = modal(`<h2>Status</h2>${it.dl ? `<button class="mi" data-s="sv">⬇ ${it.img ? "Save picture" : it.vid ? "Save video" : "Copy text"}</button>` : `<p class="mut small">${esc(who.name)} does not allow saving this status.</p>`}<button class="mi" data-s="rp" style="color:var(--bad)">🚩 Report</button>`); sm.style.zIndex = 95; const resume = () => { t = setTimeout(() => go(1), 5500); }; sm.addEventListener("click", e => { if (e.target === sm) resume(); });
-      const b1 = sm.querySelector("[data-s=sv]"); if (b1) b1.onclick = () => { sm.remove(); if (it.img) { const a = document.createElement("a"); a.href = it.img; a.download = "status.jpg"; document.body.appendChild(a); a.click(); a.remove(); toast("Saved"); } else if (it.vid) { const a = document.createElement("a"); a.href = it.vid; a.download = "status.webm"; document.body.appendChild(a); a.click(); a.remove(); toast("Saved"); } else copyText(it.text || ""); resume(); };
+    else if (k === "more") { clearTimeout(t); const it = items[i], sm = modal(`<h2>Status</h2>${it.dl ? `<button class="mi" data-s="sv">⬇ ${it.img ? "Save picture" : it.vid || it.vu ? "Save video" : "Copy text"}</button>` : `<p class="mut small">${esc(who.name)} does not allow saving this status.</p>`}<button class="mi" data-s="rp" style="color:var(--bad)">🚩 Report</button>`); sm.style.zIndex = 95; const resume = () => { t = setTimeout(() => go(1), 5500); }; sm.addEventListener("click", e => { if (e.target === sm) resume(); });
+      const b1 = sm.querySelector("[data-s=sv]"); if (b1) b1.onclick = () => { sm.remove(); if (it.img) { const a = document.createElement("a"); a.href = it.img; a.download = "status.jpg"; document.body.appendChild(a); a.click(); a.remove(); toast("Saved"); } else if (it.vu && CLD.test(it.vu)) { window.open(vidSrc(it.vu, it.vd || 30), "_blank"); toast("Opened. Press and hold the video to save it."); } else if (it.vid) { const a = document.createElement("a"); a.href = it.vid; a.download = "status.webm"; document.body.appendChild(a); a.click(); a.remove(); toast("Saved"); } else copyText(it.text || ""); resume(); };
       sm.querySelector("[data-s=rp]").onclick = async () => { sm.remove(); await sendReport({ type: "status", owner: ownerId, ownerName: who.name || "", text: (it.text || "[picture]").slice(0, 300) }); resume(); }; }
     else if (k === "seen") { clearTimeout(t); const list = seen.filter(v => v.at >= items[i].at).map(v => v.name); toast(list.length ? list.join(", ") : "Nobody yet"); t = setTimeout(() => go(1), 5500); }
     else if (k === "del") { clearTimeout(t); if (!confirm("Delete this update?")) { t = setTimeout(() => go(1), 5500); return; } const rest = items.filter((_, j) => j !== i); try { if (rest.length) { const d = { ...S.myStatus, items: rest }; await setDoc(doc(db, "chatStatus", S.user.uid), d); S.myStatus = d; } else { await deleteDoc(doc(db, "chatStatus", S.user.uid)); S.myStatus = null; } } catch { toast("Could not delete"); } close(); } };
@@ -738,7 +757,7 @@ async function cardPick(){
 async function whyNoInstall(){
   try { const r = await fetch("chat.webmanifest", { cache: "no-store" }); if (!r.ok) return "The file chat.webmanifest is missing in GitHub (error " + r.status + "). Create it in the same folder as chat.html, then reload this page."; } catch { return "Could not read chat.webmanifest. Check your internet and reload."; }
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (!reg) { const r2 = await fetch("sw-chat.js", { cache: "no-store" }); if (!r2.ok) return "The file sw-chat.js is missing in GitHub (error " + r2.status + "). Create it in the same folder as chat.html, then reload this page."; return "Almost ready. Close this tab, open the link again, and wait 10 seconds."; } } catch {}
-  return "Both files are there. Chrome may think the app is already installed. Look in your app drawer for 24PCM Chat, or remove the old shortcut from the home screen, close this tab, open the link again and wait 10 seconds.";
+  return "Both files are there. Chrome may think the app is already installed. Look in your app drawer for " + BRAND + ", or remove the old shortcut from the home screen, close this tab, open the link again and wait 10 seconds.";
 }
 /* ---------- message menu, translate, reply, edit ---------- */
 function msgMenu(id){
@@ -749,7 +768,7 @@ function msgMenu(id){
   on("tr", () => translateMenu({ ...m0, text: tt }));
   on("cp", () => copyText(tt));
   on("ed", () => { const e = modal(`<h2>Edit message</h2><textarea id="et" rows="4" maxlength="2000">${esc(m0.text)}</textarea><button class="btn gold full" id="es">Save</button>`); e.querySelector("#es").onclick = async () => { const t = e.querySelector("#et").value.trim(); if (!t) return; try { await updateDoc(doc(db, "chats", S.open.id, "msgs", id), { text: t.slice(0, 2000), ed: true }); e.remove(); } catch (er) { console.error(er); toast("Could not edit"); } }; });
-  on("rp", () => sendReport({ type: "message", mid: id, owner: m0.uid, ownerName: m0.name || "", chat: S.open.id, text: (m0.text || (m0.img ? "[picture]" : m0.vid ? "[video]" : m0.aud ? "[voice note]" : "[link]")).slice(0, 300) }));
+  on("rp", () => sendReport({ type: "message", mid: id, owner: m0.uid, ownerName: m0.name || "", chat: S.open.id, text: (m0.text || (m0.img ? "[picture]" : (m0.vid || m0.mu) ? "[video or music]" : m0.aud ? "[voice note]" : "[link]")).slice(0, 300) }));
   on("del", () => delMsg(id));
 }
 function detectLang(t){
@@ -759,22 +778,56 @@ function detectLang(t){
   for (const k in W) { const set = new Set(W[k].split(" ")); const c = w.filter(x => set.has(x)).length; if (c > n) { n = c; best = k; } }
   return best;
 }
-async function prepVideo(file, maxSec, maxChars){
-  if (!window.MediaRecorder) throw new Error("no recorder");
-  const v = document.createElement("video"); v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(file);
-  await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error("bad video")); });
-  const dur = Math.min(v.duration || maxSec, maxSec); if (!isFinite(dur) || dur < 0.3) throw new Error("bad video");
-  const sc = Math.min(1, 320 / Math.max(v.videoWidth, v.videoHeight, 1)), w = Math.max(2, Math.round(v.videoWidth * sc / 2) * 2), h = Math.max(2, Math.round(v.videoHeight * sc / 2) * 2);
-  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const cx = cv.getContext("2d"), out = cv.captureStream(15); let ac;
-  try { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); const src = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); src.connect(dst); dst.stream.getAudioTracks().forEach(t => out.addTrack(t)); } catch {}
-  const mt = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find(t => MediaRecorder.isTypeSupported(t)) || "";
-  const rec = new MediaRecorder(out, { ...(mt ? { mimeType: mt } : {}), videoBitsPerSecond: 150000, audioBitsPerSecond: 24000 }), chunks = [];
-  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; const done = new Promise(r => { rec.onstop = r; });
-  rec.start(500); v.currentTime = 0; try { await v.play(); } catch { v.muted = true; await v.play(); }
-  await new Promise(res => { const tick = () => { cx.drawImage(v, 0, 0, w, h); if (v.ended || v.currentTime >= dur) return res(); requestAnimationFrame(tick); }; tick(); });
-  v.pause(); rec.stop(); await done; try { ac && ac.close(); } catch {} URL.revokeObjectURL(v.src);
-  const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(new Blob(chunks, { type: mt || "video/webm" })); });
-  return url.length <= maxChars ? url : null;
+// ---- Video and music files: stored in Cloudinary, only the link goes in the chat ----
+const CLD = /^https:\/\/res\.cloudinary\.com\//;
+function mediaCfg(){ const m = S.cfg && S.cfg.media; return m && m.cloud && m.preset ? m : null; }
+const cdn = (u, t, ext) => { const i = String(u).indexOf("/upload/"); if (i < 0) return u; let r = u.slice(0, i + 8) + t + "/" + u.slice(i + 8); if (ext) r = r.replace(/\.[a-z0-9]+$/i, "." + ext); return r; };
+const vidSrc = (u, sec) => cdn(u, "f_mp4,vc_h264,ac_aac,c_limit,w_640,h_640,q_auto:low,eo_" + Math.max(3, Math.min(600, +sec || 30)), "mp4");
+const vidPoster = u => cdn(u, "so_0,c_limit,w_480,h_480", "jpg");
+const vidTag = (u, sec, extra) => CLD.test(u || "") ? `<video ${extra || 'class="vd"'} controls playsinline preload="metadata" poster="${esc(vidPoster(u))}" src="${esc(vidSrc(u, sec))}" data-o="${esc(u)}" onerror="var o=this.dataset.o;if(o&&this.src!==o){this.src=o;this.load()}"></video>` : "";
+function mediaHtml(m){
+  if (!m.mu || !CLD.test(m.mu)) return "";
+  if (m.mk === "a") return `<div class="small" style="margin:2px 0 4px">🎵 <b>${esc(m.mn || "Music")}</b></div><audio controls preload="none" src="${esc(m.mu)}"></audio>`;
+  return vidTag(m.mu, m.md);
+}
+function upUI(label, onCancel){
+  let el = document.getElementById("upbar"); if (el) el.remove(); el = document.createElement("div"); el.id = "upbar";
+  el.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:var(--sheet);border:1.5px solid var(--gold);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px #0008";
+  el.innerHTML = `<div style="flex:1;min-width:0"><div class="small" id="upt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(label)}</div><div style="height:6px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden"><div id="upp" style="height:100%;width:0;background:var(--gold2)"></div></div></div><button class="btn sm" id="upx">Cancel</button>`;
+  document.body.appendChild(el); el.querySelector("#upx").onclick = onCancel;
+  return { set(p) { const b = document.getElementById("upp"), t = document.getElementById("upt"); if (b) b.style.width = p + "%"; if (t) t.textContent = label + " " + p + "%"; }, done() { const e = document.getElementById("upbar"); if (e) e.remove(); } };
+}
+function cldUpload(file, label){
+  const M = mediaCfg(); if (!M) return Promise.reject(new Error("off"));
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); let cancelled = false; const ui = upUI(label, () => { cancelled = true; x.abort(); });
+    const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", M.preset); fd.append("folder", "chat");
+    x.open("POST", "https://api.cloudinary.com/v1_1/" + encodeURIComponent(M.cloud) + "/video/upload");
+    x.upload.onprogress = e => { if (e.lengthComputable) ui.set(Math.round(e.loaded / e.total * 100)); };
+    x.onload = () => { ui.done(); let j = {}; try { j = JSON.parse(x.responseText); } catch {} if (x.status >= 200 && x.status < 300 && j.secure_url && CLD.test(j.secure_url)) res(j); else rej(new Error((j.error && j.error.message) || "upload failed")); };
+    x.onerror = () => { ui.done(); rej(new Error("network")); };
+    x.onabort = () => { ui.done(); rej(Object.assign(new Error("cancelled"), { cancelled })); };
+    x.send(fd);
+  });
+}
+function mediaMeta(file){
+  return new Promise(res => { const el = document.createElement(file.type.startsWith("audio") ? "audio" : "video"), u = URL.createObjectURL(file); let done = false;
+    const end = d => { if (done) return; done = true; URL.revokeObjectURL(u); res(d); }; el.preload = "metadata"; el.onloadedmetadata = () => end(isFinite(el.duration) ? el.duration : 0); el.onerror = () => end(0); setTimeout(() => end(0), 5000); el.src = u; });
+}
+// Checks a picked video or music file against the limits. Returns { ok, dur } or { ok:false, msg }.
+async function checkMedia(f, kind){
+  const L = LIM(), M = mediaCfg();
+  if (!M) return { ok: false, msg: "Video and music are not switched on yet." };
+  if (kind === "v" && !L.vid) return { ok: false, premium: true };
+  if (kind === "a" && !L.music) return { ok: false, premium: true };
+  const mb = kind === "v" ? L.vmb : L.amb; if (f.size > mb * 1048576) return { ok: false, msg: "This file is bigger than " + mb + " MB." };
+  const dur = await mediaMeta(f); if (kind === "v" && dur && dur > L.vsec + 0.5) return { ok: false, msg: "This video is longer than " + L.vsec + " seconds." };
+  return { ok: true, dur };
+}
+async function sendMedia(f, kind){
+  const c = await checkMedia(f, kind); if (!c.ok) return c.premium ? premMsg() : toast(c.msg);
+  try { const j = await cldUpload(f, kind === "v" ? "Sending video…" : "Sending music…"); const p = { mu: j.secure_url, mk: kind, md: Math.round(c.dur || LIM().vsec) }; if (kind === "a") p.mn = f.name.replace(/\.[^.]+$/, "").slice(0, 60); await post(p); }
+  catch (e) { if (e && e.cancelled) return toast("Cancelled"); console.error(e); toast(e && e.message === "network" ? "No connection. Please try again." : "Could not send this file. Please try again."); }
 }
 async function cachedTr(cid, m, dst){
   const r = doc(db, "chats", cid, "msgs", m.id, "tr", dst);
@@ -812,7 +865,7 @@ function profileSetup(force){
 function showLock(onOk, closable){
   if (document.getElementById("lock") || !S.user) return;
   let buf = "", tries = 0, wait = 0; const el = document.createElement("div"); el.id = "lock"; el.className = "lock";
-  const draw = msg => { el.innerHTML = `<div class="lbox"><div class="logo">🔒</div><h2>${closable ? "Enter your PIN" : "24PCM Chat is locked"}</h2><div class="pd">${[0, 1, 2, 3].map(i => `<i class="${i < buf.length ? "f" : ""}"></i>`).join("")}</div><div class="err">${msg || ""}</div><div class="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? `<span></span>` : `<button data-k="${k}">${k}</button>`).join("")}</div>${closable ? `<button class="btn sm" data-k="x">Cancel</button>` : `<button class="btn sm" data-k="out">Forgot PIN? Sign out</button>`}</div>`; };
+  const draw = msg => { el.innerHTML = `<div class="lbox"><div class="logo">🔒</div><h2>${closable ? "Enter your PIN" : BRAND + " is locked"}</h2><div class="pd">${[0, 1, 2, 3].map(i => `<i class="${i < buf.length ? "f" : ""}"></i>`).join("")}</div><div class="err">${msg || ""}</div><div class="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? `<span></span>` : `<button data-k="${k}">${k}</button>`).join("")}</div>${closable ? `<button class="btn sm" data-k="x">Cancel</button>` : `<button class="btn sm" data-k="out">Forgot PIN? Sign out</button>`}</div>`; };
   draw(); document.body.appendChild(el);
   el.onclick = async e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
     if (k === "x") return el.remove(); if (k === "out") { el.remove(); return actions.out(); }
@@ -857,7 +910,7 @@ async function refreshViewers(){
 async function showProfile(id){
   let u = S.people[id]; if (!u) { try { const d = await getDoc(doc(db, "chatUsers", id)); if (d.exists()) u = S.people[id] = { id, ...d.data() }; } catch {} } if (!u) return toast("Could not open profile");
   const own = id === S.user.uid, has = activeItems(own ? S.myStatus : S.status[id]).length;
-  const m = modal(`<div style="text-align:center"><div style="display:grid;place-items:center;margin:6px 0 12px">${avatar(u, u.name, "xl " + stRing(id))}</div><h2 style="margin:0">${esc(u.name)}</h2><div class="mut small" data-notr="1">${u.username ? "@" + esc(u.username) : ""}${u.country ? (u.username ? " · " : "") + esc(u.country) : ""}</div><p style="margin:12px 0 4px">${esc(u.about || "Hey there! I am using 24PCM Chat.")}</p><div class="mut small">${online(u) ? "online" : u.hideSeen || !u.lastSeen ? "" : "last seen " + ftime(u.lastSeen)}</div></div><div style="margin-top:14px">${has ? `<button class="btn gold full" data-s="st">${own ? "View my status" : "View status"}</button>` : ""}${own ? `<button class="btn full" style="margin-top:8px" data-s="ed">Edit profile</button>` : `<button class="btn ${has ? "" : "gold"} full" style="margin-top:8px" data-s="msg">Send a message</button>`}</div>`);
+  const m = modal(`<div style="text-align:center"><div style="display:grid;place-items:center;margin:6px 0 12px">${avatar(u, u.name, "xl " + stRing(id))}</div><h2 style="margin:0">${esc(u.name)}</h2><div class="mut small" data-notr="1">${u.username ? "@" + esc(u.username) : ""}${u.country ? (u.username ? " · " : "") + esc(u.country) : ""}</div><p style="margin:12px 0 4px">${esc(u.about || ("Hey there! I am using " + BRAND + "."))}</p><div class="mut small">${online(u) ? "online" : u.hideSeen || !u.lastSeen ? "" : "last seen " + ftime(u.lastSeen)}</div></div><div style="margin-top:14px">${has ? `<button class="btn gold full" data-s="st">${own ? "View my status" : "View status"}</button>` : ""}${own ? `<button class="btn full" style="margin-top:8px" data-s="ed">Edit profile</button>` : `<button class="btn ${has ? "" : "gold"} full" style="margin-top:8px" data-s="msg">Send a message</button>`}</div>`);
   const on = (k, f) => { const b = m.querySelector("[data-s=" + k + "]"); if (b) b.onclick = () => { m.remove(); f(); }; };
   on("st", () => viewStatus(id)); on("msg", () => { if (S.open) actions.close(); startDM(id); }); on("ed", () => { if (S.open) actions.close(); S.tab = "me"; render(); });
 }
@@ -966,7 +1019,7 @@ onAuthStateChanged(auth, async u => {
   S.user = u; S.me = null; S.open = null; S.admin = false;
   if (!u) { S.unsubs.forEach(f => f()); return login(); }
   render();
-  try { await enter(u); } catch (e) { console.error(e); app.innerHTML = `<div class="center"><div class="box"><div class="logo">⚠️</div><h1>Could not load</h1><p class="mut">Check your internet and that the new Firebase rules are published.</p><button class="btn gold full" onclick="location.reload()">Try again</button></div></div>`; }
+  try { await enter(u); } catch (e) { console.error(e); app.innerHTML = `<div class="center"><div class="box"><div class="logo">⚠️</div><h1>Could not load</h1><p class="mut">No connection. Please check your internet and try again.</p><button class="btn gold full" onclick="location.reload()">Try again</button></div></div>`; }
 });
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw-chat.js").catch(() => {}));
 </script>
