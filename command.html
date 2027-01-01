@@ -448,6 +448,14 @@ function chControl(c){
   <details style="margin:6px 0"><summary class="small mut">Use an API key instead</summary><input id="ra" placeholder="App name (the part before .metered.live)" autocapitalize="none" value="${esc(rl.app || "")}"><input id="rk" placeholder="API key" autocapitalize="none" value="${esc(rl.key || "")}"></details>
   <div class="row" style="gap:8px"><button class="btn gold sp" data-a="relaysave">Save</button><button class="btn sp" data-a="relaytest">Test</button><button class="btn sp" data-a="relayoff">Switch off</button></div>
   <p class="mut small" style="margin:8px 0 0">The free plan is small (your Metered dashboard shows the quota, about 0.5 GB). The relay is used only when a direct call fails. Voice uses little, video uses a lot, so check Quota remaining in Metered now and then. Everyone signed in to the chat can read this key, which is normal for this kind of key.</p></div>
+  <div class="item"><b>Call and message alerts (push)</b><p class="mut small" style="margin:4px 0 8px">Makes the phone ring with "Someone is calling you" when the app is closed or the screen is off. It uses a free Cloudflare Worker that you set up once.</p>
+  <div class="small" style="margin-bottom:8px;color:${(cfg.push || {}).pub && (cfg.push || {}).url ? "var(--ok)" : "var(--bad)"}">${(cfg.push || {}).pub && (cfg.push || {}).url ? "ON. Phones that allowed alerts can be reached." : "OFF. Follow the steps once."}</div>
+  <b class="small" style="display:block">Step 1. Make your keys</b><button class="btn full" data-a="pushkeys" style="margin:6px 0">${(cfg.push || {}).pub ? "Make new keys (old ones stop working)" : "Make my push keys"}</button>
+  ${(cfg.push || {}).pub ? `<label class="small mut">Public key (copy this into Cloudflare as VAPID_PUBLIC)</label><div class="row" style="gap:6px"><input readonly value="${esc((cfg.push || {}).pub)}" style="flex:1"><button class="btn sm" data-a="pushcopy">Copy</button></div>` : ""}
+  <b class="small" style="display:block;margin-top:10px">Step 2. Put the Worker address here</b>
+  <input id="pu" placeholder="https://gumzo-push.yourname.workers.dev" autocapitalize="none" autocomplete="off" value="${esc((cfg.push || {}).url || "")}">
+  <div class="row" style="gap:8px"><button class="btn gold sp" data-a="pushsave">Save address</button><button class="btn sp" data-a="pushtest">Send a test to my phone</button><button class="btn sp" data-a="pushoff">Switch off</button></div>
+  <p class="mut small" style="margin:8px 0 0">For the test, open Gumzo 24 on your phone with this same account and turn on Alerts first. Then tap the test and lock the screen.</p></div>
   <div class="item"><b>New version alert</b><p class="mut small" style="margin:4px 0 8px">After you put a new chat.html on GitHub, wait 2 minutes, then tap this. Everyone who has the chat open sees "A new version is ready. Refresh".</p><button class="btn gold full" data-a="verbump">Tell everyone</button></div>`;
   return topcards + `<div class="item"><b>Notice banner</b><p class="mut small" style="margin:4px 0 8px">A message at the top of the chat for everyone, for example about an update. People can close it.</p>
   <div class="small" style="margin-bottom:6px;color:${nOn ? "var(--ok)" : "var(--mut)"}">${nOn ? "Showing now" + (left ? " · " + left + " more days" : " · until you switch it off") : "Not showing"}</div>
@@ -859,6 +867,33 @@ const actions = {
     if (!a || !k) return toast("Fill the username and password first");
     toast("Testing…"); try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000); const r = await fetch("https://" + encodeURIComponent(a) + ".metered.live/api/v1/turn/credentials?apiKey=" + encodeURIComponent(k), { signal: ctl.signal }); clearTimeout(tm); if (!r.ok) return toast("Did not work (" + r.status + "). Check the app name and the key."); const j = await r.json(), n = Array.isArray(j) ? j.length : 0; toast(n ? "It works. " + n + " relay servers found." : "The key answered but gave no servers."); } catch { toast("Could not reach the relay. Check the app name and your internet."); }
   },
+  async pushkeys(){
+    if ((S.chat.cfg || {}).push && (S.chat.cfg.push.pub) && !confirm("Make new keys? Everyone will need to open the app once so alerts can be set up again. You must also paste the new keys into Cloudflare.")) return;
+    try {
+      const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+      const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const pub = b64(await crypto.subtle.exportKey("raw", kp.publicKey)), priv = (await crypto.subtle.exportKey("jwk", kp.privateKey)).d;
+      await cfgSave({ push: { ...((S.chat.cfg || {}).push || {}), pub } });
+      try { await navigator.clipboard.writeText(priv); } catch {}
+      render();
+      prompt("PRIVATE key. Copy it now and paste it into Cloudflare as VAPID_PRIVATE. It is not saved anywhere else. Never share it.", priv);
+    } catch (e) { console.error(e); toast("Could not make the keys"); }
+  },
+  async pushcopy(){ try { await navigator.clipboard.writeText(((S.chat.cfg || {}).push || {}).pub || ""); toast("Copied"); } catch { toast("Press and hold the key to copy it"); } },
+  async pushsave(){
+    const u = (($("#pu") || {}).value || "").trim().replace(/\/+$/, ""); if (!/^https:\/\/[a-z0-9.-]+\.workers\.dev$|^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(u)) return toast("Check the address. It starts with https://");
+    try { await cfgSave({ push: { ...((S.chat.cfg || {}).push || {}), url: u } }); toast("Saved. Now tap the test."); render(); } catch { toast("Could not save"); }
+  },
+  async pushtest(){
+    const P = (S.chat.cfg || {}).push || {}; if (!P.url || !P.pub) return toast("Make the keys and save the address first");
+    try {
+      const me = auth.currentUser; const d = await getDoc(doc(db, "chatPush", me.uid)); if (!d.exists()) return toast("This phone has not turned on alerts yet. Open Gumzo 24 with this account, turn on Alerts, then try again.");
+      toast("Sending…"); const tok = await me.getIdToken();
+      const r = await fetch(P.url, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + tok }, body: JSON.stringify({ sub: d.data().sub, payload: { t: "msg", n: "Gumzo 24", b: "Test alert. It works!", c: "test" } }) });
+      toast(r.ok ? "Sent. Lock your phone screen and wait a few seconds." : "The Worker answered " + r.status + ". Check the keys and the Worker secrets.");
+    } catch (e) { console.error(e); toast("Could not reach the Worker. Check the address."); }
+  },
+  async pushoff(){ if (!confirm("Switch push alerts off?")) return; try { await cfgSave({ push: { pub: "", url: "" } }); toast("Switched off"); render(); } catch { toast("Could not save"); } },
   async relayoff(){ if (!confirm("Switch the call relay off?")) return; try { await cfgSave({ relay: { app: "", key: "", user: "", pass: "" } }); toast("Switched off"); render(); } catch { toast("Could not save"); } },
   async mediaoff(){ if (!confirm("Switch video and music off for everyone?")) return; try { await cfgSave({ media: { cloud: "", preset: "" } }); toast("Switched off"); render(); } catch { toast("Could not save"); } },
   async verbump(){ if (!confirm("Tell everyone a new version is ready? Do this only after the new chat.html is on GitHub.")) return; try { await cfgSave({ ver: Date.now() }); toast("Everyone online will see the alert"); } catch { toast("Could not save"); } },
