@@ -584,11 +584,12 @@ async function newGroup(){
     try { await setDoc(doc(db, "chats", id), d); m.remove(); openChat(id, { id, ...d }); } catch (e) { console.error(e); m.querySelector("#ge").textContent = "Could not create the group."; }
   };
 }
-const inviteLink = () => location.origin + location.pathname + "?inv=" + S.user.uid;
+const shareBase = () => location.origin + location.pathname.replace(/[^\/]*$/, "") + "gumzo.html";
+const inviteLink = () => shareBase() + "?inv=" + S.user.uid;
 async function copyText(t){ try { await navigator.clipboard.writeText(t); toast("Link copied"); } catch { window.prompt("Copy this link", t); } }
 const waShare = text => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 async function groupInfo(){
-  const c = S.open, link = location.origin + location.pathname + "?join=" + c.id, creator = c.createdBy === S.user.uid;
+  const c = S.open, link = shareBase() + "?join=" + c.id, creator = c.createdBy === S.user.uid;
   if (creator) await loadPeople();
   const ppl = creator ? Object.values(S.people).filter(u => u.id !== S.user.uid).sort((a, b) => (a.name || "").localeCompare(b.name || "")) : [];
   const m = modal(`<h2>${esc(c.title)}</h2><p class="mut small" style="margin:0 0 8px">${(c.members || []).length} members</p><label>Invite link</label><input readonly value="${esc(link)}"><button class="btn gold full" data-s="w">Share on WhatsApp</button><button class="btn full" style="margin-top:8px" data-s="c">Copy link</button>
@@ -962,7 +963,7 @@ function chatMenu(){
   on("hide", () => { if (!LIM().hide) return premMsg(); if (!hasPin()) { toast("Set an app PIN first"); return setPinFlow(); } lsSet("hid_" + S.user.uid, [...new Set([...hidList(), c.id])]); toast("Chat hidden. Find it in Me, Hidden chats."); actions.close(); });
   on("ttl", () => { if (!LIM().ttl) return premMsg(); const t = modal(`<h2>Disappearing messages</h2>${[[0, "Off"], [86400000, "24 hours"], [604800000, "7 days"]].map(([v, l]) => `<button class="mi" data-v="${v}">${c.ttl === v || (!c.ttl && !v) ? "✓ " : ""}${l}</button>`).join("")}<p class="mut small">New messages in this chat disappear after the time you pick.</p>`); t.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { const v = +b.dataset.v; try { await updateDoc(doc(db, "chats", c.id), { ttl: v }); c.ttl = v; t.remove(); paintMsgs(); toast(v ? "Disappearing messages on" : "Disappearing messages off"); } catch (e) { console.error(e); toast("Could not change"); } }); });
   on("gi", groupInfo); on("tp", topicsMenu);
-  on("share", () => { const link = location.origin + location.pathname + "?join=" + c.id; waShare("Follow " + c.title + " on " + BRAND + ": " + link); });
+  on("share", () => { const link = shareBase() + "?join=" + c.id; waShare("Follow " + c.title + " on " + BRAND + ": " + link); });
   on("unf", () => followChannel(c, false));
 }
 
