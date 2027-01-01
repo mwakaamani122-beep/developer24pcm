@@ -225,7 +225,7 @@ if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, increment, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getDocFromCache } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = { apiKey: "AIzaSyBRIl7bHMTLbjMkKJvVuvuU8E0YCE6Aa2Y", authDomain: "pcm-control-panel.firebaseapp.com", projectId: "pcm-control-panel", storageBucket: "pcm-control-panel.appspot.com", messagingSenderId: "", appId: "" };
@@ -264,7 +264,7 @@ const WA = "254740185347", FAKE = "@chat.24pcm.app", DAY = 864e5;
 const COUNTRIES = ["Kenya","Uganda","Tanzania","Rwanda","Burundi","DR Congo","Ethiopia","South Sudan","Somalia","Nigeria","Ghana","South Africa","Zambia","Zimbabwe","Malawi","Mozambique","Angola","Cameroon","Senegal","Côte d'Ivoire","Egypt","Morocco","Algeria","Tunisia","United Arab Emirates","Saudi Arabia","United Kingdom","United States","Canada","France","Germany","Portugal","Brazil","India","China","Other"];
 const SITE = "https://mwakaamani122-beep.github.io/24pcm-market/";
 try { const q = new URLSearchParams(location.search), p = {}; ["inv", "join", "support"].forEach(k => { const v = q.get(k); if (v && /^[\w-]{1,60}$/.test(v)) p[k] = v; }); if (Object.keys(p).length) { localStorage.setItem("pend", JSON.stringify(p)); history.replaceState(null, "", location.pathname); } } catch {}
-const fapp = initializeApp(firebaseConfig), auth = getAuth(fapp), db = getFirestore(fapp);
+const fapp = initializeApp(firebaseConfig), auth = getAuth(fapp), db = (() => { try { return initializeFirestore(fapp, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); } catch (e) { console.error(e); return getFirestore(fapp); } })();
 const $ = s => document.querySelector(s), app = $("#app");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -296,6 +296,38 @@ const lastTxt = p => p.text ? p.text : p.aud ? "🎤 Voice message" : p.mu ? (p.
 const unreadCount = () => S.chats.filter(c => c.lastMsg && isUnread(c) && !hidden(c.id)).length;
 const unseenStatus = () => Object.entries(S.status).filter(([id, s]) => id !== S.user.uid && activeItems(s).some(i => i.at > lsGet(seenKey(id), 0))).length;
 function setBadge(){ const n = unreadCount() + (isUnread(S.ann) ? 1 : 0); document.title = (n ? "(" + n + ") " : "") + BRAND; try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch {} }
+/* ---------- push alerts: calls and messages when the app is closed ---------- */
+const b64u = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - t.length % 4) % 4)), c => c.charCodeAt(0));
+async function pushSync(){
+  try {
+    const P = (S.cfg || {}).push; if (!P || !P.pub || !P.url || !S.user || !("PushManager" in window) || !("Notification" in window) || Notification.permission !== "granted") return;
+    const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options && sub.options.applicationServerKey && b64u(sub.options.applicationServerKey) !== P.pub) { await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(P.pub) });
+    const js = JSON.stringify(sub), key = S.user.uid + "|" + P.pub; if (lsGet("pushsub", "") === key + "|" + js) return;
+    await setDoc(doc(db, "chatPush", S.user.uid), { sub: JSON.parse(js), at: Date.now(), ua: (navigator.userAgent || "").slice(0, 90) }); lsSet("pushsub", key + "|" + js);
+  } catch (e) { console.error("push", e); }
+}
+async function pushSend(uid, payload){
+  try {
+    const P = (S.cfg || {}).push; if (!P || !P.url || !uid) return; const d = await gdocQ(doc(db, "chatPush", uid)); if (!d || !d.exists()) return;
+    const tok = await auth.currentUser.getIdToken();
+    await fetch(P.url, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + tok }, body: JSON.stringify({ sub: d.data().sub, payload }), keepalive: true });
+  } catch (e) { console.error("pushSend", e); }
+}
+function askAlerts(){
+  try {
+    if (!(S.cfg || {}).push || !("Notification" in window) || Notification.permission !== "default" || document.getElementById("albar")) return;
+    if (Date.now() - (lsGet("askal", 0) || 0) < 3 * 864e5) return;
+    const b = document.createElement("div"); b.id = "albar"; b.style.cssText = "position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99997;background:var(--card2);border:1px solid var(--gold);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center";
+    b.innerHTML = `<div class="small" style="flex:1">Turn on alerts so calls and messages reach you when the app is closed.</div><button class="btn sm gold" id="alon">Turn on</button><button class="btn sm" id="alno">Later</button>`;
+    document.body.appendChild(b);
+    b.querySelector("#alno").onclick = () => { lsSet("askal", Date.now()); b.remove(); };
+    b.querySelector("#alon").onclick = async () => { b.remove(); try { await Notification.requestPermission(); } catch {} lsSet("askal", Date.now()); pushSync(); render(); };
+  } catch {}
+}
+async function closeCallNotif(){ try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg && reg.getNotifications) (await reg.getNotifications({ tag: "call" })).forEach(n => n.close()); } catch {} }
 async function notify(title, body, tag){
   if (!("Notification" in window) || Notification.permission !== "granted") { if (!document.hidden) toast(title + ": " + body); return; }
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.ready; if (reg && reg.showNotification) return await reg.showNotification(title, { body, tag }); } catch {}
@@ -330,30 +362,35 @@ async function prepImage(file, maxSide, maxLen){
     return null;
   } finally { URL.revokeObjectURL(url); }
 }
+const gdoc = async ref => { if (!navigator.onLine) return getDocFromCache(ref); try { return await getDoc(ref); } catch (e) { try { return await getDocFromCache(ref); } catch { throw e; } } };
+const gdocQ = ref => gdoc(ref).catch(() => null);
 async function enter(u){
-  const ref = doc(db, "chatUsers", u.uid); let snap = await getDoc(ref), isNew = false;
+  const ref = doc(db, "chatUsers", u.uid); let snap = await gdoc(ref), isNew = false;
   if (!snap.exists()) {
+    if (snap.metadata && snap.metadata.fromCache) throw new Error("offline");
     const em = (u.email || ""), isFake = em.endsWith(FAKE), uname = isFake ? em.slice(0, -FAKE.length) : "";
     const m = { name: String(u.displayName || uname || em.split("@")[0] || "Friend").slice(0, 40), username: uname, photo: isFake ? "" : String(u.photoURL || "").slice(0, 400), about: "", at: Date.now(), lastSeen: Date.now(), unlisted: false };
     const inv = (lsGet("pend", null) || {}).inv; if (inv && inv !== u.uid) m.invitedBy = inv;
     await setDoc(ref, m); S.me = { id: u.uid, ...m }; isNew = true;
   } else S.me = { id: u.uid, ...snap.data() };
   S.people[u.uid] = S.me;
-  if (S.me.unlisted === undefined) { try { await updateDoc(ref, { unlisted: false }); S.me.unlisted = false; } catch {} }
-  if (S.me.username) { try { const nr = doc(db, "chatNames", S.me.username.toLowerCase()); const ex = await getDoc(nr); if (!ex.exists()) await setDoc(nr, { uid: u.uid }); } catch {} }
+  if (S.me.unlisted === undefined) { S.me.unlisted = false; updateDoc(ref, { unlisted: false }).catch(() => {}); }
   // The rules only let the owner read this document, so a successful read means admin.
-  try { await getDoc(doc(db, "chatAdmin", "check")); S.admin = true; } catch { S.admin = false; }
-  if (S.admin) { try { await setDoc(doc(db, "chatMeta", "admin"), { uid: u.uid, name: S.me.name }); } catch {} }
-  try { const st = await getDoc(doc(db, "chatStatus", u.uid)); S.myStatus = st.exists() ? st.data() : null; } catch {}
-  try { const c = await getDoc(doc(db, "chatConfig", "main")); S.cfg = c.exists() ? c.data() : null; } catch {} if (S.cfg && S.cfg.relay && S.cfg.relay.app) iceServers();
+  const nameRef = S.me.username ? doc(db, "chatNames", S.me.username.toLowerCase()) : null;
+  const [adm, st, cf, pr, bn, nm] = await Promise.all([gdoc(doc(db, "chatAdmin", "check")).then(() => true, () => false), gdocQ(doc(db, "chatStatus", u.uid)), gdocQ(doc(db, "chatConfig", "main")), gdocQ(doc(db, "chatPremium", u.uid)), gdocQ(doc(db, "chatBans", u.uid)), nameRef ? gdocQ(nameRef) : Promise.resolve(null), loadPacks()]);
+  S.admin = adm;
+  if (nameRef && nm && !nm.exists() && !(nm.metadata && nm.metadata.fromCache) && navigator.onLine) setDoc(nameRef, { uid: u.uid }).catch(() => {});
+  if (S.admin && navigator.onLine) setDoc(doc(db, "chatMeta", "admin"), { uid: u.uid, name: S.me.name }).catch(() => {});
+  S.myStatus = st && st.exists() ? st.data() : null;
+  S.cfg = cf && cf.exists() ? cf.data() : null; if (S.cfg && S.cfg.relay && S.cfg.relay.app) iceServers();
   applyCfg(); S.ver0 = (S.cfg && S.cfg.ver) || 0;
-  try { const pr = await getDoc(doc(db, "chatPremium", u.uid)); S.prem = pr.exists() ? pr.data() : null; } catch {}
-  try { const bn = await getDoc(doc(db, "chatBans", u.uid)); S.ban = bn.exists() ? bn.data() : null; } catch {}
+  S.prem = pr && pr.exists() ? pr.data() : null;
+  S.ban = bn && bn.exists() ? bn.data() : null;
   if (S.ban && S.ban.until > Date.now()) return showBanned();
-  await loadPacks(); markActive();
+  markActive();
   if (S.cfg && S.cfg.lock && S.cfg.lock.on && !S.admin) return showLocked();
   paintNotice();
-  listen(); render(); if (hasPin()) showLock(); if (S.me.lang && window.__pcmSetLang && S.me.lang !== curLang() && !lsGet("langset", false)) { window.__pcmSetLang(S.me.lang); lsSet("langset", true); }
+  listen(); render(); setTimeout(() => { pushSync(); askAlerts(); }, 1500); if (hasPin()) showLock(); if (S.me.lang && window.__pcmSetLang && S.me.lang !== curLang() && !lsGet("langset", false)) { window.__pcmSetLang(S.me.lang); lsSet("langset", true); }
   if (!S.me.country || !S.me.lang) profileSetup(true);
   processPending(isNew);
   clearInterval(S.beatT); S.beatT = setInterval(beat, 60000); beat();
@@ -363,7 +400,7 @@ function listen(){
   S.unsubs.forEach(f => f()); S.unsubs = []; S.cfgLive = false;
   S.unsubs.push(onSnapshot(doc(db, "chatConfig", "main"), sn => {
     const d = sn.exists() ? sn.data() : null; if (!S.cfgLive) { S.cfgLive = true; return; }
-    S.cfg = d; const ch = applyCfg(); paintNotice(); if (d && d.relay && d.relay.app) iceServers();
+    S.cfg = d; const ch = applyCfg(); paintNotice(); pushSync(); if (d && d.relay && d.relay.app) iceServers();
     if (d && d.lock && d.lock.on && !S.admin) return showLocked();
     if (d && d.ver && d.ver > (S.ver0 || 0)) showUpdateBar();
     if (ch) render();
@@ -381,7 +418,7 @@ function paintLists(){ if (!S.me) return; if (S.open) { setBadge(); return; } co
 
 function render(){
   if (!S.user) return login();
-  if (!S.me) return app.innerHTML = `<div class="center"><div class="box mut">Loading…</div></div>`;
+  if (!S.me) return app.innerHTML = `<div class="center"><div class="box"><div class="logo">${esc(MARK)}</div><h1>${esc(BRAND)}</h1></div></div>`;
   if (S.open) return;
   const T = { chats: vChats, people: vPeople, updates: vUpdates, me: vMe }[S.tab]();
   app.innerHTML = `<header class="top"><div class="ic" style="background:var(--navy);color:var(--gold2);font-weight:800;font-size:13px">${esc(MARK)}</div><b>${BRAND}<small>${esc(S.me.name)}</small></b>${S.deferred && !standalone() ? `<button class="btn sm gold" data-a="install">⬇ Install</button>` : ""}</header><main id="main">${T}</main>${navHtml()}${S.tab === "chats" ? `<button class="fab" data-a="plus">+</button>` : ""}`;
@@ -557,6 +594,7 @@ async function post(p){
   const meta = { lastMsg: ((msg.tp ? tpName(msg.tp) + ": " : "") + lastTxt(p)).slice(0, 60), lastAt: now, lastBy: S.me.name, lastUid: S.user.uid };
   if (cid === "announce") await setDoc(doc(db, "chats", "announce"), { type: "channel", title: "24PCM Updates", ...meta }, { merge: true });
   else await updateDoc(doc(db, "chats", cid), meta);
+  if (cid !== "announce" && c.type === "dm") { const o = other(c), ps = S.people[o]; if (o && !(ps && Date.now() - (ps.lastSeen || 0) < 90000)) pushSend(o, { t: "msg", n: S.me.name, b: lastTxt(p).slice(0, 80), c: cid }); }
   S.justSent = true;
 }
 async function sendMsg(){ const tx = $("#tx"); if (!tx) return; const text = tx.value.trim(); if (!text) return; tx.value = ""; tx.style.height = "auto"; try { await post({ text: text.slice(0, 2000) }); } catch (e) { console.error(e); tx.value = text; toast("Could not send. Check your internet."); } }
@@ -629,10 +667,10 @@ async function saveStatus(item){
 function newStatus(){
   const cols = ["#10306b", "#7a1f3d", "#1f6b4a", "#6b4a10", "#3b1f6b"]; let bg = cols[0], img = "", vid = "", vfile = null, vdur = 0;
   const m = modal(`<h2>New status</h2><div class="spv" id="sv" style="background:${bg}"><textarea id="st" maxlength="300" placeholder="Type a status"></textarea></div><div class="dots">${cols.map(c => `<i data-c="${c}" style="background:${c}"></i>`).join("")}</div>
-  <label class="btn full" style="margin:0 0 10px;color:var(--ink)">📷 Add a picture<input type="file" accept="image/*" id="sf" hidden></label><label class="btn full" style="margin:0 0 10px;color:var(--ink)">🎞 Add a short video<input type="file" accept="video/*" id="sfv" hidden></label><label class="pick" style="margin-bottom:10px"><input type="checkbox" id="sdl" checked> Let others save my status</label><div class="err" id="se"></div><button class="btn gold full" id="ss">Post status</button><p class="mut small" style="text-align:center">Visible for 24 hours to people you have chatted with.</p>`);
+  <label class="btn full" style="margin:0 0 10px;color:var(--ink)">📷 Add a picture<input type="file" accept="image/*" id="sf" hidden></label><label class="btn full" style="margin:0 0 10px;color:var(--ink)">🎞 Add a short video (up to ${LIM().vsec} seconds)<input type="file" accept="video/*" id="sfv" hidden></label><label class="pick" style="margin-bottom:10px"><input type="checkbox" id="sdl" checked> Let others save my status</label><div class="err" id="se"></div><button class="btn gold full" id="ss">Post status</button><p class="mut small" style="text-align:center">Visible for 24 hours to people you have chatted with.</p>`);
   m.querySelectorAll("[data-c]").forEach(d => d.onclick = () => { bg = d.dataset.c; m.querySelector("#sv").style.background = bg; });
   m.querySelector("#sf").onchange = async e => { const f = e.target.files[0]; if (!f) return; if (!LIM().stpic) { m.querySelector("#se").textContent = "Picture status is a Premium feature."; return; } try { img = await prepImage(f, 1080, 150000); if (!img) { img = ""; m.querySelector("#se").textContent = "Picture is too big."; return; } m.querySelector("#sv").innerHTML = `<img src="${img}"><textarea id="st" maxlength="300" placeholder="Add a caption" style="min-height:60px;font-size:16px"></textarea>`; } catch { m.querySelector("#se").textContent = "Could not read the picture."; } };
-  m.querySelector("#sfv").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const se = m.querySelector("#se"); se.textContent = "Checking the video…"; const c = await checkMedia(f, "v"); if (!c.ok) { se.textContent = c.premium ? "Video status is a Premium feature." : c.msg; return; } vfile = f; vdur = Math.round(c.dur || LIM().vsec); img = ""; vid = ""; se.textContent = ""; const tx0 = m.querySelector("#st").value, u = URL.createObjectURL(f); m.querySelector("#sv").innerHTML = `<video src="${u}" autoplay muted loop playsinline></video><textarea id="st" maxlength="300" placeholder="Add a caption">${esc(tx0)}</textarea>`; };
+  m.querySelector("#sfv").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const se = m.querySelector("#se"); se.textContent = "Checking the video…"; const c = await checkMedia(f, "v"); if (!c.ok) { se.textContent = c.premium ? "Video status is a Premium feature." : c.msg; return; } try { vfile = new File([await f.arrayBuffer()], f.name || "status.mp4", { type: f.type || "video/mp4" }); } catch (er) { se.textContent = "Could not read the video. Please pick it again."; return; } vdur = Math.round(c.dur || LIM().vsec); img = ""; vid = ""; se.textContent = ""; const tx0 = m.querySelector("#st").value, u = URL.createObjectURL(f); m.querySelector("#sv").innerHTML = `<video src="${u}" autoplay muted loop playsinline></video><textarea id="st" maxlength="300" placeholder="Add a caption">${esc(tx0)}</textarea>`; };
   m.querySelector("#ss").onclick = async () => { const text = m.querySelector("#st").value.trim(); if (!text && !img && !vid && !vfile) return m.querySelector("#se").textContent = "Type something or add a picture."; { const L = LIM(); if (img && !L.stpic) return m.querySelector("#se").textContent = "Picture status is a Premium feature."; if (activeItems(S.myStatus).length >= L.stday) return m.querySelector("#se").textContent = "You reached the status limit for today (" + L.stday + "). Premium allows more."; } const it = { id: uid(), at: Date.now(), bg, dl: m.querySelector("#sdl").checked }; if (text) it.text = text; if (img) it.img = img; if (vid) it.vid = vid; if (vfile) { try { m.querySelector("#ss").disabled = true; const j = await cldUpload(vfile, "Posting video…"); it.vu = j.secure_url; it.vd = vdur; } catch (e) { m.querySelector("#ss").disabled = false; m.querySelector("#se").textContent = upErr(e); return; } } if (JSON.stringify([...activeItems(S.myStatus), it]).length > 900000) return m.querySelector("#se").textContent = "Too many big updates. Delete an old one first."; try { m.querySelector("#ss").disabled = true; await saveStatus(it); m.remove(); toast("Status posted"); render(); } catch (e) { console.error(e); m.querySelector("#se").textContent = "Could not post. Try again."; m.querySelector("#ss").disabled = false; } };
 }
 async function viewStatus(ownerId){
@@ -729,6 +767,7 @@ function finishCall(label){
   if (c.role === "caller") { const n = c.t0 ? Math.round((Date.now() - c.t0) / 1000) : 0; logCall(c, n ? (c.video ? "📹 Video call · " : "📞 Voice call · ") + fmtDur(n) : (c.video ? "📹 " : "📞 ") + (label || "Missed call")); }
 }
 function incoming(d){
+  closeCallNotif();
   if (S.call) { updateDoc(doc(db, "chatCalls", S.user.uid), { state: "busy", by: S.user.uid }).catch(() => {}); return; }
   S.call = { id: d.id, role: "callee", video: !!d.video, peer: d.from, peerName: d.fromName, state: "incoming", offer: d.offer, muted: false, camoff: false }; S.call.icep = iceServers();
   updateDoc(doc(db, "chatCalls", S.user.uid), { state: "delivered", by: S.user.uid }).catch(() => {});
@@ -756,6 +795,7 @@ async function startCall(video){
   try {
     await pc.setLocalDescription(await pc.createOffer()); await waitIce(pc, hasRelay(ice) ? 6000 : 3000, hasRelay(ice));
     await setDoc(doc(db, "chatCalls", peer), { id, from: S.user.uid, fromName: S.me.name, video: !!video, state: "ringing", at: Date.now(), offer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+    pushSend(peer, { t: "call", n: S.me.name, v: !!video, id, u: S.user.uid });
   } catch (e) { console.error(e); toast(e && e.code === "permission-denied" ? (pr.name || "They") + " is on another call." : "Could not start the call"); return finishCall(); }
   if (!S.call || S.call.id !== id) return; bump("calls"); ringStart(true);
   { const pp = S.people[peer] || {}, seenOld = pp.lastSeen && Date.now() - pp.lastSeen > 3 * 60000 && !pp.hideSeen; if (seenOld) setCst("Calling… " + (pp.name || "They") + " looks offline"); S.call.noAck = setTimeout(() => { const c = S.call; if (c && c.id === id && c.state === "calling" && !c.ringing) setCst("Not reachable. They may be offline or have no internet."); }, 7000); }
@@ -887,7 +927,7 @@ async function checkMedia(f, kind){
   if (kind === "v" && !L.vid) return { ok: false, premium: true };
   if (kind === "a" && !L.music) return { ok: false, premium: true };
   const mb = kind === "v" ? L.vmb : L.amb; if (f.size > mb * 1048576) return { ok: false, msg: "This file is bigger than " + mb + " MB." };
-  const dur = await mediaMeta(f); if (kind === "v" && dur && dur > L.vsec + 0.5) return { ok: false, msg: "This video is longer than " + L.vsec + " seconds." };
+  const dur = await mediaMeta(f); if (kind === "v" && dur && dur > L.vsec + 0.5) return { ok: false, msg: "This video is longer than " + L.vsec + " seconds. Please pick a shorter one. 10 to " + L.vsec + " seconds works best." };
   return { ok: true, dur };
 }
 async function sendMedia(f, kind){
@@ -1067,7 +1107,7 @@ const actions = {
   cardpick(){ cardPick(); },
   invwa(){ waShare(S.me.name + " invited you to " + BRAND + ". Join here: " + inviteLink()); },
   invcopy(){ copyText(inviteLink()); },
-  async alerts(){ try { await Notification.requestPermission(); } catch {} render(); },
+  async alerts(){ try { await Notification.requestPermission(); } catch {} pushSync(); render(); },
   zoom(d, a){ const m = modal(`<img class="big" src="${a.src}"><button class="btn full" style="margin-top:10px" data-s="x">Close</button>`); m.querySelector("[data-s=x]").onclick = () => m.remove(); },
   async savename(){ const n = ($("#mn").value || "").trim().slice(0, 40); if (!n) return toast("Type a name"); try { await updateDoc(doc(db, "chatUsers", S.user.uid), { name: n }); S.me.name = n; S.people[S.user.uid] = S.me; toast("Name saved"); render(); } catch { toast("Could not save"); } },
   async install(){ if (S.deferred) { const d = S.deferred; d.prompt(); try { await d.userChoice; } catch {} S.deferred = null; render(); } else if (standalone()) toast("Already installed"); else { const why = await whyNoInstall(); const m = modal(`<h2>Install is not ready</h2><p>${esc(why)}</p><button class="btn gold full" data-s="x">OK</button>`); m.querySelector("[data-s=x]").onclick = () => m.remove(); } }
@@ -1082,12 +1122,14 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { S.h
 document.addEventListener("click", e => { const m = e.target.closest(".m"); if (!m || !S.open || e.target.closest("a,audio,img,[data-a]")) return; msgMenu(m.dataset.id); });
 setInterval(() => { if (S.open && S.msgs.some(m => m.exp)) { purgeExpired(); paintMsgs(); } }, 30000);
 
+function offBar(){ let b = document.getElementById("offbar"); const off = !navigator.onLine; if (!off) { if (b) b.remove(); return; } if (!b) { b = document.createElement("div"); b.id = "offbar"; b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99998;background:#7a1f3d;color:#fff;text-align:center;font-size:13px;padding:5px 10px;padding-top:calc(5px + env(safe-area-inset-top))"; document.body.appendChild(b); } b.textContent = "You are offline. You can read your chats. New messages send when you are back online."; }
+addEventListener("online", offBar); addEventListener("offline", offBar); offBar();
 applyLook();
 onAuthStateChanged(auth, async u => {
   S.user = u; S.me = null; S.open = null; S.admin = false;
   if (!u) { S.unsubs.forEach(f => f()); return login(); }
   render();
-  try { await enter(u); } catch (e) { console.error(e); app.innerHTML = `<div class="center"><div class="box"><div class="logo">⚠️</div><h1>Could not load</h1><p class="mut">No connection. Please check your internet and try again.</p><button class="btn gold full" onclick="location.reload()">Try again</button></div></div>`; }
+  try { await enter(u); } catch (e) { console.error(e); app.innerHTML = `<div class="center"><div class="box"><div class="logo">⚠️</div><h1>Could not load</h1><p class="mut">We could not open your chats. If this is your first time on this phone, connect to the internet once. After that the app opens without data.</p><button class="btn gold full" onclick="location.reload()">Try again</button></div></div>`; }
 });
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw-chat.js").catch(() => {}));
 </script>
