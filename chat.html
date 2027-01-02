@@ -41,6 +41,10 @@ input,textarea,select{width:100%;background:var(--inbg);border:1.5px solid var(-
 input:focus,textarea:focus{border-color:var(--gold)}
 label{font-size:13px;color:var(--mut);display:block;margin-top:4px;text-align:left}
 .err{color:var(--bad);min-height:20px;font-size:13.5px;margin:6px 0}
+.dsec{margin:9px 14px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}.dsec summary{list-style:none;display:flex;gap:14px;align-items:center;padding:13px 14px;cursor:pointer}.dsec summary::-webkit-details-marker{display:none}.dsec summary .ic{font-size:22px;width:28px;text-align:center;flex:none}.dsec summary b{display:block}.dsec summary .ar{margin-left:auto;color:var(--mut);transition:transform .15s}.dsec[open] summary .ar{transform:rotate(90deg)}.dsec[open] summary{border-bottom:1px solid var(--line)}.dsec .dsecb{padding:2px 0 8px}.dsec .dsecb .item{margin:6px 8px;border:0;padding:8px 6px;background:none}
+.pact{display:flex;gap:10px;justify-content:center;margin:14px 0 6px}.pact button{flex:1;max-width:96px;border:1px solid var(--line);background:var(--card2);color:inherit;border-radius:14px;padding:10px 4px;font-size:12.5px;cursor:pointer}.pact button span{display:block;font-size:22px;margin-bottom:3px}
+.prow{display:flex;gap:14px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);text-align:left}.prow .ic{font-size:20px;width:26px;text-align:center}.prow b{display:block;font-weight:600}
+.fn{background:var(--gold2);color:#111;border-radius:99px;padding:0 6px;font-size:11px;font-weight:700;margin-left:3px}
 .tpbar{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;border-bottom:1px solid var(--line);scrollbar-width:none;flex:none}.tpbar::-webkit-scrollbar{display:none}.tpbar[hidden]{display:none}.tpbar button{flex:none;position:relative;padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:13px;cursor:pointer;color:inherit}.tpbar button.on{border-color:var(--gold2);color:var(--gold2)}.tpbar .dot{position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--gold2)}
 .seg{display:flex;gap:8px;margin:12px 0}.seg button{flex:1}
 header.top{background:var(--hbg);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px;flex:none}
@@ -275,7 +279,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 try { const _a = JSON.parse(localStorage.getItem("ap") || "{}"); document.documentElement.dataset.theme = _a.theme === "light" ? "light" : "dark"; } catch {}
 const S = { status: {}, myStatus: null, notified: {}, gotChats: false, rec: null, user: null, me: null, admin: false, chats: [], ann: null, tab: "chats", open: null, msgs: [], people: {}, peopleAll: false, q: "", mode: "google", signup: false, msg: "", unsubs: [], openUnsub: null, deferred: null, beatT: null };
-const DEF = { voice: 60, tr: 4000, groups: 99, gsize: 256, chans: 99, stday: 10, topics: 10, stpic: true, ttl: true, hide: true, pin: true, call: true, video: true, callmin: 60, vid: true, vidsec: 8, vsec: 30, vmb: 25, amb: 15, music: true };
+const DEF = { voice: 60, tr: 4000, groups: 99, gsize: 256, chans: 99, stday: 10, topics: 10, stpic: true, ttl: true, hide: true, pin: true, call: true, video: true, callmin: 60, vid: true, vidsec: 8, vsec: 30, vmb: 25, amb: 15, music: true, folders: 10, fpin: true };
 const isPrem = () => !!(S.prem && S.prem.until > Date.now());
 const LIM = () => Object.assign({}, DEF, ((isPrem() ? (S.cfg || {}).prem : (S.cfg || {}).free) || {}));
 const premMsg = () => toast("This is a Premium feature. Message 24PCM on WhatsApp to get Premium.");
@@ -293,7 +297,7 @@ const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a class="u" href=
 const activeItems = s => ((s && s.items) || []).filter(i => Date.now() - i.at < DAY);
 const seenKey = id => "st_" + S.user.uid + "_" + id;
 const lastTxt = p => p.text ? p.text : p.aud ? "🎤 Voice message" : p.mu ? (p.mk === "a" ? "🎵 Music" : "🎞 Video") : p.vid ? "🎞 Video" : p.card ? "🔗 " + p.card.t : "📷 Photo";
-const unreadCount = () => S.chats.filter(c => c.lastMsg && isUnread(c) && !hidden(c.id)).length;
+const unreadCount = () => S.chats.filter(c => c.lastMsg && isUnread(c) && !hidden(c.id) && !lockedChat(c.id)).length;
 const unseenStatus = () => Object.entries(S.status).filter(([id, s]) => id !== S.user.uid && activeItems(s).some(i => i.at > lsGet(seenKey(id), 0))).length;
 function setBadge(){ const n = unreadCount() + (isUnread(S.ann) ? 1 : 0); document.title = (n ? "(" + n + ") " : "") + BRAND; try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch {} }
 /* ---------- push alerts: calls and messages when the app is closed ---------- */
@@ -377,8 +381,9 @@ async function enter(u){
   if (S.me.unlisted === undefined) { S.me.unlisted = false; updateDoc(ref, { unlisted: false }).catch(() => {}); }
   // The rules only let the owner read this document, so a successful read means admin.
   const nameRef = S.me.username ? doc(db, "chatNames", S.me.username.toLowerCase()) : null;
-  const [adm, st, cf, pr, bn, nm] = await Promise.all([gdoc(doc(db, "chatAdmin", "check")).then(() => true, () => false), gdocQ(doc(db, "chatStatus", u.uid)), gdocQ(doc(db, "chatConfig", "main")), gdocQ(doc(db, "chatPremium", u.uid)), gdocQ(doc(db, "chatBans", u.uid)), nameRef ? gdocQ(nameRef) : Promise.resolve(null), loadPacks()]);
+  const [adm, st, cf, pr, bn, nm, fo] = await Promise.all([gdoc(doc(db, "chatAdmin", "check")).then(() => true, () => false), gdocQ(doc(db, "chatStatus", u.uid)), gdocQ(doc(db, "chatConfig", "main")), gdocQ(doc(db, "chatPremium", u.uid)), gdocQ(doc(db, "chatBans", u.uid)), nameRef ? gdocQ(nameRef) : Promise.resolve(null), gdocQ(doc(db, "chatFolders", u.uid)), loadPacks()]);
   S.admin = adm;
+  S.fold = fo && fo.exists() ? { list: Array.isArray(fo.data().list) ? fo.data().list : [] } : (lsGet("fold_" + u.uid, null) || { list: [] }); S.unl = new Set(); S.ftab = "all";
   if (nameRef && nm && !nm.exists() && !(nm.metadata && nm.metadata.fromCache) && navigator.onLine) setDoc(nameRef, { uid: u.uid }).catch(() => {});
   if (S.admin && navigator.onLine) setDoc(doc(db, "chatMeta", "admin"), { uid: u.uid, name: S.me.name }).catch(() => {});
   S.myStatus = st && st.exists() ? st.data() : null;
@@ -406,7 +411,7 @@ function listen(){
     if (ch) render();
   }, () => {}));
   S.unsubs.push(onSnapshot(query(collection(db, "chats"), where("members", "array-contains", S.user.uid)), snap => { const first = !S.gotChats; S.gotChats = true; S.chats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    S.chats.forEach(c => { if (!c.lastAt) return; const prev = S.notified[c.id] || 0; S.notified[c.id] = Math.max(prev, c.lastAt); if (!first && c.lastUid !== S.user.uid && c.lastAt > prev && (document.hidden || !(S.open && S.open.id === c.id))) (mutedIn(c.id) ? 0 : hidden(c.id) ? notify(BRAND, "New message", c.id) : notify(cname(c), (c.type === "group" && c.lastBy ? c.lastBy + ": " : "") + c.lastMsg, c.id)); });
+    S.chats.forEach(c => { if (!c.lastAt) return; const prev = S.notified[c.id] || 0; S.notified[c.id] = Math.max(prev, c.lastAt); if (!first && c.lastUid !== S.user.uid && c.lastAt > prev && (document.hidden || !(S.open && S.open.id === c.id))) (mutedIn(c.id) ? 0 : hidden(c.id) || lockedChat(c.id) ? notify(BRAND, "New message", c.id) : notify(cname(c), (c.type === "group" && c.lastBy ? c.lastBy + ": " : "") + c.lastMsg, c.id)); });
     if (S.open) { const oc = S.chats.find(x => x.id === S.open.id); if (oc) { Object.assign(S.open, oc); paintMsgs(); } }
     loadMissing(); paintLists(); setBadge(); refreshViewers(); }, e => console.error(e)));
   S.unsubs.push(onSnapshot(doc(db, "chatCalls", S.user.uid), sn => { const d = sn.exists() ? sn.data() : null; if (!d) return; const c = S.call; if (d.state === "ringing" && Date.now() - d.at < 60000 && !(c && c.id === d.id)) incoming(d); else if (c && c.id === d.id && c.role === "callee" && d.state === "ended") finishCall(null, true); }, e => console.error(e)));
@@ -445,13 +450,90 @@ function login(){
   ${langRow()}
   </div></div>`;
 }
+/* ---------- chat folders (each folder can have its own PIN) ---------- */
+const fList = () => (S.fold && S.fold.list) || [];
+const fOf = id => fList().filter(f => (f.c || []).includes(id));
+const fLocked = f => !!f.h && !(S.unl && S.unl.has(f.id));
+const inAnyFolder = id => fOf(id).length > 0;
+const lockedChat = id => fOf(id).some(fLocked);
+async function fsha(fid, x){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(S.user.uid + ":f:" + fid + ":" + x)); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
+function saveFold(){ try { lsSet("fold_" + S.user.uid, S.fold); } catch {} setDoc(doc(db, "chatFolders", S.user.uid), { list: fList(), at: Date.now() }).catch(e => console.error(e)); }
+function fBar(){
+  const L = fList(); if (!L.length && !LIM().folders) return "";
+  const un = f => S.chats.filter(c => (f.c || []).includes(c.id) && c.lastMsg && isUnread(c)).length;
+  const allN = S.chats.filter(c => c.lastMsg && isUnread(c) && !inAnyFolder(c.id) && !hidden(c.id)).length;
+  return `<div class="tpbar" data-notr="1"><button class="${S.ftab === "all" ? "on" : ""}" data-a="fsel" data-id="all">Chats${allN ? `<span class="fn">${allN}</span>` : ""}</button>${L.map(f => { const n = un(f); return `<button class="${S.ftab === f.id ? "on" : ""}" data-a="fsel" data-id="${esc(f.id)}">${f.h ? (fLocked(f) ? "🔒 " : "🔓 ") : ""}${esc(f.n)}${fLocked(f) ? (n ? `<span class="dot"></span>` : "") : (n ? `<span class="fn">${n}</span>` : "")}</button>`; }).join("")}${LIM().folders ? `<button data-a="fnew">＋ Folder</button>` : ""}</div>`;
+}
+function pinPad(title, verify, onOk, forgot){
+  if (document.getElementById("flock")) return;
+  let buf = "", tries = 0, wait = 0; const el = document.createElement("div"); el.id = "flock"; el.className = "lock";
+  const draw = msg => { el.innerHTML = `<div class="lbox"><div class="logo">🔒</div><h2>${esc(title)}</h2><div class="pd">${[0, 1, 2, 3].map(i => `<i class="${i < buf.length ? "f" : ""}"></i>`).join("")}</div><div class="err">${msg || ""}</div><div class="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? `<span></span>` : `<button data-k="${k}">${k}</button>`).join("")}</div>${forgot ? `<button class="btn sm" data-k="fg" style="margin-bottom:6px">Forgot PIN?</button>` : ""}<button class="btn sm" data-k="x">Cancel</button></div>`; };
+  draw(); document.body.appendChild(el);
+  el.onclick = async e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
+    if (k === "x") return el.remove(); if (k === "fg") { el.remove(); return forgot(); }
+    if (Date.now() < wait) return draw("Wait a few seconds…");
+    if (k === "⌫") buf = buf.slice(0, -1); else if (buf.length < 4) buf += k; draw();
+    if (buf.length === 4) { if (await verify(buf)) { el.remove(); onOk(); } else { buf = ""; tries++; if (tries >= 5) { wait = Date.now() + 30000; tries = 0; draw("Too many tries. Wait 30 seconds."); } else draw("Wrong PIN"); } } };
+}
+function unlockFolder(f, then){
+  pinPad(f.n, async p => (await fsha(f.id, p)) === f.h, () => { S.unl.add(f.id); if (then) then(); render(); }, () => {
+    const reset = () => { f.h = ""; saveFold(); toast("Folder PIN removed. You can set a new one in Folder options."); render(); };
+    if (hasPin()) { toast("Enter your app PIN to remove this folder PIN"); showLock(reset, true); } else if (confirm("Remove the PIN of this folder?")) reset();
+  });
+}
+function lockedPanel(f){ return `<div style="text-align:center;padding:48px 24px"><div style="font-size:46px">🔒</div><h3 style="margin:10px 0 4px" data-notr="1">${esc(f.n)}</h3><p class="mut small">This folder is locked. Enter its PIN to see the chats inside.</p><button class="btn gold" data-a="funlock" data-id="${esc(f.id)}">Unlock</button></div>`; }
+function newFolder(cid){
+  const L = LIM(); if (!L.folders) return premMsg(); if (fList().length >= L.folders) return toast("You reached your folder limit (" + L.folders + "). Premium allows more.");
+  const m = modal(`<h2>New folder</h2><label>Folder name</label><input id="fn" maxlength="20" placeholder="Family, Business, Church…" data-notr="1">${L.fpin ? `<label>PIN for this folder (optional)</label><input id="fp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 numbers, or leave empty"><p class="mut small" style="margin:4px 0 0">With a PIN, people who hold your phone cannot see the chats in this folder.</p>` : ""}<div class="err" id="fe"></div><button class="btn gold full" id="fs">Create folder</button>`);
+  m.querySelector("#fs").onclick = async () => {
+    const n = m.querySelector("#fn").value.trim(), pn = L.fpin ? m.querySelector("#fp").value.trim() : "", e = m.querySelector("#fe");
+    if (!n) return e.textContent = "Type a name."; if (pn && !/^\d{4}$/.test(pn)) return e.textContent = "The PIN must be exactly 4 numbers.";
+    const f = { id: uid(), n, h: "", c: cid ? [cid] : [] }; if (pn) f.h = await fsha(f.id, pn);
+    S.fold.list = [...fList(), f]; S.unl.add(f.id); saveFold(); m.remove(); if (!cid) S.ftab = f.id; toast(cid ? "Added to " + n : "Folder created"); render();
+  };
+}
+function foldPicker(cid){
+  if (!LIM().folders) return premMsg(); const c = S.chats.find(x => x.id === cid); if (!c) return;
+  const draw = () => { const L = fList(); return `<h2 data-notr="1">Folders</h2><p class="mut small" style="margin:0 0 8px">Chats in a folder leave your main list and show only in that folder.</p>${L.map(f => `<label class="pick" data-notr="1"><input type="checkbox" data-f="${esc(f.id)}" ${(f.c || []).includes(cid) ? "checked" : ""}> ${f.h ? (fLocked(f) ? "🔒 " : "🔓 ") : ""}${esc(f.n)}</label>`).join("") || `<p class="mut small">No folders yet.</p>`}<button class="btn full" style="margin-top:10px" data-s="new">＋ New folder</button>`; };
+  const m = modal(draw());
+  const wire = () => { m.querySelector(".sheet").innerHTML = draw(); m.querySelectorAll("[data-f]").forEach(i => i.onchange = () => {
+      const f = fList().find(x => x.id === i.dataset.f), had = (f.c || []).includes(cid);
+      if (had && fLocked(f)) { i.checked = true; return toast("Unlock this folder first to take a chat out."); }
+      f.c = had ? f.c.filter(x => x !== cid) : [...(f.c || []), cid]; saveFold(); toast(had ? "Taken out of " + f.n : "Added to " + f.n); if (!S.open) render(); });
+    const nb = m.querySelector("[data-s=new]"); if (nb) nb.onclick = () => { m.remove(); newFolder(cid); }; };
+  wire();
+}
+function folderOpts(fid){
+  const f = fList().find(x => x.id === fid); if (!f) return;
+  const m = modal(`<h2 data-notr="1">${esc(f.n)}</h2><button class="mi" data-s="rn">✏️ Rename</button><button class="mi" data-s="pin">🔑 ${f.h ? "Change PIN" : "Set a PIN"}</button>${f.h ? `<button class="mi" data-s="rm">🔓 Remove PIN</button>` : ""}<button class="mi" data-s="ch">💬 Chats in this folder (${(f.c || []).length})</button><button class="mi" data-s="del" style="color:var(--bad)">🗑 Delete folder</button>`);
+  const on = (k, fn) => { const b = m.querySelector("[data-s=" + k + "]"); if (b) b.onclick = () => { m.remove(); fn(); }; };
+  on("rn", () => { const n = (prompt("Folder name", f.n) || "").trim().slice(0, 20); if (n) { f.n = n; saveFold(); render(); } });
+  on("pin", () => { if (!LIM().fpin) return premMsg(); const t = modal(`<h2>${f.h ? "Change PIN" : "Set a PIN"}</h2><label>New 4-digit PIN</label><input id="p1" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><label>Repeat the PIN</label><input id="p2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><div class="err" id="pe"></div><button class="btn gold full" id="ps">Save PIN</button>`);
+    t.querySelector("#ps").onclick = async () => { const a = t.querySelector("#p1").value, b = t.querySelector("#p2").value, e = t.querySelector("#pe"); if (!/^\d{4}$/.test(a)) return e.textContent = "Use exactly 4 numbers."; if (a !== b) return e.textContent = "The two PINs are different."; f.h = await fsha(f.id, a); S.unl.add(f.id); saveFold(); t.remove(); toast("Folder PIN saved"); render(); }; });
+  on("rm", () => { if (!confirm("Remove the PIN from " + f.n + "?")) return; f.h = ""; saveFold(); render(); });
+  on("ch", () => { const rows = (f.c || []).map(id => S.chats.find(c => c.id === id)).filter(Boolean); const t = modal(`<h2 data-notr="1">${esc(f.n)}</h2>${rows.map(c => `<div class="lrow"><div class="sp"><b data-notr="1">${esc(cname(c))}</b></div><button class="btn sm" data-out="${esc(c.id)}">Take out</button></div>`).join("") || `<p class="mut small">No chats in this folder.</p>`}`);
+    t.querySelectorAll("[data-out]").forEach(b => b.onclick = () => { f.c = (f.c || []).filter(x => x !== b.dataset.out); saveFold(); t.remove(); toast("Back in your main list"); render(); }); });
+  on("del", () => { if (!confirm("Delete the folder " + f.n + "? The chats go back to your main list.")) return; S.fold.list = fList().filter(x => x.id !== f.id); S.ftab = "all"; saveFold(); render(); });
+}
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.sec) { if (d.open) S.sec = d.dataset.sec; else if (S.sec === d.dataset.sec) S.sec = ""; } }, true);
+let lpT, lpXY;
+document.addEventListener("pointerdown", e => { const r = e.target.closest && e.target.closest('.li[data-a="open"][data-id]'); if (!r || r.dataset.id === "announce") return; clearTimeout(lpT); lpXY = [e.clientX, e.clientY]; lpT = setTimeout(() => { S.lp = Date.now(); foldPicker(r.dataset.id); }, 600); });
+document.addEventListener("pointermove", e => { if (lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 12) clearTimeout(lpT); });
+["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, () => clearTimeout(lpT)));
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest('.li[data-a="open"]')) e.preventDefault(); });
 function chatRow(c){
   const g = c.type === "group" || c.type === "pchannel", o = g ? null : S.people[other(c)], nm = cname(c);
   return `<div class="li" data-a="open" data-id="${esc(c.id)}">${g ? `<div class="av">${c.type === "pchannel" ? "📢" : "👥"}</div>` : avatar(o, nm, undefined, true)}<div class="sp"><b>${pinList().includes(c.id) ? "📌 " : ""}${esc(nm)}${c.support ? `<span class="tag">Support</span>` : ""}</b><div class="last">${c.lastBy && g ? esc(c.lastBy) + ": " : ""}${esc(c.lastMsg || "")}</div></div><div class="tm">${ftime(c.lastAt)}${isUnread(c) ? `<br><span class="badge"></span>` : ""}</div></div>`;
 }
 function vChats(){
-  const pins = pinList(), l = S.chats.filter(c => (c.lastMsg || c.type === "group") && !hidden(c.id)).sort((a, b) => (pins.includes(b.id) ? 1 : 0) - (pins.includes(a.id) ? 1 : 0) || (b.lastAt || 0) - (a.lastAt || 0)).filter(c => !S.q || cname(c).toLowerCase().includes(S.q.toLowerCase()));
-  return `<div class="srch"><input id="q" placeholder="Search chats…" value="${esc(S.q)}"></div>
+  const fd = fList().find(x => x.id === S.ftab); if (!fd) S.ftab = "all";
+  if (fd) {
+    const pins0 = pinList(), l0 = S.chats.filter(c => (fd.c || []).includes(c.id) && (c.lastMsg || c.type === "group") && !hidden(c.id)).sort((a, b) => (pins0.includes(b.id) ? 1 : 0) - (pins0.includes(a.id) ? 1 : 0) || (b.lastAt || 0) - (a.lastAt || 0)).filter(c => !S.q || cname(c).toLowerCase().includes(S.q.toLowerCase()));
+    if (fLocked(fd)) return fBar() + lockedPanel(fd);
+    return fBar() + `<div class="srch"><input id="q" placeholder="Search in ${esc(fd.n)}…" value="${esc(S.q)}"></div><div class="row" style="gap:8px;padding:0 12px 6px"><button class="btn sm sp" data-a="fopts" data-id="${esc(fd.id)}">⚙ Folder options</button>${fd.h ? `<button class="btn sm sp" data-a="flock" data-id="${esc(fd.id)}">🔒 Lock now</button>` : ""}</div>${l0.map(chatRow).join("") || `<p class="mut" style="padding:20px 18px">No chats here yet. Open a chat, tap the menu, then Folders. You can also press and hold a chat in your list.</p>`}`;
+  }
+  const pins = pinList(), l = S.chats.filter(c => (c.lastMsg || c.type === "group") && !hidden(c.id) && !inAnyFolder(c.id)).sort((a, b) => (pins.includes(b.id) ? 1 : 0) - (pins.includes(a.id) ? 1 : 0) || (b.lastAt || 0) - (a.lastAt || 0)).filter(c => !S.q || cname(c).toLowerCase().includes(S.q.toLowerCase()));
+  return fBar() + `<div class="srch"><input id="q" placeholder="Search chats…" value="${esc(S.q)}"></div>
   <a class="wa" href="https://wa.me/${WA}" target="_blank" rel="noopener"><span style="font-size:26px">💬</span><div class="sp"><b>Chat with 24PCM on WhatsApp</b><div class="small mut">Prefer WhatsApp? Message us there.</div></div><span class="mut">›</span></a>
   ${isAdmin() ? "" : `<div class="li" data-a="support"><div class="av" style="background:var(--navy)">🛟</div><div class="sp"><b>Chat with 24PCM support</b><div class="last">Ask a question inside the app</div></div></div>`}
   <div class="li" data-a="open" data-id="announce"><div class="av" style="background:var(--navy)">📢</div><div class="sp"><b>24PCM Updates</b><div class="last">${esc(S.ann ? S.ann.lastMsg : "News and announcements")}</div></div><div class="tm">${S.ann ? ftime(S.ann.lastAt) : ""}${isUnread(S.ann) ? `<br><span class="badge"></span>` : ""}</div></div>
@@ -461,7 +543,7 @@ function vPeople(){
   if (!S.peopleAll) loadPeople();
   const q = (S.q || "").trim().toLowerCase(), me = S.user.uid, disc = lsGet("disc_" + me, true);
   const row = u => `<div class="li" data-a="dm" data-id="${esc(u.id)}">${avatar(u, "", undefined, true)}<div class="sp"><b>${esc(u.name)}</b><div class="last">${u.username ? "@" + esc(u.username) + " · " : ""}${online(u) ? "online" : u.hideSeen ? esc(u.about || "") : "last seen " + ftime(u.lastSeen)}</div></div></div>`;
-  const contactIds = [...new Set(S.chats.filter(c => c.type === "dm").map(other))].filter(Boolean), contacts_ = contactIds.map(id => S.people[id]).filter(Boolean);
+  const contactIds = [...new Set(S.chats.filter(c => c.type === "dm" && !lockedChat(c.id)).map(other))].filter(Boolean), contacts_ = contactIds.map(id => S.people[id]).filter(Boolean);
   const match = u => !q || ((u.name || "") + " " + (u.username || "")).toLowerCase().includes(q.replace(/^@/, ""));
   const sorter = (a, b) => (online(b) ? 1 : 0) - (online(a) ? 1 : 0) || (a.name || "").localeCompare(b.name || "");
   const mine = contacts_.filter(match).sort(sorter);
@@ -499,16 +581,10 @@ function vUpdates(){
   <div class="sec">Official</div>
   <div class="li" data-a="open" data-id="announce"><div class="av" style="background:var(--navy)">📢</div><div class="sp"><b>24PCM Updates</b><div class="last">${esc(S.ann ? S.ann.lastMsg : "News, new apps and new episodes")}</div></div><div class="tm">${isUnread(S.ann) ? `<span class="badge"></span>` : ""}</div></div>`;
 }
+function sect(key, ic, title, sub, body){ return `<details class="dsec" data-sec="${key}" ${S.sec === key ? "open" : ""}><summary><span class="ic">${ic}</span><div class="sp"><b>${title}</b><div class="mut small">${sub}</div></div><span class="ar">›</span></summary><div class="secb">${body}</div></details>`; }
 function vMe(){
-  const m = S.me, link = inviteLink(), perm = "Notification" in window ? Notification.permission : "none", pin = hasPin();
-  return `<div class="item" style="text-align:center"><div style="display:grid;place-items:center">${avatar(m)}</div><label class="btn sm" style="display:inline-flex;margin:8px 0 0;color:var(--ink)">📷 Change photo<input type="file" accept="image/*" id="myph" hidden></label><h2 style="margin:10px 0 0">${esc(m.name)}</h2><div class="mut small">${m.username ? "@" + esc(m.username) : "Signed in with Google"}</div></div>
-  <div class="item"><button class="mi" data-a="priv" style="width:100%;text-align:left">📄 Privacy and rules</button></div>
-  <div class="item"><b>Your plan</b><p class="mut small" style="margin:6px 0 0">${isPrem() ? "Premium until " + new Date(S.prem.until).toLocaleDateString() : "Free plan"}</p></div>
-  <div class="item"><b>Your name</b><input id="mn" value="${esc(m.name)}" maxlength="40"><button class="btn gold full" data-a="savename">Save name</button></div>
-  <div class="item"><b>About</b><input id="ab" maxlength="100" placeholder="Hey there! I am using ${BRAND}." value="${esc(m.about || "")}"><button class="btn gold full" data-a="saveabout">Save about</button></div>
-  ${lookCard()}
-  <div class="item"><b>Language</b>${langRow()}<p class="mut small" style="margin:10px 0 4px">Country: <b data-notr="1">${esc(m.country || "not set")}</b></p><button class="btn sm" data-a="profile">Change country</button></div>
-  <div class="item"><b>Privacy and security</b>
+  const m = S.me, link = inviteLink(), perm = "Notification" in window ? Notification.permission : "none", pin = hasPin(), FL = fList();
+  const PRIVACY = `<div class="item"><b>Privacy and security</b>
     <p class="mut small" style="margin:4px 0 10px">${pin ? "App PIN is on. It locks the app on this phone." : "Set a 4-digit PIN to lock the app on this phone."}</p>
     <button class="btn gold full" data-a="setpin">${pin ? "Change PIN" : "Set app PIN"}</button>
     ${pin ? `<button class="btn full" style="margin-top:8px" data-a="rmpin">Remove PIN</button>` : ""}
@@ -517,13 +593,25 @@ function vMe(){
     <label class="pick"><input type="checkbox" data-a="tgl" data-k="listed" ${m.unlisted ? "" : "checked"}> Show me in "People in the app"</label>
     <p class="mut small" style="margin:0 0 6px 28px">If this is off, people can only find you by typing your exact username.</p>
     <label class="pick"><input type="checkbox" data-a="tgl" data-k="ticks" ${m.noRead ? "" : "checked"}> Send read ticks (✓✓)</label>
-    <label class="pick"><input type="checkbox" data-a="tgl" data-k="v2t" ${lsGet("v2t", false) ? "checked" : ""}> Add text to my voice notes (experimental)</label></div>
-  <div class="item"><b>Backup</b><p class="mut small" style="margin:4px 0 10px">Your chats are saved online. Sign in on a new phone and they come back. You can also keep a copy of your own.</p><button class="btn gold full" data-a="bktxt">Download readable copy (.txt)</button><button class="btn full" style="margin-top:8px" data-a="bkjson">Download full backup (.json)</button></div>
-  ${isAdmin() ? `<div class="item"><b>Admin</b><button class="btn full" style="margin-top:8px" data-a="reports">🚩 Reports</button></div>` : ""}
-  <div class="item"><b>Invite friends</b><p class="mut small" style="margin:4px 0 10px">Send your link. When they join, a chat with you opens by itself.</p><button class="btn gold full" data-a="invwa">Share on WhatsApp</button><button class="btn full" style="margin-top:8px" data-a="invcopy">Copy my link</button></div>
-  <div class="item"><b>Alerts</b>${perm === "granted" ? `<p class="mut small" style="margin:4px 0 0">Alerts are on ✓ You get one when a message arrives while the app is open or in the background.</p>` : perm === "denied" ? `<p class="mut small" style="margin:4px 0 0">Alerts are blocked. In Chrome tap the lock next to the address, then Notifications, then Allow.</p>` : perm === "none" ? `<p class="mut small" style="margin:4px 0 0">This phone does not support alerts.</p>` : `<p class="mut small" style="margin:4px 0 10px">Get an alert when a message arrives.</p><button class="btn gold full" data-a="alerts">Turn on alerts</button>`}</div>
-  ${standalone() ? `<div class="item"><b>Installed ✓</b><p class="mut small" style="margin:4px 0 0">You are using it as an app.</p></div>` : `<div class="item"><b>Install on your phone</b><p class="mut small" style="margin:4px 0 10px">Opens like a real app from your home screen.</p><button class="btn gold full" data-a="install">⬇ Install app</button></div>`}
-  <a class="wa" href="https://wa.me/${WA}" target="_blank" rel="noopener"><span style="font-size:26px">💬</span><div class="sp"><b>Chat with 24PCM on WhatsApp</b></div><span class="mut">›</span></a>
+    <label class="pick"><input type="checkbox" data-a="tgl" data-k="v2t" ${lsGet("v2t", false) ? "checked" : ""}> Add text to my voice notes (experimental)</label></div>`;
+  const BACKUP = `<div class="item"><b>Backup</b><p class="mut small" style="margin:4px 0 10px">Your chats are saved online. Sign in on a new phone and they come back. You can also keep a copy of your own.</p><button class="btn gold full" data-a="bktxt">Download readable copy (.txt)</button><button class="btn full" style="margin-top:8px" data-a="bkjson">Download full backup (.json)</button></div>`;
+  const INVITE = `<div class="item"><b>Invite friends</b><p class="mut small" style="margin:4px 0 10px">Send your link. When they join, a chat with you opens by itself.</p><button class="btn gold full" data-a="invwa">Share on WhatsApp</button><button class="btn full" style="margin-top:8px" data-a="invcopy">Copy my link</button></div>`;
+  const ALERTS = `<div class="item"><b>Alerts</b>${perm === "granted" ? `<p class="mut small" style="margin:4px 0 0">Alerts are on ✓ You get one when a message arrives while the app is open or in the background.</p>` : perm === "denied" ? `<p class="mut small" style="margin:4px 0 0">Alerts are blocked. In Chrome tap the lock next to the address, then Notifications, then Allow.</p>` : perm === "none" ? `<p class="mut small" style="margin:4px 0 0">This phone does not support alerts.</p>` : `<p class="mut small" style="margin:4px 0 10px">Get an alert when a message arrives.</p><button class="btn gold full" data-a="alerts">Turn on alerts</button>`}</div>`;
+  const INSTALL = `${standalone() ? `<div class="item"><b>Installed ✓</b><p class="mut small" style="margin:4px 0 0">You are using it as an app.</p></div>` : `<div class="item"><b>Install on your phone</b><p class="mut small" style="margin:4px 0 10px">Opens like a real app from your home screen.</p><button class="btn gold full" data-a="install">⬇ Install app</button></div>`}`;
+  const ADMIN = isAdmin() ? `<div class="item"><b>Admin</b><button class="btn full" style="margin-top:8px" data-a="reports">🚩 Reports</button></div>` : "";
+  const fbody = `${FL.map(f => `<div class="prow" data-notr="1"><span class="ic">${f.h ? "🔒" : "🗂"}</span><div class="sp"><b>${esc(f.n)}</b><div class="mut small">${(f.c || []).length} chat${(f.c || []).length === 1 ? "" : "s"}${f.h ? " · PIN" : ""}</div></div><button class="btn sm" data-a="fopts2" data-id="${esc(f.id)}">Options</button></div>`).join("") || `<p class="mut small" style="padding:8px 6px">No folders yet. Make one for family, business or anything you want to keep together. You can give each folder its own PIN.</p>`}<div style="padding:8px 6px 0"><button class="btn gold full" data-a="fnew">＋ New folder</button></div><p class="mut small" style="padding:8px 6px 0">To put a chat in a folder, press and hold it in your chat list, or open the chat and use its menu.</p>`;
+  return `<div class="item" style="text-align:center"><div style="display:grid;place-items:center">${avatar(m, m.name, "xl")}</div><label class="btn sm" style="display:inline-flex;margin:10px 0 0;color:var(--ink)">📷 Change photo<input type="file" accept="image/*" id="myph" hidden></label><h2 style="margin:10px 0 0" data-notr="1">${esc(m.name)}</h2><div class="mut small" data-notr="1">${m.username ? "@" + esc(m.username) : "Signed in with Google"}</div><p style="margin:8px 0 0">${esc(m.about || "Hey there! I am using " + BRAND + ".")}</p></div>
+  ${sect("profile", "✏️", "Edit profile", "Name and about", `<div class="item"><b>Your name</b><input id="mn" value="${esc(m.name)}" maxlength="40"><button class="btn gold full" data-a="savename">Save name</button></div><div class="item"><b>About</b><input id="ab" maxlength="100" placeholder="Hey there! I am using ${BRAND}." value="${esc(m.about || "")}"><button class="btn gold full" data-a="saveabout">Save about</button></div>`)}
+  ${sect("folders", "🗂", "Folders", FL.length ? FL.length + " folder" + (FL.length === 1 ? "" : "s") : "Keep chats in groups, with a PIN if you want", fbody)}
+  ${sect("privacy", "🔒", "Privacy and security", "PIN lock, hidden chats, who sees you", "  " + PRIVACY)}
+  ${sect("alerts", "🔔", "Alerts", perm === "granted" ? "On" : "Calls and messages", ALERTS)}
+  ${sect("look", "🎨", "Appearance", "Theme, color, text size", lookCard())}
+  ${sect("lang", "🌐", "Language", "App language and country", `<div class="item"><b>Language</b>${langRow()}<p class="mut small" style="margin:10px 0 4px">Country: <b data-notr="1">${esc(m.country || "not set")}</b></p><button class="btn sm" data-a="profile">Change country</button></div>`)}
+  ${sect("backup", "💾", "Backup", "Your chats are saved online", BACKUP)}
+  ${sect("invite", "👥", "Invite friends", "Share your link", INVITE)}
+  ${sect("plan", "⭐", "Your plan", isPrem() ? "Premium until " + new Date(S.prem.until).toLocaleDateString() : "Free plan", `<div class="item"><p class="mut small" style="margin:0">${isPrem() ? "Premium until " + new Date(S.prem.until).toLocaleDateString() : "You are on the free plan. Message 24PCM on WhatsApp to get Premium."}</p></div>`)}
+  ${sect("help", "❔", "App and help", "Install, privacy and rules, WhatsApp", `<div class="item"><button class="mi" data-a="priv" style="width:100%;text-align:left">📄 Privacy and rules</button></div>` + INSTALL + `<a class="wa" href="https://wa.me/${WA}" target="_blank" rel="noopener"><span style="font-size:26px">💬</span><div class="sp"><b>Chat with 24PCM on WhatsApp</b></div><span class="mut">›</span></a>`)}
+  ${ADMIN ? sect("admin", "🛡", "Admin", "Reports", ADMIN) : ""}
   <div class="item"><p class="mut small" style="margin:0">Your chats are private between the people in them. Do not share passwords or PINs in chat.</p></div>
   <div style="padding:6px 14px"><button class="btn full" data-a="out">Sign out</button></div>`;
 }
@@ -995,11 +1083,12 @@ const mutedIn = id => (lsGet("mu_" + S.user.uid, [])).includes(id), autoOn = id 
 function toggleLs(key, id){ const l = lsGet(key + S.user.uid, []); lsSet(key + S.user.uid, l.includes(id) ? l.filter(x => x !== id) : [...l, id]); }
 function chatMenu(){
   const c = S.open, pinned = pinList().includes(c.id), isG = c.type === "group", isP = c.type === "pchannel", mu = mutedIn(c.id), au = autoOn(c.id), mine = c.createdBy === S.user.uid;
-  const m = modal(`<h2>${esc(cname(c))}</h2><button class="mi" data-s="pin">📌 ${pinned ? "Unpin from top" : "Pin to top"}</button><button class="mi" data-s="mute">${mu ? "🔔 Unmute notifications" : "🔕 Mute notifications"}</button><button class="mi" data-s="auto">🌐 Auto-translate: ${au ? "On" : "Off"}</button><button class="mi" data-s="hide">🔒 Hide this chat</button>${isP ? "" : `<button class="mi" data-s="ttl">⏳ Disappearing messages: ${c.ttl ? (c.ttl === 86400000 ? "24 hours" : "7 days") : "Off"}</button>`}${isG ? `<button class="mi" data-s="gi">👥 Group info and invite link</button>` : ""}${(isG || isP) && mine ? `<button class="mi" data-s="tp">🗂 Topics</button>` : ""}${isP ? `<button class="mi" data-s="share">🔗 Share channel link</button>${mine ? "" : `<button class="mi" data-s="unf" style="color:var(--bad)">Unfollow channel</button>`}` : ""}`);
+  const m = modal(`<h2>${esc(cname(c))}</h2><button class="mi" data-s="pin">📌 ${pinned ? "Unpin from top" : "Pin to top"}</button><button class="mi" data-s="mute">${mu ? "🔔 Unmute notifications" : "🔕 Mute notifications"}</button><button class="mi" data-s="auto">🌐 Auto-translate: ${au ? "On" : "Off"}</button><button class="mi" data-s="fold">🗂 Folders</button><button class="mi" data-s="hide">🔒 Hide this chat</button>${isP ? "" : `<button class="mi" data-s="ttl">⏳ Disappearing messages: ${c.ttl ? (c.ttl === 86400000 ? "24 hours" : "7 days") : "Off"}</button>`}${isG ? `<button class="mi" data-s="gi">👥 Group info and invite link</button>` : ""}${(isG || isP) && mine ? `<button class="mi" data-s="tp">🗂 Topics</button>` : ""}${isP ? `<button class="mi" data-s="share">🔗 Share channel link</button>${mine ? "" : `<button class="mi" data-s="unf" style="color:var(--bad)">Unfollow channel</button>`}` : ""}`);
   const on = (k, f) => { const b = m.querySelector("[data-s=" + k + "]"); if (b) b.onclick = () => { m.remove(); f(); }; };
   on("pin", () => { toggleLs("pc_", c.id); toast(pinned ? "Unpinned" : "Pinned"); });
   on("mute", () => { toggleLs("mu_", c.id); toast(mu ? "Notifications on" : "Notifications muted"); });
   on("auto", () => { toggleLs(c.type === "group" ? "ao_" : "at_", c.id); toast(au ? "Auto-translate off" : "Auto-translate on"); S.trTried = {}; paintMsgs(); });
+  on("fold", () => foldPicker(c.id));
   on("hide", () => { if (!LIM().hide) return premMsg(); if (!hasPin()) { toast("Set an app PIN first"); return setPinFlow(); } lsSet("hid_" + S.user.uid, [...new Set([...hidList(), c.id])]); toast("Chat hidden. Find it in Me, Hidden chats."); actions.close(); });
   on("ttl", () => { if (!LIM().ttl) return premMsg(); const t = modal(`<h2>Disappearing messages</h2>${[[0, "Off"], [86400000, "24 hours"], [604800000, "7 days"]].map(([v, l]) => `<button class="mi" data-v="${v}">${c.ttl === v || (!c.ttl && !v) ? "✓ " : ""}${l}</button>`).join("")}<p class="mut small">New messages in this chat disappear after the time you pick.</p>`); t.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { const v = +b.dataset.v; try { await updateDoc(doc(db, "chats", c.id), { ttl: v }); c.ttl = v; t.remove(); paintMsgs(); toast(v ? "Disappearing messages on" : "Disappearing messages off"); } catch (e) { console.error(e); toast("Could not change"); } }); });
   on("gi", groupInfo); on("tp", topicsMenu);
@@ -1015,10 +1104,19 @@ async function refreshViewers(){
 }
 async function showProfile(id){
   let u = S.people[id]; if (!u) { try { const d = await getDoc(doc(db, "chatUsers", id)); if (d.exists()) u = S.people[id] = { id, ...d.data() }; } catch {} } if (!u) return toast("Could not open profile");
-  const own = id === S.user.uid, has = activeItems(own ? S.myStatus : S.status[id]).length;
-  const m = modal(`<div style="text-align:center"><div style="display:grid;place-items:center;margin:6px 0 12px">${avatar(u, u.name, "xl " + stRing(id))}</div><h2 style="margin:0">${esc(u.name)}</h2><div class="mut small" data-notr="1">${u.username ? "@" + esc(u.username) : ""}${u.country ? (u.username ? " · " : "") + esc(u.country) : ""}</div><p style="margin:12px 0 4px">${esc(u.about || ("Hey there! I am using " + BRAND + "."))}</p><div class="mut small">${online(u) ? "online" : u.hideSeen || !u.lastSeen ? "" : "last seen " + ftime(u.lastSeen)}</div></div><div style="margin-top:14px">${has ? `<button class="btn gold full" data-s="st">${own ? "View my status" : "View status"}</button>` : ""}${own ? `<button class="btn full" style="margin-top:8px" data-s="ed">Edit profile</button>` : `<button class="btn ${has ? "" : "gold"} full" style="margin-top:8px" data-s="msg">Send a message</button>`}</div>`);
+  const own = id === S.user.uid, has = activeItems(own ? S.myStatus : S.status[id]).length, dmc = own ? null : S.chats.find(c => c.type === "dm" && other(c) === id), mu = dmc && mutedIn(dmc.id);
+  const seen = online(u) ? "online" : u.hideSeen || !u.lastSeen ? "" : "last seen " + ftime(u.lastSeen);
+  const rows = [u.about ? ["💬", "About", esc(u.about)] : ["💬", "About", esc("Hey there! I am using " + BRAND + ".")], u.username ? ["@", "Username", "@" + esc(u.username)] : null, u.country ? ["🌍", "Country", esc(u.country)] : null, u.biz && u.biz.name ? ["🏪", "Business", esc(u.biz.name)] : null].filter(Boolean);
+  const m = modal(`<div style="text-align:center"><div style="display:grid;place-items:center;margin:6px 0 10px">${avatar(u, u.name, "xl " + stRing(id))}</div><h2 style="margin:0" data-notr="1">${esc(u.name)}</h2><div class="mut small">${seen}</div></div>
+  <div class="pact">${own ? `<button data-s="ed"><span>✏️</span>Edit</button>` : `<button data-s="msg"><span>💬</span>Message</button>${LIM().call ? `<button data-s="vc"><span>📞</span>Voice</button>` : ""}${LIM().video ? `<button data-s="vd"><span>🎥</span>Video</button>` : ""}`}${has ? `<button data-s="st"><span>◉</span>Status</button>` : ""}</div>
+  <div style="margin-top:8px">${rows.map(([ic, t, v]) => `<div class="prow"><span class="ic">${ic}</span><div class="sp"><div class="mut small">${t}</div><b data-notr="1">${v}</b></div></div>`).join("")}
+  ${dmc ? `<div class="prow" data-s="mute" style="cursor:pointer"><span class="ic">${mu ? "🔔" : "🔕"}</span><div class="sp"><b>${mu ? "Unmute notifications" : "Mute notifications"}</b></div></div><div class="prow" data-s="fold" style="cursor:pointer"><span class="ic">🗂</span><div class="sp"><b>Folders</b><div class="mut small">${fOf(dmc.id).map(f => f.n).join(", ") || "Not in a folder"}</div></div></div>` : ""}</div>`);
   const on = (k, f) => { const b = m.querySelector("[data-s=" + k + "]"); if (b) b.onclick = () => { m.remove(); f(); }; };
-  on("st", () => viewStatus(id)); on("msg", () => { if (S.open) actions.close(); startDM(id); }); on("ed", () => { if (S.open) actions.close(); S.tab = "me"; render(); });
+  on("st", () => viewStatus(id)); on("msg", () => { if (S.open) actions.close(); startDM(id); }); on("ed", () => { if (S.open) actions.close(); S.tab = "me"; S.sec = "profile"; render(); });
+  on("vc", async () => { if (S.open) actions.close(); await startDM(id); setTimeout(() => startCall(false), 400); });
+  on("vd", async () => { if (S.open) actions.close(); await startDM(id); setTimeout(() => startCall(true), 400); });
+  on("mute", () => { toggleLs("mu_", dmc.id); toast(mu ? "Notifications on" : "Notifications muted"); });
+  on("fold", () => foldPicker(dmc.id));
 }
 async function loadChannels(){
   try { const r = await getDocs(query(collection(db, "chats"), where("pub", "==", true), limit(50))); S.channels = r.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.type === "pchannel").sort((a, b) => (b.members || []).length - (a.members || []).length); } catch (e) { console.error(e); S.channels = S.channels || []; }
@@ -1070,7 +1168,13 @@ const actions = {
   async out(){ if (S.call) endCall(); flushCnt(); S.unsubs.forEach(f => f()); if (S.openUnsub) S.openUnsub(); clearInterval(S.beatT); S.me = null; S.admin = false; S.chats = []; S.open = null; S.people = {}; S.peopleAll = false; S.signup = false; S.msg = ""; S.nm = ""; S.un = ""; S.tab = "chats"; await signOut(auth); },
   tab(d){ S.tab = d.v; S.q = ""; S.found = null; render(); },
   disc(){ lsSet("disc_" + S.user.uid, !lsGet("disc_" + S.user.uid, true)); render(); },
-  open(d){ openChat(d.id); },
+  open(d){ if (Date.now() - (S.lp || 0) < 900) return; openChat(d.id); },
+  fopts2(d){ const f = fList().find(x => x.id === d.id); if (!f) return; if (fLocked(f)) unlockFolder(f, () => folderOpts(f.id)); else folderOpts(f.id); },
+  fsel(d){ S.ftab = d.id; S.q = ""; render(); },
+  fnew(){ newFolder(); },
+  fopts(d){ folderOpts(d.id); },
+  funlock(d){ const f = fList().find(x => x.id === d.id); if (f) unlockFolder(f); },
+  flock(d){ S.unl.delete(d.id); toast("Folder locked"); render(); },
   close(){ if (S.openUnsub) S.openUnsub(); S.openUnsub = null; S.open = null; S.tp = ""; render(); },
   tpsel(d){ S.tp = d.id || ""; paintTopics(); paintMsgs(); const ml = $("#ml"); if (ml) ml.scrollTop = ml.scrollHeight; },
   tpmanage(){ topicsMenu(); },
@@ -1118,7 +1222,7 @@ document.addEventListener("keydown", e => { if (e.target && e.target.id === "tx"
 async function delMsg(id){ if (!confirm("Delete this message?")) return; try { await deleteDoc(doc(db, "chats", S.open.id, "msgs", id)); } catch (e) { console.error(e); toast("Could not delete"); } }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.deferred = e; if (S.me && !S.open) render(); else if (!S.user) login(); });
 window.addEventListener("appinstalled", () => { S.deferred = null; toast("Installed"); if (S.me && !S.open) render(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden) { S.hiddenAt = Date.now(); flushCnt(); return; } beat(); if (S.user && S.me && hasPin() && S.hiddenAt && Date.now() - S.hiddenAt > 30000) showLock(); markRead(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { S.hiddenAt = Date.now(); flushCnt(); return; } beat(); if (S.hiddenAt && Date.now() - S.hiddenAt > 60000 && S.unl && S.unl.size) { S.unl = new Set(); if (!S.open) render(); } if (S.user && S.me && hasPin() && S.hiddenAt && Date.now() - S.hiddenAt > 30000) showLock(); markRead(); });
 document.addEventListener("click", e => { const m = e.target.closest(".m"); if (!m || !S.open || e.target.closest("a,audio,img,[data-a]")) return; msgMenu(m.dataset.id); });
 setInterval(() => { if (S.open && S.msgs.some(m => m.exp)) { purgeExpired(); paintMsgs(); } }, 30000);
 
