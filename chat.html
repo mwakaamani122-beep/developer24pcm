@@ -131,7 +131,7 @@ nav button span{display:block;font-size:21px}nav button.on{color:var(--gold2)}
 .vtx{font-size:13px;color:#cfd3e0;margin-top:3px;font-style:italic}[data-theme=light] .vtx{color:#445}
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.sw i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.sw i.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .sw button{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:13px}.sw button.on{border-color:var(--gold2);color:var(--gold2)}
-.fol{margin-inline-start:auto}.tag{font-size:10.5px;background:#2a1f05;border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:1px 5px;margin-left:6px}
+.fol{margin-inline-start:auto}.bizbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card2);flex:none}.bauto{padding:8px 12px;border-bottom:1px solid var(--line);background:#0e1a12;font-size:13.5px}.bauto small{display:block;color:var(--mut,#9a9aa5);margin-bottom:2px}.bopen{color:#5fd38a}.bclosed{color:#ff9a6b}.lab{display:inline-block;font-size:10.5px;border:1px solid var(--line);background:var(--card2);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--ink);font-weight:500}.tag{font-size:10.5px;background:#2a1f05;border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:1px 5px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -267,7 +267,7 @@ let BRAND = (() => { try { return localStorage.getItem("brand") || "Gumzo 24"; }
 const WA = "254740185347", FAKE = "@chat.24pcm.app", DAY = 864e5;
 const COUNTRIES = ["Kenya","Uganda","Tanzania","Rwanda","Burundi","DR Congo","Ethiopia","South Sudan","Somalia","Nigeria","Ghana","South Africa","Zambia","Zimbabwe","Malawi","Mozambique","Angola","Cameroon","Senegal","Côte d'Ivoire","Egypt","Morocco","Algeria","Tunisia","United Arab Emirates","Saudi Arabia","United Kingdom","United States","Canada","France","Germany","Portugal","Brazil","India","China","Other"];
 const SITE = "https://mwakaamani122-beep.github.io/24pcm-market/";
-try { const q = new URLSearchParams(location.search), p = {}; ["inv", "join", "support"].forEach(k => { const v = q.get(k); if (v && /^[\w-]{1,60}$/.test(v)) p[k] = v; }); if (Object.keys(p).length) { localStorage.setItem("pend", JSON.stringify(p)); history.replaceState(null, "", location.pathname); } } catch {}
+try { const q = new URLSearchParams(location.search), p = {}; ["inv", "join", "support", "biz", "pr"].forEach(k => { const v = q.get(k); if (v && /^[\w-]{1,60}$/.test(v)) p[k] = v; }); if (Object.keys(p).length) { localStorage.setItem("pend", JSON.stringify(p)); history.replaceState(null, "", location.pathname); } } catch {}
 const fapp = initializeApp(firebaseConfig), auth = getAuth(fapp), db = (() => { try { return initializeFirestore(fapp, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); } catch (e) { console.error(e); return getFirestore(fapp); } })();
 const $ = s => document.querySelector(s), app = $("#app");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -279,7 +279,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 try { const _a = JSON.parse(localStorage.getItem("ap") || "{}"); document.documentElement.dataset.theme = _a.theme === "light" ? "light" : "dark"; } catch {}
 const S = { status: {}, myStatus: null, notified: {}, gotChats: false, rec: null, user: null, me: null, admin: false, chats: [], ann: null, tab: "chats", open: null, msgs: [], people: {}, peopleAll: false, q: "", mode: "google", signup: false, msg: "", unsubs: [], openUnsub: null, deferred: null, beatT: null };
-const DEF = { voice: 60, tr: 4000, groups: 99, gsize: 256, chans: 99, stday: 10, topics: 10, stpic: true, ttl: true, hide: true, pin: true, call: true, video: true, callmin: 60, vid: true, vidsec: 8, vsec: 30, vmb: 25, amb: 15, music: true, folders: 10, fpin: true, vsrc: 120 };
+const DEF = { voice: 60, tr: 4000, groups: 99, gsize: 256, chans: 99, stday: 10, topics: 10, stpic: true, ttl: true, hide: true, pin: true, call: true, video: true, callmin: 60, vid: true, vidsec: 8, vsec: 30, vmb: 25, amb: 15, music: true, folders: 10, fpin: true, vsrc: 120, biz: true, prod: 50, qr: 8 };
 const isPrem = () => !!(S.prem && S.prem.until > Date.now());
 const LIM = () => Object.assign({}, DEF, ((isPrem() ? (S.cfg || {}).prem : (S.cfg || {}).free) || {}));
 const premMsg = () => toast("This is a Premium feature. Message 24PCM on WhatsApp to get Premium.");
@@ -389,7 +389,7 @@ async function enter(u){
   S.myStatus = st && st.exists() ? st.data() : null;
   S.cfg = cf && cf.exists() ? cf.data() : null; if (S.cfg && S.cfg.relay && S.cfg.relay.app) iceServers();
   applyCfg(); S.ver0 = (S.cfg && S.cfg.ver) || 0;
-  S.prem = pr && pr.exists() ? pr.data() : null;
+  S.prem = pr && pr.exists() ? pr.data() : null; S.labels = S.labels || {}; setTimeout(loadLabels, 1500);
   S.ban = bn && bn.exists() ? bn.data() : null;
   if (S.ban && S.ban.until > Date.now()) return showBanned();
   markActive();
@@ -523,7 +523,7 @@ document.addEventListener("pointermove", e => { if (lpXY && Math.hypot(e.clientX
 document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest('.li[data-a="open"]')) e.preventDefault(); });
 function chatRow(c){
   const g = c.type === "group" || c.type === "pchannel", o = g ? null : S.people[other(c)], nm = cname(c);
-  return `<div class="li" data-a="open" data-id="${esc(c.id)}">${g ? `<div class="av">${c.type === "pchannel" ? "📢" : "👥"}</div>` : avatar(o, nm, undefined, true)}<div class="sp"><b>${pinList().includes(c.id) ? "📌 " : ""}${esc(nm)}${c.support ? `<span class="tag">Support</span>` : ""}</b><div class="last">${c.lastBy && g ? esc(c.lastBy) + ": " : ""}${esc(c.lastMsg || "")}</div></div><div class="tm">${ftime(c.lastAt)}${isUnread(c) ? `<br><span class="badge"></span>` : ""}</div></div>`;
+  return `<div class="li" data-a="open" data-id="${esc(c.id)}">${g ? `<div class="av">${c.type === "pchannel" ? "📢" : "👥"}</div>` : avatar(o, nm, undefined, true)}<div class="sp"><b>${pinList().includes(c.id) ? "📌 " : ""}${esc(nm)}${c.support ? `<span class="tag">Support</span>` : ""}${labChip(c.id)}</b><div class="last">${c.lastBy && g ? esc(c.lastBy) + ": " : ""}${esc(c.lastMsg || "")}</div></div><div class="tm">${ftime(c.lastAt)}${isUnread(c) ? `<br><span class="badge"></span>` : ""}</div></div>`;
 }
 function vChats(){
   const fd = fList().find(x => x.id === S.ftab); if (!fd) S.ftab = "all";
@@ -603,6 +603,7 @@ function vMe(){
   return `<div class="item" style="text-align:center"><div style="display:grid;place-items:center">${avatar(m, m.name, "xl")}</div><label class="btn sm" style="display:inline-flex;margin:10px 0 0;color:var(--ink)">📷 Change photo<input type="file" accept="image/*" id="myph" hidden></label><h2 style="margin:10px 0 0" data-notr="1">${esc(m.name)}</h2><div class="mut small" data-notr="1">${m.username ? "@" + esc(m.username) : "Signed in with Google"}</div><p style="margin:8px 0 0">${esc(m.about || "Hey there! I am using " + BRAND + ".")}</p></div>
   ${sect("profile", "✏️", "Edit profile", "Name and about", `<div class="item"><b>Your name</b><input id="mn" value="${esc(m.name)}" maxlength="40"><button class="btn gold full" data-a="savename">Save name</button></div><div class="item"><b>About</b><input id="ab" maxlength="100" placeholder="Hey there! I am using ${BRAND}." value="${esc(m.about || "")}"><button class="btn gold full" data-a="saveabout">Save about</button></div>`)}
   ${sect("folders", "🗂", "Folders", FL.length ? FL.length + " folder" + (FL.length === 1 ? "" : "s") : "Keep chats in groups, with a PIN if you want", fbody)}
+  ${LIM().biz || bizOn(m) ? sect("biz", "🏪", "Business", bizOn(m) ? esc(m.biz.name) : "Shop profile, products, shop link", bizBody()) : ""}
   ${sect("privacy", "🔒", "Privacy and security", "PIN lock, hidden chats, who sees you", "  " + PRIVACY)}
   ${sect("alerts", "🔔", "Alerts", perm === "granted" ? "On" : "Calls and messages", ALERTS)}
   ${sect("look", "🎨", "Appearance", "Theme, color, text size", lookCard())}
@@ -621,16 +622,17 @@ function openChat(cid, c){
   const canPost = cid === "announce" ? isAdmin() : chat.type === "pchannel" ? chat.createdBy === S.user.uid : true, o = chat.type === "dm" ? S.people[other(chat)] : null;
   const sub = chat.type === "group" ? (chat.members || []).length + " members" : chat.type === "pchannel" ? Math.max(0, (chat.members || []).length - 1) + " followers" : chat.type === "channel" ? "Official announcements" : (online(o) ? "online" : "");
   app.innerHTML = `<header class="top"><button class="back" data-a="close">‹</button>${chat.type === "dm" ? avatar(o, cname(chat), undefined, true) : `<div class="av">${chat.type === "group" ? "👥" : "📢"}</div>`}<b>${esc(chat.type === "channel" ? "24PCM Updates" : cname(chat))}<small>${esc(sub)}</small></b>${chat.type === "dm" ? `<button class="ic" data-a="callvoice" title="Voice call">📞</button><button class="ic" data-a="callvideo" title="Video call">🎥</button>` : ""}${chat.type !== "channel" ? `<button class="ic" data-a="cmenu">⋯</button>` : ""}</header>
-  <div class="tpbar" id="tpbar" hidden></div>
+  <div id="bizbar"></div><div class="tpbar" id="tpbar" hidden></div>
   <div class="msgs" id="ml"></div>
   <div id="rbar"></div>
-  ${canPost ? `<div class="comp"><label class="cb">📷<input type="file" accept="image/*" id="pic" hidden></label><label class="cb">🎞<input type="file" accept="video/*" id="vidf" hidden></label><label class="cb">🎵<input type="file" accept="audio/*" id="audf" hidden></label><button class="cb" data-a="cardpick">🔗</button><textarea id="tx" rows="1" placeholder="Message"></textarea><button class="cb" id="mic" data-a="mic">🎤</button><button class="send" data-a="send">➤</button></div>` : `<div class="comp" style="justify-content:center"><span class="mut small">${chat.type === "pchannel" ? "Only the channel owner can post here." : "Only 24PCM can post here."}</span></div>`}`;
+  ${canPost ? `<div class="comp"><label class="cb">📷<input type="file" accept="image/*" id="pic" hidden></label><label class="cb">🎞<input type="file" accept="video/*" id="vidf" hidden></label><label class="cb">🎵<input type="file" accept="audio/*" id="audf" hidden></label><button class="cb" data-a="cardpick">🔗</button>${bizOn(S.me) && chat.type === "dm" ? `<button class="cb" data-a="qr" title="Quick replies">⚡</button>` : ""}<textarea id="tx" rows="1" placeholder="Message"></textarea><button class="cb" id="mic" data-a="mic">🎤</button><button class="send" data-a="send">➤</button></div>` : `<div class="comp" style="justify-content:center"><span class="mut small">${chat.type === "pchannel" ? "Only the channel owner can post here." : "Only 24PCM can post here."}</span></div>`}`;
   const tx = $("#tx"); if (tx) tx.addEventListener("input", () => { tx.style.height = "auto"; tx.style.height = Math.min(120, tx.scrollHeight) + "px"; });
   const vf = $("#vidf"); if (vf) vf.onchange = async () => { const f = vf.files[0]; vf.value = ""; if (f) await sendMedia(f, "v"); };
   const af = $("#audf"); if (af) af.onchange = async () => { const f = af.files[0]; af.value = ""; if (f) await sendMedia(f, "a"); };
   const pic = $("#pic"); if (pic) pic.onchange = async () => { const f = pic.files[0]; pic.value = ""; if (!f) return; try { const img = await prepImage(f, 1280, 280000); if (!img) return toast("Picture is too big"); await post({ img }); } catch (e) { console.error(e); toast("Could not send the picture"); } };
+  paintBiz();
   if (S.openUnsub) S.openUnsub();
-  S.openUnsub = onSnapshot(query(collection(db, "chats", cid, "msgs"), orderBy("at", "desc"), limit(topicsOf(chat).length ? 200 : 80)), snap => { S.msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse(); purgeExpired(); paintMsgs(); markRead(); const last = S.msgs[S.msgs.length - 1]; if (last) lsSet(readKey(cid), last.at); }, e => { console.error(e); toast("Cannot load this chat"); });
+  S.openUnsub = onSnapshot(query(collection(db, "chats", cid, "msgs"), orderBy("at", "desc"), limit(topicsOf(chat).length ? 200 : 80)), snap => { S.msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).reverse(); purgeExpired(); paintMsgs(); paintBiz(); markRead(); const last = S.msgs[S.msgs.length - 1]; if (last) lsSet(readKey(cid), last.at); }, e => { console.error(e); toast("Cannot load this chat"); });
 }
 // ---- topics: rooms inside a group or a channel ----
 const topicsOf = c => Array.isArray(c && c.topics) ? c.topics : [];
@@ -734,6 +736,9 @@ async function processPending(isNew){
       const d = g.data(); let members = d.members || [];
       if (!members.includes(me)) { members = [...members, me]; await updateDoc(r, { members, names: { ...(d.names || {}), [me]: S.me.name } }); toast("You joined " + d.title); }
       openChat(p.join, { id: p.join, ...d, members });
+    } else if (p.biz && p.biz !== me) {
+      await startDM(p.biz);
+      if (p.pr) { try { const pd = await getDoc(doc(db, "chatShops", p.biz, "items", p.pr)); if (pd.exists()) await askProd(p.biz, { id: p.pr, ...pd.data() }); } catch {} }
     } else if (p.support) await openSupport();
     else if (p.inv && p.inv !== me) {
       await startDM(p.inv);
@@ -949,6 +954,7 @@ async function micToggle(){
 /* ---------- share links as cards ---------- */
 async function cardPick(){
   const apps = [["24PCM Market: apps for your business", SITE + "market.html"], ["24PCM Series: watch series", SITE + "watch.html"], [BRAND + ": join me", inviteLink()]];
+  if (bizOn(S.me)) apps.unshift([S.me.biz.name + ": my shop", shopLink(S.user.uid)]);
   const m = modal(`<h2>Share a link</h2><label>Apps</label>${apps.map((a, i) => `<div class="lrow" data-k="a${i}"><span style="font-size:26px">🔗</span><div class="sp"><b>${esc(a[0])}</b></div></div>`).join("")}<label style="margin-top:12px">Series</label><div id="sl" class="mut small">Loading…</div><label style="margin-top:12px">Any link</label><input id="cu" placeholder="https://…"><input id="ct" placeholder="Title (optional)"><button class="btn gold full" id="cs">Send link</button>`);
   const send = async (t, u, i) => { try { m.remove(); const card = { t: String(t).slice(0, 80), u: String(u).slice(0, 400) }; if (i) card.i = i; await post({ card }); } catch (e) { console.error(e); toast("Could not send"); } };
   m.querySelectorAll("[data-k^=a]").forEach(el => el.onclick = () => { const a = apps[+el.dataset.k.slice(1)]; send(a[0], a[1]); });
@@ -1098,12 +1104,12 @@ const mutedIn = id => (lsGet("mu_" + S.user.uid, [])).includes(id), autoOn = id 
 function toggleLs(key, id){ const l = lsGet(key + S.user.uid, []); lsSet(key + S.user.uid, l.includes(id) ? l.filter(x => x !== id) : [...l, id]); }
 function chatMenu(){
   const c = S.open, pinned = pinList().includes(c.id), isG = c.type === "group", isP = c.type === "pchannel", mu = mutedIn(c.id), au = autoOn(c.id), mine = c.createdBy === S.user.uid;
-  const m = modal(`<h2>${esc(cname(c))}</h2><button class="mi" data-s="pin">📌 ${pinned ? "Unpin from top" : "Pin to top"}</button><button class="mi" data-s="mute">${mu ? "🔔 Unmute notifications" : "🔕 Mute notifications"}</button><button class="mi" data-s="auto">🌐 Auto-translate: ${au ? "On" : "Off"}</button><button class="mi" data-s="fold">🗂 Folders</button><button class="mi" data-s="hide">🔒 Hide this chat</button>${isP ? "" : `<button class="mi" data-s="ttl">⏳ Disappearing messages: ${c.ttl ? (c.ttl === 86400000 ? "24 hours" : "7 days") : "Off"}</button>`}${isG ? `<button class="mi" data-s="gi">👥 Group info and invite link</button>` : ""}${(isG || isP) && mine ? `<button class="mi" data-s="tp">🗂 Topics</button>` : ""}${isP ? `<button class="mi" data-s="share">🔗 Share channel link</button>${mine ? "" : `<button class="mi" data-s="unf" style="color:var(--bad)">Unfollow channel</button>`}` : ""}`);
+  const m = modal(`<h2>${esc(cname(c))}</h2><button class="mi" data-s="pin">📌 ${pinned ? "Unpin from top" : "Pin to top"}</button><button class="mi" data-s="mute">${mu ? "🔔 Unmute notifications" : "🔕 Mute notifications"}</button><button class="mi" data-s="auto">🌐 Auto-translate: ${au ? "On" : "Off"}</button><button class="mi" data-s="fold">🗂 Folders</button>${bizOn(S.me) && c.type === "dm" ? `<button class="mi" data-s="lab">🏷 Label this chat</button>` : ""}<button class="mi" data-s="hide">🔒 Hide this chat</button>${isP ? "" : `<button class="mi" data-s="ttl">⏳ Disappearing messages: ${c.ttl ? (c.ttl === 86400000 ? "24 hours" : "7 days") : "Off"}</button>`}${isG ? `<button class="mi" data-s="gi">👥 Group info and invite link</button>` : ""}${(isG || isP) && mine ? `<button class="mi" data-s="tp">🗂 Topics</button>` : ""}${isP ? `<button class="mi" data-s="share">🔗 Share channel link</button>${mine ? "" : `<button class="mi" data-s="unf" style="color:var(--bad)">Unfollow channel</button>`}` : ""}`);
   const on = (k, f) => { const b = m.querySelector("[data-s=" + k + "]"); if (b) b.onclick = () => { m.remove(); f(); }; };
   on("pin", () => { toggleLs("pc_", c.id); toast(pinned ? "Unpinned" : "Pinned"); });
   on("mute", () => { toggleLs("mu_", c.id); toast(mu ? "Notifications on" : "Notifications muted"); });
   on("auto", () => { toggleLs(c.type === "group" ? "ao_" : "at_", c.id); toast(au ? "Auto-translate off" : "Auto-translate on"); S.trTried = {}; paintMsgs(); });
-  on("fold", () => foldPicker(c.id));
+  on("fold", () => foldPicker(c.id)); on("lab", () => labelPick(c.id));
   on("hide", () => { if (!LIM().hide) return premMsg(); if (!hasPin()) { toast("Set an app PIN first"); return setPinFlow(); } lsSet("hid_" + S.user.uid, [...new Set([...hidList(), c.id])]); toast("Chat hidden. Find it in Me, Hidden chats."); actions.close(); });
   on("ttl", () => { if (!LIM().ttl) return premMsg(); const t = modal(`<h2>Disappearing messages</h2>${[[0, "Off"], [86400000, "24 hours"], [604800000, "7 days"]].map(([v, l]) => `<button class="mi" data-v="${v}">${c.ttl === v || (!c.ttl && !v) ? "✓ " : ""}${l}</button>`).join("")}<p class="mut small">New messages in this chat disappear after the time you pick.</p>`); t.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => { const v = +b.dataset.v; try { await updateDoc(doc(db, "chats", c.id), { ttl: v }); c.ttl = v; t.remove(); paintMsgs(); toast(v ? "Disappearing messages on" : "Disappearing messages off"); } catch (e) { console.error(e); toast("Could not change"); } }); });
   on("gi", groupInfo); on("tp", topicsMenu);
@@ -1117,17 +1123,159 @@ async function refreshViewers(){
   const v = contacts(), cur = st.viewers || []; if (v.length === cur.length && v.every(x => cur.includes(x))) return;
   st.viewers = v; try { await updateDoc(doc(db, "chatStatus", S.user.uid), { viewers: v }); } catch { st.viewers = cur; }
 }
+/* ---------- Gumzo Business ---------- */
+const BCATS = ["Shop", "Food and drinks", "Fashion", "Beauty", "Health", "Electronics", "Services", "Education", "Farming", "Transport", "Other"];
+const BDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const BLABS = [["new", "🆕", "New customer"], ["pend", "⏳", "Pending payment"], ["paid", "✅", "Paid"], ["deliv", "📦", "Delivered"], ["imp", "⭐", "Important"]];
+const shopBase = () => location.origin + location.pathname.replace(/[^\/]*$/, "") + "shop.html";
+const shopLink = (uid, pid) => shopBase() + "?u=" + encodeURIComponent(uid) + (pid ? "&p=" + encodeURIComponent(pid) : "");
+const bizOn = u => !!(u && u.biz && u.biz.on && u.biz.name);
+const hmin = s => { const a = String(s || "").split(":"); return (+a[0] || 0) * 60 + (+a[1] || 0); };
+function bizState(b){
+  if (!b || !b.hf || !b.ht) return { open: null, text: "" };
+  const d = new Date(), day = (d.getDay() + 6) % 7, days = String(b.days || "1111111"), mins = d.getHours() * 60 + d.getMinutes(), f = hmin(b.hf), t = hmin(b.ht);
+  const open = days[day] === "1" && (f <= t ? (mins >= f && mins < t) : (mins >= f || mins < t));
+  return { open, text: open ? "Open now · closes " + b.ht : "Closed now · opens " + b.hf };
+}
+function bizDaysText(days){ const d = String(days || "1111111"); if (d === "1111111") return "Every day"; if (d === "1111110") return "Mon to Sat"; if (d === "1111100") return "Mon to Fri"; return BDAYS.filter((_, i) => d[i] === "1").join(", "); }
+async function saveShop(){
+  const b = S.me.biz; if (!bizOn(S.me)) return;
+  await setDoc(doc(db, "chatShops", S.user.uid), { uid: S.user.uid, name: b.name, cat: b.cat || "", desc: b.desc || "", addr: b.addr || "", hf: b.hf || "", ht: b.ht || "", days: b.days || "1111111", phone: b.phone || "", web: b.web || "", username: S.me.username || "", logo: (S.me.photo && S.me.photo.length <= 60000) ? S.me.photo : "", at: Date.now() });
+}
+async function loadProds(uid){
+  try { const r = await getDocs(query(collection(db, "chatShops", uid, "items"), orderBy("at", "desc"), limit(100))); return r.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { console.error(e); return null; }
+}
+function bizBody(){
+  const m = S.me, b = m.biz || {};
+  if (!bizOn(m)) return `<div class="item"><p class="mut small" style="margin:0 0 10px">Run your business inside ${BRAND}. Add your shop details and products, get a shop link to share anywhere, and use quick replies, greetings and labels in your chats.</p><button class="btn gold full" data-a="bizform">Set up my business</button></div>`;
+  const st = bizState(b);
+  return `<div class="item"><b data-notr="1">${esc(b.name)}</b> <span class="tag">${esc(b.cat || "Business")}</span>${st.text ? `<div class="small ${st.open ? "bopen" : "bclosed"}" style="margin-top:4px">${esc(st.text)}</div>` : ""}</div>
+  <div class="prow" data-a="bizform" style="cursor:pointer"><span class="ic">✏️</span><div class="sp"><b>Business profile</b><div class="mut small">Name, hours, address, greeting</div></div><span class="ar">›</span></div>
+  <div class="prow" data-a="prodmanage" style="cursor:pointer"><span class="ic">🛍</span><div class="sp"><b>Products</b><div class="mut small">Add photos and prices, then share</div></div><span class="ar">›</span></div>
+  <div class="prow" data-a="qrmanage" style="cursor:pointer"><span class="ic">⚡</span><div class="sp"><b>Quick replies</b><div class="mut small">${(b.qr || []).length} saved. Use the ⚡ button in a chat</div></div><span class="ar">›</span></div>
+  <div class="item"><b>Your shop link</b><p class="mut small" style="margin:4px 0 6px;word-break:break-all">${esc(shopLink(S.user.uid))}</p><button class="btn gold full" data-a="bizwa">Share on WhatsApp or status</button><button class="btn full" style="margin-top:8px" data-a="bizcopy">Copy link</button><a class="btn full" style="margin-top:8px;display:block;text-align:center" href="${esc(shopLink(S.user.uid))}" target="_blank" rel="noopener">Open my shop page</a></div>
+  <div style="padding:4px 14px 10px"><button class="btn full" data-a="bizoff">Turn off Business</button></div>`;
+}
+function bizForm(){
+  if (!LIM().biz) return premMsg();
+  const cur = S.me.biz || {}, days = String(cur.days || "1111110").padEnd(7, "1");
+  const m = modal(`<h2>${bizOn(S.me) ? "Business profile" : "Set up your business"}</h2>
+  <label>Business name</label><input id="bn" maxlength="60" value="${esc(cur.name || "")}">
+  <label>Category</label><select id="bc">${BCATS.map(c => `<option ${cur.cat === c ? "selected" : ""}>${c}</option>`).join("")}</select>
+  <label>What you sell or do</label><textarea id="bd" maxlength="300" rows="3">${esc(cur.desc || "")}</textarea>
+  <label>Address or area</label><input id="ba" maxlength="100" value="${esc(cur.addr || "")}">
+  <label>Opens at</label><input type="time" id="bh1" value="${esc(cur.hf || "08:00")}"><label>Closes at</label><input type="time" id="bh2" value="${esc(cur.ht || "18:00")}">
+  <label>Days open</label><div style="display:flex;flex-wrap:wrap;gap:4px 12px">${BDAYS.map((d, i) => `<label class="pick" style="margin:0"><input type="checkbox" class="bdy" data-i="${i}" ${days[i] === "1" ? "checked" : ""}> ${d}</label>`).join("")}</div>
+  <label>Phone for customers (optional)</label><input id="bp" inputmode="tel" maxlength="20" placeholder="+254…" value="${esc(cur.phone || "")}">
+  <label>Website or link (optional)</label><input id="bw" maxlength="120" placeholder="https://…" value="${esc(cur.web || "")}">
+  <label>Greeting for new customers</label><textarea id="bg" maxlength="200" rows="2" placeholder="Karibu! How can we help you today?">${esc(cur.greet || "")}</textarea>
+  <label>Away message (shown when you are closed)</label><textarea id="baw" maxlength="200" rows="2" placeholder="We are closed now. We will reply when we open.">${esc(cur.away || "")}</textarea>
+  <p class="mut small">Opening hours use the phone clock of the person who looks, so they are best for customers in your own area.</p>
+  <p class="mut small" id="be" style="color:#ff8a8a"></p><button class="btn gold full" id="bs">Save</button>`);
+  m.querySelector("#bs").onclick = async () => {
+    const v = id => (m.querySelector(id).value || "").trim(), be = m.querySelector("#be"), name = v("#bn");
+    if (name.length < 2) return be.textContent = "Type your business name.";
+    let web = v("#bw"); if (web && !/^https?:\/\//i.test(web)) web = "https://" + web; if (web && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(web)) return be.textContent = "That website link does not look right.";
+    const phone = v("#bp").replace(/[^\d+]/g, "").slice(0, 16), d7 = [...m.querySelectorAll(".bdy")].map(x => x.checked ? "1" : "0").join("");
+    const biz = { on: true, name: name.slice(0, 60), cat: v("#bc"), desc: v("#bd").slice(0, 300), addr: v("#ba").slice(0, 100), hf: v("#bh1"), ht: v("#bh2"), days: d7, phone, web, greet: v("#bg").slice(0, 200), away: v("#baw").slice(0, 200), qr: cur.qr || [] };
+    m.querySelector("#bs").disabled = true; be.textContent = "Saving…";
+    try { await updateDoc(doc(db, "chatUsers", S.user.uid), { biz }); S.me.biz = biz; S.people[S.user.uid] = S.me; await saveShop(); m.remove(); toast("Business saved"); S.tab = "me"; S.sec = "biz"; render(); }
+    catch (e) { console.error(e); be.textContent = "Could not save. Check your internet."; m.querySelector("#bs").disabled = false; }
+  };
+}
+async function bizOff(){
+  if (!confirm("Turn off Business? Your shop page will stop working. Your products are kept.")) return;
+  try { const biz = { ...(S.me.biz || {}), on: false }; await updateDoc(doc(db, "chatUsers", S.user.uid), { biz }); S.me.biz = biz; S.people[S.user.uid] = S.me; try { await deleteDoc(doc(db, "chatShops", S.user.uid)); } catch {} toast("Business is off"); render(); } catch (e) { console.error(e); toast("Could not change this"); }
+}
+function bizShare(copy){ const link = shopLink(S.user.uid), txt = S.me.biz.name + " on " + BRAND + ": see our products and chat with us. " + link; if (copy) { try { navigator.clipboard.writeText(link); toast("Link copied"); } catch { prompt("Copy this link", link); } } else waShare(txt); }
+async function prodManage(){
+  if (!bizOn(S.me)) return;
+  const m = modal(`<h2>Products</h2><div id="pl" class="mut small">Loading…</div><button class="btn gold full" id="pa" style="margin-top:10px">+ Add a product</button>`);
+  let list = [];
+  const paint = () => { const pl = m.querySelector("#pl"); pl.className = ""; pl.innerHTML = list.map(p => `<div class="lrow" data-id="${esc(p.id)}" style="cursor:default">${p.i ? `<img src="${esc(p.i)}">` : `<span style="font-size:26px">🛍</span>`}<div class="sp"><b data-notr="1">${esc(p.n)}</b><div class="mut small" data-notr="1">${esc(p.p || "")}</div></div><button class="btn sm" data-x="sh">Share</button><button class="btn sm" data-x="ed">Edit</button></div>`).join("") || `<p class="mut small">No products yet. Tap Add a product.</p>`; };
+  const reload = async () => { const l = await loadProds(S.user.uid); if (l == null) { m.querySelector("#pl").textContent = "Could not load. Check your internet."; return; } list = l; paint(); };
+  m.addEventListener("click", e => { const b = e.target.closest("[data-x]"); if (!b) return; const id = b.closest("[data-id]").dataset.id, p = list.find(x => x.id === id); if (!p) return; if (b.dataset.x === "ed") prodForm(p, async () => { await reload(); }); else prodShare(p); });
+  m.querySelector("#pa").onclick = () => { if (list.length >= (LIM().prod || 0)) return toast("You reached the limit of " + LIM().prod + " products" + (isPrem() ? "." : ". Premium gives more.")); prodForm(null, reload); };
+  reload();
+}
+function prodShare(p){
+  const link = shopLink(S.user.uid, p.id), txt = p.n + (p.p ? " · " + p.p : "") + " at " + S.me.biz.name + ": " + link;
+  const m = modal(`<h2 data-notr="1">${esc(p.n)}</h2><button class="btn gold full" data-s="wa">Share on WhatsApp or status</button><button class="btn full" style="margin-top:8px" data-s="cp">Copy link</button>${S.open ? `<button class="btn full" style="margin-top:8px" data-s="ct">Send in this chat</button>` : ""}`);
+  m.querySelector("[data-s=wa]").onclick = () => { m.remove(); waShare(txt); };
+  m.querySelector("[data-s=cp]").onclick = () => { m.remove(); try { navigator.clipboard.writeText(link); toast("Link copied"); } catch { prompt("Copy this link", link); } };
+  const ct = m.querySelector("[data-s=ct]"); if (ct) ct.onclick = async () => { m.remove(); try { await post({ card: { t: (p.n + (p.p ? " · " + p.p : "")).slice(0, 80), u: link } }); } catch (e) { console.error(e); toast("Could not send"); } };
+}
+function prodForm(p, done){
+  let img = p ? (p.i || "") : "";
+  const m = modal(`<h2>${p ? "Edit product" : "New product"}</h2><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div id="pv" style="width:72px;height:72px;border-radius:12px;background:var(--card2);display:grid;place-items:center;overflow:hidden">${img ? `<img src="${esc(img)}" style="width:100%;height:100%;object-fit:cover">` : "🛍"}</div><label class="btn sm" style="margin:0;color:var(--ink)">📷 Photo<input type="file" accept="image/*" id="pf" hidden></label></div>
+  <label>Product name</label><input id="pn" maxlength="80" value="${esc(p ? p.n : "")}"><label>Price</label><input id="pp" maxlength="24" placeholder="KES 1,500" value="${esc(p ? p.p || "" : "")}"><label>Description (optional)</label><textarea id="pd" maxlength="300" rows="3">${esc(p ? p.d || "" : "")}</textarea><p class="mut small" id="pe" style="color:#ff8a8a"></p><button class="btn gold full" id="ps">Save</button>${p ? `<button class="btn full" id="px" style="margin-top:8px">Delete product</button>` : ""}`);
+  m.querySelector("#pf").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const x = await prepImage(f, 800, 70000); if (!x) return m.querySelector("#pe").textContent = "Picture is too big. Try another one."; img = x; m.querySelector("#pv").innerHTML = `<img src="${esc(x)}" style="width:100%;height:100%;object-fit:cover">`; m.querySelector("#pe").textContent = ""; } catch { m.querySelector("#pe").textContent = "Could not read the picture."; } };
+  m.querySelector("#ps").onclick = async () => {
+    const n = m.querySelector("#pn").value.trim(), pe = m.querySelector("#pe"); if (n.length < 2) return pe.textContent = "Type the product name.";
+    const d = { n: n.slice(0, 80), p: m.querySelector("#pp").value.trim().slice(0, 24), d: m.querySelector("#pd").value.trim().slice(0, 300), i: img, at: p ? (p.at || Date.now()) : Date.now() };
+    m.querySelector("#ps").disabled = true; pe.textContent = "Saving…";
+    try { if (p) await setDoc(doc(db, "chatShops", S.user.uid, "items", p.id), d); else await addDoc(collection(db, "chatShops", S.user.uid, "items"), d); m.remove(); toast("Saved"); if (done) await done(); }
+    catch (e) { console.error(e); pe.textContent = "Could not save. Check your internet."; m.querySelector("#ps").disabled = false; }
+  };
+  const px = m.querySelector("#px"); if (px) px.onclick = async () => { if (!confirm("Delete this product?")) return; try { await deleteDoc(doc(db, "chatShops", S.user.uid, "items", p.id)); m.remove(); toast("Deleted"); if (done) await done(); } catch (e) { console.error(e); toast("Could not delete"); } };
+}
+function qrManage(){
+  if (!bizOn(S.me)) return;
+  const m = modal(`<h2>Quick replies</h2><p class="mut small" style="margin-top:0">Short answers you use often. In a chat tap ⚡ and pick one.</p><div id="ql"></div><textarea id="qn" maxlength="200" rows="2" placeholder="Type a reply, for example: Thank you! Your order is ready."></textarea><button class="btn gold full" id="qa" style="margin-top:8px">Add quick reply</button>`);
+  const paint = () => { m.querySelector("#ql").innerHTML = (S.me.biz.qr || []).map((q, i) => `<div class="lrow" style="cursor:default"><div class="sp small" data-notr="1">${esc(q)}</div><button class="btn sm" data-i="${i}">Delete</button></div>`).join("") || `<p class="mut small">None yet.</p>`; };
+  const save = async qr => { const biz = { ...S.me.biz, qr }; await updateDoc(doc(db, "chatUsers", S.user.uid), { biz }); S.me.biz = biz; S.people[S.user.uid] = S.me; paint(); };
+  m.addEventListener("click", async e => { const b = e.target.closest("[data-i]"); if (!b) return; try { await save((S.me.biz.qr || []).filter((_, i) => i !== +b.dataset.i)); } catch { toast("Could not delete"); } });
+  m.querySelector("#qa").onclick = async () => { const t = m.querySelector("#qn").value.trim(); if (!t) return; const cur = S.me.biz.qr || []; if (cur.length >= (LIM().qr || 0)) return toast("You reached the limit of " + LIM().qr + " quick replies"); try { await save([...cur, t.slice(0, 200)]); m.querySelector("#qn").value = ""; } catch (e) { console.error(e); toast("Could not save"); } };
+  paint();
+}
+function qrPick(){
+  if (!bizOn(S.me)) return; const list = S.me.biz.qr || [];
+  const m = modal(`<h2>Quick replies</h2>${list.map((q, i) => `<div class="lrow" data-i="${i}"><div class="sp small" data-notr="1">${esc(q)}</div></div>`).join("") || `<p class="mut small">You have none yet. Add them in Me, Business, Quick replies.</p>`}`);
+  m.querySelectorAll("[data-i]").forEach(el => el.onclick = () => { const q = list[+el.dataset.i]; m.remove(); const tx = $("#tx"); if (tx) { tx.value = (tx.value ? tx.value + " " : "") + q; tx.focus(); tx.dispatchEvent(new Event("input")); } });
+}
+async function shopView(uid){
+  const u = S.people[uid] || {}, b = u.biz || {}; if (!bizOn(u)) return toast("This business is not available");
+  const st = bizState(b), m = modal(`<h2 data-notr="1">🏪 ${esc(b.name)}</h2><div class="mut small">${esc(b.cat || "")}${st.text ? " · " + esc(st.text) : ""}</div><div id="sp" class="mut small" style="margin-top:10px">Loading products…</div>`);
+  const list = await loadProds(uid), sp = m.querySelector("#sp"); if (!sp) return; sp.className = "";
+  if (list == null) { sp.textContent = "Could not load. Check your internet."; return; }
+  sp.innerHTML = list.map(p => `<div class="lrow" data-id="${esc(p.id)}" style="cursor:default;align-items:flex-start">${p.i ? `<img src="${esc(p.i)}" style="width:64px;height:64px">` : `<span style="font-size:30px">🛍</span>`}<div class="sp"><b data-notr="1">${esc(p.n)}</b><div style="color:var(--gold2)" data-notr="1">${esc(p.p || "")}</div><div class="mut small" data-notr="1">${esc(p.d || "")}</div></div><button class="btn sm gold" data-x="ask">Ask</button></div>`).join("") || `<p class="mut small">No products listed yet.</p>`;
+  sp.addEventListener("click", e => { const x = e.target.closest("[data-x=ask]"); if (!x) return; const p = list.find(v => v.id === x.closest("[data-id]").dataset.id); if (p) { m.remove(); askProd(uid, p); } });
+}
+async function askProd(uid, p){
+  const cur = S.open && S.open.type === "dm" && other(S.open) === uid; if (!cur) { if (S.open) actions.close(); await startDM(uid); }
+  const tx = $("#tx"); if (tx) { tx.value = "Hi, I am interested in: " + p.n + (p.p ? " (" + p.p + ")" : "") + " " + shopLink(uid, p.id); tx.focus(); tx.dispatchEvent(new Event("input")); }
+}
+function paintBiz(){
+  const el = $("#bizbar"); if (!el || !S.open) return; const c = S.open; if (c.type !== "dm") { el.innerHTML = ""; return; }
+  const o = S.people[other(c)], lab = S.labels && S.labels[c.id] ? BLABS.find(x => x[0] === S.labels[c.id]) : null;
+  let h = "";
+  if (bizOn(S.me) && lab) h += `<div class="bizbar"><span class="lab">${lab[1]} ${esc(lab[2])}</span></div>`;
+  if (bizOn(o)) {
+    const b = o.biz, st = bizState(b), mine = S.msgs.some(m => m.uid === S.user.uid);
+    h += `<div class="bizbar"><b data-notr="1">🏪 ${esc(b.name)}</b><span class="tag">${esc(b.cat || "Business")}</span>${st.text ? `<span class="small ${st.open ? "bopen" : "bclosed"}">${esc(st.text)}</span>` : ""}<button class="btn sm" style="margin-inline-start:auto" data-a="shopview" data-id="${esc(o.id)}">View shop</button></div>`;
+    if (b.greet && !mine) h += `<div class="bauto"><small>Automatic message from ${esc(b.name)}</small><div data-notr="1">${esc(b.greet)}</div></div>`;
+    if (st.open === false && b.away) h += `<div class="bauto"><small>Away message</small><div data-notr="1">${esc(b.away)}</div></div>`;
+  }
+  el.innerHTML = h;
+}
+async function loadLabels(){ if (!bizOn(S.me)) return; const d = await gdocQ(doc(db, "chatLabels", S.user.uid)); S.labels = (d && d.exists && d.exists() ? (d.data().map || {}) : S.labels) || {}; if (!S.open) render(); }
+async function labelPick(cid){
+  const cur = (S.labels || {})[cid] || "";
+  const m = modal(`<h2>Label this chat</h2>${BLABS.map(x => `<button class="mi" data-k="${x[0]}">${cur === x[0] ? "✓ " : ""}${x[1]} ${x[2]}</button>`).join("")}${cur ? `<button class="mi" data-k="">✖ Remove label</button>` : ""}<p class="mut small">Only you see labels.</p>`);
+  m.querySelectorAll("[data-k]").forEach(b => b.onclick = async () => { m.remove(); const map = { ...(S.labels || {}) }; if (b.dataset.k) map[cid] = b.dataset.k; else delete map[cid]; try { await setDoc(doc(db, "chatLabels", S.user.uid), { map, at: Date.now() }); S.labels = map; toast(b.dataset.k ? "Label saved" : "Label removed"); if (S.open) paintBiz(); else render(); } catch (e) { console.error(e); toast("Could not save the label"); } });
+}
+const labChip = cid => { const k = S.labels && S.labels[cid], l = k && BLABS.find(x => x[0] === k); return l ? `<span class="lab">${l[1]} ${esc(l[2])}</span>` : ""; };
 async function showProfile(id){
   let u = S.people[id]; if (!u) { try { const d = await getDoc(doc(db, "chatUsers", id)); if (d.exists()) u = S.people[id] = { id, ...d.data() }; } catch {} } if (!u) return toast("Could not open profile");
   const own = id === S.user.uid, has = activeItems(own ? S.myStatus : S.status[id]).length, dmc = own ? null : S.chats.find(c => c.type === "dm" && other(c) === id), mu = dmc && mutedIn(dmc.id);
   const seen = online(u) ? "online" : u.hideSeen || !u.lastSeen ? "" : "last seen " + ftime(u.lastSeen);
-  const rows = [u.about ? ["💬", "About", esc(u.about)] : ["💬", "About", esc("Hey there! I am using " + BRAND + ".")], u.username ? ["@", "Username", "@" + esc(u.username)] : null, u.country ? ["🌍", "Country", esc(u.country)] : null, u.biz && u.biz.name ? ["🏪", "Business", esc(u.biz.name)] : null].filter(Boolean);
+  const rows = [u.about ? ["💬", "About", esc(u.about)] : ["💬", "About", esc("Hey there! I am using " + BRAND + ".")], u.username ? ["@", "Username", "@" + esc(u.username)] : null, u.country ? ["🌍", "Country", esc(u.country)] : null, bizOn(u) ? ["🏪", "Business · " + esc(u.biz.cat || "Shop"), esc(u.biz.name)] : null, bizOn(u) && u.biz.desc ? ["📝", "What they offer", esc(u.biz.desc)] : null, bizOn(u) && u.biz.addr ? ["📍", "Address", esc(u.biz.addr)] : null, bizOn(u) && u.biz.hf ? ["🕒", "Hours", esc(bizDaysText(u.biz.days) + ", " + u.biz.hf + " to " + u.biz.ht + (bizState(u.biz).text ? " · " + bizState(u.biz).text : ""))] : null, bizOn(u) && u.biz.phone ? ["📞", "Phone", esc(u.biz.phone)] : null, bizOn(u) && u.biz.web ? ["🔗", "Website", esc(u.biz.web)] : null].filter(Boolean);
   const m = modal(`<div style="text-align:center"><div style="display:grid;place-items:center;margin:6px 0 10px">${avatar(u, u.name, "xl " + stRing(id))}</div><h2 style="margin:0" data-notr="1">${esc(u.name)}</h2><div class="mut small">${seen}</div></div>
-  <div class="pact">${own ? `<button data-s="ed"><span>✏️</span>Edit</button>` : `<button data-s="msg"><span>💬</span>Message</button>${LIM().call ? `<button data-s="vc"><span>📞</span>Voice</button>` : ""}${LIM().video ? `<button data-s="vd"><span>🎥</span>Video</button>` : ""}`}${has ? `<button data-s="st"><span>◉</span>Status</button>` : ""}</div>
+  <div class="pact">${own ? `<button data-s="ed"><span>✏️</span>Edit</button>` : `<button data-s="msg"><span>💬</span>Message</button>${LIM().call ? `<button data-s="vc"><span>📞</span>Voice</button>` : ""}${LIM().video ? `<button data-s="vd"><span>🎥</span>Video</button>` : ""}`}${has ? `<button data-s="st"><span>◉</span>Status</button>` : ""}${bizOn(u) && !own ? `<button data-s="shop"><span>🏪</span>Shop</button>` : ""}</div>
   <div style="margin-top:8px">${rows.map(([ic, t, v]) => `<div class="prow"><span class="ic">${ic}</span><div class="sp"><div class="mut small">${t}</div><b data-notr="1">${v}</b></div></div>`).join("")}
   ${dmc ? `<div class="prow" data-s="mute" style="cursor:pointer"><span class="ic">${mu ? "🔔" : "🔕"}</span><div class="sp"><b>${mu ? "Unmute notifications" : "Mute notifications"}</b></div></div><div class="prow" data-s="fold" style="cursor:pointer"><span class="ic">🗂</span><div class="sp"><b>Folders</b><div class="mut small">${fOf(dmc.id).map(f => f.n).join(", ") || "Not in a folder"}</div></div></div>` : ""}</div>`);
   const on = (k, f) => { const b = m.querySelector("[data-s=" + k + "]"); if (b) b.onclick = () => { m.remove(); f(); }; };
-  on("st", () => viewStatus(id)); on("msg", () => { if (S.open) actions.close(); startDM(id); }); on("ed", () => { if (S.open) actions.close(); S.tab = "me"; S.sec = "profile"; render(); });
+  on("st", () => viewStatus(id)); on("shop", () => shopView(id)); on("msg", () => { if (S.open) actions.close(); startDM(id); }); on("ed", () => { if (S.open) actions.close(); S.tab = "me"; S.sec = "profile"; render(); });
   on("vc", async () => { if (S.open) actions.close(); await startDM(id); setTimeout(() => startCall(false), 400); });
   on("vd", async () => { if (S.open) actions.close(); await startDM(id); setTimeout(() => startCall(true), 400); });
   on("mute", () => { toggleLs("mu_", dmc.id); toast(mu ? "Notifications on" : "Notifications muted"); });
@@ -1224,6 +1372,7 @@ const actions = {
   stview(d){ viewStatus(d.id); },
   mic(){ micToggle(); },
   cardpick(){ cardPick(); },
+  bizform(){ bizForm(); }, prodmanage(){ prodManage(); }, qrmanage(){ qrManage(); }, bizwa(){ bizShare(false); }, bizcopy(){ bizShare(true); }, bizoff(){ bizOff(); }, shopview(d){ shopView(d.id); }, qr(){ qrPick(); },
   invwa(){ waShare(S.me.name + " invited you to " + BRAND + ". Join here: " + inviteLink()); },
   invcopy(){ copyText(inviteLink()); },
   async alerts(){ try { await Notification.requestPermission(); } catch {} pushSync(); render(); },
