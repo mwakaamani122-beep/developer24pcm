@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop | Gumzo 24</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="See this shop's products and chat with the owner on Gumzo 24, a free chat app.">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1f4b'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='%23e3b94a' font-family='Arial' font-weight='700'%3EG%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#0b1f4b;--gold:#e3b94a;--bg:#060d20;--card:#0e1a3a;--line:#223466;--ink:#f4f6fb;--mut:#a9b4d0;--ok:#5fd38a;--warn:#ff9a6b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#16306e 0,var(--bg) 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo{width:64px;height:64px;border-radius:18px;background:var(--navy);border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:22px;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+h1{margin:0;font-size:22px;line-height:1.2}
+.cat{display:inline-block;font-size:12px;border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:1px 8px;margin-top:4px}
+.open{color:var(--ok)}.closed{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:flex-start;margin:6px 0;color:var(--mut);font-size:15px}.row b{color:var(--ink);font-weight:600}
+a{color:var(--gold)}
+.btn{display:block;width:100%;padding:14px 18px;border-radius:14px;background:var(--gold);color:#1b1405;font-weight:800;text-decoration:none;border:2px solid var(--gold);text-align:center;font-size:16px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--gold)}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:14px;border-radius:10px}
+h2{font-size:17px;margin:20px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.p.hl{border-color:var(--gold);box-shadow:0 0 0 2px rgba(227,185,74,.35)}
+.p .im{aspect-ratio:1/1;background:#142a5c;display:grid;place-items:center;font-size:38px;overflow:hidden}
+.p .im img{width:100%;height:100%;object-fit:cover}
+.p .b{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.p .n{font-weight:700;line-height:1.25}.p .pr{color:var(--gold);font-weight:700}.p .d{font-size:13px;color:var(--mut);flex:1}
+.mut{color:var(--mut)}.small{font-size:13px}
+.ft{text-align:center;margin-top:26px;color:var(--mut);font-size:13px}
+#state{text-align:center;color:var(--mut);padding:40px 10px}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<div id="state">Loading the shop…</div>
+<div id="shop" hidden></div>
+<div class="ft">Made with <a href="gumzo.html">Gumzo 24</a>, a free chat app with voice and video calls.</div>
+</main>
+<script>
+(function(){
+  var PROJECT="pcm-control-panel", KEY="AIzaSyBRIl7bHMTLbjMkKJvVuvuU8E0YCE6Aa2Y";
+  var BASE="https://firestore.googleapis.com/v1/projects/"+PROJECT+"/databases/(default)/documents/";
+  var q=new URLSearchParams(location.search), uid=(q.get("u")||"").replace(/[^\w-]/g,"").slice(0,60), hp=(q.get("p")||"").replace(/[^\w-]/g,"").slice(0,60);
+  var state=document.getElementById("state"), root=document.getElementById("shop");
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]})}
+  function val(v){ if(!v) return ""; if("stringValue" in v) return v.stringValue; if("integerValue" in v) return Number(v.integerValue); if("doubleValue" in v) return v.doubleValue; if("booleanValue" in v) return v.booleanValue; return ""; }
+  function fields(doc){ var o={}, f=(doc&&doc.fields)||{}; for(var k in f) o[k]=val(f[k]); return o; }
+  function hm(s){var a=String(s||"").split(":");return (+a[0]||0)*60+(+a[1]||0)}
+  function openState(b){
+    if(!b.hf||!b.ht) return null;
+    var d=new Date(), day=(d.getDay()+6)%7, days=String(b.days||"1111111"), m=d.getHours()*60+d.getMinutes(), f=hm(b.hf), t=hm(b.ht);
+    var open=days[day]==="1"&&(f<=t?(m>=f&&m<t):(m>=f||m<t));
+    return {open:open,text:open?"Open now · closes "+b.ht:"Closed now · opens "+b.hf};
+  }
+  function daysText(days){ var d=String(days||"1111111"), N=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]; if(d==="1111111")return"Every day"; if(d==="1111110")return"Mon to Sat"; if(d==="1111100")return"Mon to Fri"; return N.filter(function(_,i){return d[i]==="1"}).join(", "); }
+  function get(path){ return fetch(BASE+path+(path.indexOf("?")>-1?"&":"?")+"key="+KEY).then(function(r){ if(r.status===404) return null; if(!r.ok) throw new Error("http "+r.status); return r.json(); }); }
+  function fail(t){ state.textContent=t; state.hidden=false; root.hidden=true; }
+  if(!uid){ fail("This shop link is not complete."); return; }
+  Promise.all([get("chatShops/"+uid), get("chatShops/"+uid+"/items?pageSize=100&orderBy=at%20desc")]).then(function(res){
+    if(!res[0]){ fail("This shop is not available right now."); return; }
+    var s=fields(res[0]), items=((res[1]&&res[1].documents)||[]).map(function(d){ var o=fields(d); o.id=d.name.split("/").pop(); return o; });
+    document.title=s.name+" | Gumzo 24";
+    var st=openState(s), chat="chat.html?biz="+encodeURIComponent(uid), wa=(s.phone||"").replace(/[^\d]/g,"");
+    var h='<div class="top"><div class="logo">'+(s.logo&&/^data:image\//.test(s.logo)?'<img alt="" src="'+esc(s.logo)+'">':esc((s.name||"?").slice(0,1).toUpperCase()))+'</div><div><h1>'+esc(s.name)+'</h1>'+(s.cat?'<span class="cat">'+esc(s.cat)+'</span>':"")+(st?' <span class="small '+(st.open?"open":"closed")+'">'+esc(st.text)+'</span>':"")+'</div></div>';
+    h+='<a class="btn" href="'+chat+'">💬 Chat with us on Gumzo 24</a>';
+    if(wa) h+='<a class="btn alt" style="margin-top:8px" href="https://wa.me/'+esc(wa)+'">Chat on WhatsApp</a>';
+    h+='<div class="card" style="margin-top:14px">'+(s.desc?'<div class="row"><span>📝</span><b>'+esc(s.desc)+'</b></div>':"")+(s.addr?'<div class="row"><span>📍</span><b>'+esc(s.addr)+'</b></div>':"")+(s.hf?'<div class="row"><span>🕒</span><b>'+esc(daysText(s.days)+", "+s.hf+" to "+s.ht)+'</b></div>':"")+(s.phone?'<div class="row"><span>📞</span><a href="tel:'+esc(String(s.phone).replace(/[^\d+]/g,""))+'">'+esc(s.phone)+'</a></div>':"")+(/^https?:\/\//i.test(s.web||"")?'<div class="row"><span>🔗</span><a href="'+esc(s.web)+'" rel="noopener nofollow" target="_blank">'+esc(s.web.replace(/^https?:\/\//i,"").slice(0,40))+'</a></div>':"")+'</div>';
+    h+='<h2>Products</h2>';
+    if(!items.length) h+='<p class="mut">No products are listed yet. Chat with us to ask.</p>';
+    else h+='<div class="grid">'+items.map(function(p){ return '<div class="p'+(p.id===hp?" hl":"")+'" id="p_'+esc(p.id)+'"><div class="im">'+(p.i&&/^data:image\//.test(p.i)?'<img alt="'+esc(p.n)+'" loading="lazy" src="'+esc(p.i)+'">':"🛍")+'</div><div class="b"><div class="n">'+esc(p.n)+'</div>'+(p.p?'<div class="pr">'+esc(p.p)+'</div>':"")+(p.d?'<div class="d">'+esc(p.d)+'</div>':"")+'<a class="btn sm" href="'+chat+'&pr='+encodeURIComponent(p.id)+'">Ask about this</a></div></div>'; }).join("")+'</div>';
+    root.innerHTML=h; state.hidden=true; root.hidden=false;
+    if(hp){ var el=document.getElementById("p_"+hp); if(el&&el.scrollIntoView) setTimeout(function(){el.scrollIntoView({block:"center"})},200); }
+  }).catch(function(){ fail("Could not load the shop. Check your internet and try again."); });
+})();
+</script>
+</body>
+</html>
